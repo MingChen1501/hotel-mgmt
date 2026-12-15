@@ -471,3 +471,98 @@ the transition table so the #647 compensating release keeps working.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1327
+
+## 13. As-built delta — room and room-type features carry a declared object bound (Refs #774)
+
+Spec delta for the #774 implementation PR (LLD
+[section 42](../lld.md#42-room-and-room-type-features-carry-a-declared-object-bound-refs-774)).
+As found at this spec head: both request manifests declare an open
+`features` object (`contracts/http/UpsertRoom.json:20` <!-- pin: maxProperties -->,
+`contracts/http/UpsertRoomType.json:18` <!-- pin: maxProperties -->);
+both stores keep any non-null object and silently drop a present
+non-object (`src/store.ts:289` <!-- pin: typeof input.features -->,
+`:320` <!-- pin: typeof input.features -->; Postgres
+`src/pgstore.ts:151` <!-- pin: typeof input.features -->, `:211` <!-- pin: typeof input.features -->);
+and the JSONB columns carry no
+value rule (LLD section 42). Option B decided on 2026-12-15 bounds a
+present `features` on `UpsertRoom` or `UpsertRoomType` to one plain
+object of at most 16 own string keys (1–64 UTF-16 code units) whose
+values are a string of at most 256 UTF-16 code units, a finite number,
+or a boolean; every other present value is refused `VALIDATION_FAILED`
+(400) naming `features` with nothing written and no `room-upserted`
+event. An omitted `features` keeps create-`{}`/update-keeps meaning,
+and reads and objects already stored outside the write shape are
+unchanged (no migration, `CHECK`, backfill, or read-time
+re-validation).
+
+Planned placement: one exported `requireFeatures` check beside
+`requireCapacity` (`src/store.ts:118-128` <!-- pin: requireCapacity -->)
+and `releaseTarget` (`src/store.ts:139-147` <!-- pin: releaseTarget -->),
+called by both stores before any record build or transaction
+(`src/store.ts:288-291` <!-- pin: features -->, `:319-322` <!-- pin: features -->;
+Postgres before `withTx` at `src/pgstore.ts:154` <!-- pin: withTx -->,
+`:214` <!-- pin: withTx -->). The implementation PR
+adds the check, its call sites, the catalogue sentence, and guards, and
+refreshes this section and section 6 to the as-built head.
+
+```mermaid
+flowchart TD
+    A[POST /v1/rooms/UpsertRoomType or /v1/rooms/UpsertRoom  src/server.ts:139-159] --> B[Bearer session actor, then JSON body read  src/server.ts:132-136]
+    B --> C[Store method upsertRoomType or upsertRoom  src/store.ts:276 or :304; Postgres src/pgstore.ts:143 or :201]
+    C --> D[Existing checks in today's order: required fields, capacity, and roomType resolution in upsertRoom  src/store.ts:277-279 or :305-310; src/pgstore.ts:144-146 or :202-207]
+    D --> E{features omitted or undefined?}
+    E -->|yes| F[Today's meaning: create stores an empty object, update keeps the stored object  src/store.ts:288-291 or :319-322; src/pgstore.ts:150-153 or :210-213]
+    E -->|no| G[Shared features check: one plain object, at most 16 own keys, keys 1-64 UTF-16 code units, values string up to 256 code units, finite number, or boolean]
+    G -->|outside the shape: null, array, primitive, over 16 keys, bad key, over-long or nested value, non-finite number| R[400 VALIDATION_FAILED, details.field features, one plain catalogue sentence  src/server.ts:92-93]
+    G -->|inside the shape| H[Build the record or open the transaction  src/store.ts:283-300 or :312-334; src/pgstore.ts:154-197 or :214-269]
+    H --> I[Write the row verbatim, then emit room-upserted  src/store.ts:293-300 or :327-334; src/pgstore.ts:166-196 or :222-269]
+    I --> J[200 with today's response fields  src/server.ts:139-159]
+    R --> N[Nothing built, written, or emitted; no row created or overwritten, no room-upserted event]
+```
+
+Edge trace (pre-change pins; the implementation PR refreshes them to the
+as-built `file:line`):
+
+- A–B: one route answers both operations
+  (`src/server.ts:121` <!-- pin: route -->, `:139-159` <!-- pin: UpsertRoomType -->);
+  the session guard precedes the body
+  read (`:132-136` <!-- pin: sessionActor -->).
+- C–D: the existing store checks keep their order and messages
+  (`src/store.ts:277-279` <!-- pin: requireString -->, `:305-310` <!-- pin: requireString -->;
+  Postgres `src/pgstore.ts:144-146` <!-- pin: requireString -->,
+  `:202-207` <!-- pin: requireString -->),
+  and `upsertRoom` resolves the room type before `features`
+  (`src/store.ts:309` <!-- pin: resolveRoomType -->;
+  Postgres `src/pgstore.ts:206` <!-- pin: resolveRoomType -->).
+- E–F: an omitted `features` keeps the current fallback
+  (`src/store.ts:288-291` <!-- pin: features -->, `:319-322` <!-- pin: features -->;
+  Postgres merge `src/pgstore.ts:164` <!-- pin: current.features --> and
+  `COALESCE` at `:224` <!-- pin: COALESCE -->).
+- E–G–R–N: a present value outside the shape throws
+  `VALIDATION_FAILED` with `details.field: "features"` before any write
+  (`src/server.ts:92-93` <!-- pin: HttpError -->), never the catch-all
+  `INTERNAL_ERROR` 500 (`src/server.ts:96` <!-- pin: INTERNAL_ERROR -->);
+  the in-memory record and emit follow the check
+  (`src/store.ts:293-300`, `:327-334`), and the Postgres transaction
+  opens after it (`src/pgstore.ts:154` <!-- pin: withTx -->, `:214` <!-- pin: withTx -->),
+  so neither row nor outbox changes.
+- G–H–I–J: an accepted object is stored verbatim by both stores
+  (`src/store.ts:288-291` <!-- pin: features -->; Postgres parameter
+  binding at `src/pgstore.ts:171` <!-- pin: JSON.stringify --> and
+  `:187`, `:233`, `:258`), and the response fields do not move
+  (`contracts/http/UpsertRoomType.json:24-30`).
+
+Rollback: every refusal is decided before any row is built or any
+transaction opens, so a refused upsert creates no row, overwrites no
+field, changes no state, and emits no `room-upserted` event in either
+store. No desk surface sends `features`, so the desk cannot reach the
+refusal from its own screens. The whole delta reverts with the single
+implementation PR — the shared check, its two call sites, the catalogue
+sentence, the contract schema and error text, the guards, and the doc
+alignment disappear together — and no migration, `CHECK`, backfill, or
+data repair exists in either direction: a `features` object already
+stored outside the bound keeps reading exactly as stored before and
+after the change.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1379

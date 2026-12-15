@@ -115,6 +115,18 @@ and manager through the same operations (LLD [section 0](../architecture/lld.md)
 ('occupied','vacant-dirty','vacant-clean','vacant-inspected','out-of-order'))`,
 audit columns.
 
+`features` on both tables stays plain JSONB with no column value
+constraint. A present `features` on `UpsertRoom` or `UpsertRoomType` is
+bounded in module logic to one plain object of at most 16 own string
+keys (1–64 UTF-16 code units) whose values are a string of at most 256
+UTF-16 code units, a finite number, or a boolean; every other present
+value is refused `VALIDATION_FAILED` naming `features` with nothing
+written, an omitted `features` keeps create-`{}`/update-keeps meaning,
+and objects already stored outside the write shape keep reading
+unchanged (LLD [section 42](../architecture/lld.md); FR-FEA-1..4,
+BR-73; Refs #774). No migration, `CHECK` constraint, backfill,
+truncation, or read-time re-validation is added.
+
 `room_status_history` — append-only (FR-RMS-2; NFR-AUD-1): `id` PK,
 `room_id` FK, `old_state`, `new_state`, actor + timestamp, NOT NULL.
 Transition legality (dirty -> clean -> inspected; out-of-order only
