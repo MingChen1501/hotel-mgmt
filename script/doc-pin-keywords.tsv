@@ -19,12 +19,12 @@
 # construct, and an existence-only check would pass all of them. They are
 # re-pinned by content (grep, never offset arithmetic) so they enforce the
 # symbol the doc sentence names.
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:271-272	NOT_FOUND
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:404	STATE_ILLEGAL
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:468	STATE_ILLEGAL
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:479	STATE_ILLEGAL
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:476	CONFLICT
-docs/architecture/services/rooms.md	services/rooms/src/store.ts:484-492	occupied
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:319-320	NOT_FOUND
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:448	STATE_ILLEGAL
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:512	STATE_ILLEGAL
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:523	STATE_ILLEGAL
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:520	CONFLICT
+docs/architecture/services/rooms.md	services/rooms/src/store.ts:528-536	occupied
 
 # #638 Admin fail-closed boot testing spec (issue #638). The section-2
 # as-built pins, the bundle/pre-flight/Ansible/CI pins, and the guard

@@ -4,7 +4,6 @@ import { Pool } from "pg";
 import { msg } from "./messages.js";
 import { PostgresRoomStore } from "./pgstore.js";
 import { HttpError } from "./errors.js";
-import { createServiceServer } from "./server.js";
 import { RoomStore } from "./store.js";
 
 // Postgres round-trip for the rooms schema (issue #149). Skipped
@@ -790,6 +789,7 @@ async function postRawWithStore(
   path: string,
   rawBody: string,
 ): Promise<{ status: number; body: unknown }> {
+  const { createServiceServer } = await import("./server.js");
   const server = createServiceServer("rooms", store);
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const port = (server.address() as { port: number }).port;
