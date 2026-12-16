@@ -179,6 +179,7 @@
     "reporting.validation.date_range_span": "dateTo phải cách dateFrom tối đa {max} đêm.",
     "rooms.validation.date_format": "{field} phải là ngày dạng YYYY-MM-DD.",
     "rooms.validation.capacity": "{field} phải là số khách nguyên từ 1 trở lên.",
+    "rooms.validation.features": "features phải là một đối tượng có tối đa 16 trường với giá trị là văn bản tối đa 256 ký tự, số hoặc true/false.",
     "rooms.notfound.room_type": "Hạng phòng {roomType} không tồn tại.",
     "rooms.notfound.room": "Phòng {roomNumber} không tồn tại.",
     "rooms.validation.unknown_state": "Trạng thái không xác định.",

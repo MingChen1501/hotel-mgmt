@@ -179,6 +179,7 @@
     "reporting.validation.date_range_span": "dateTo must be at most {max} nights after dateFrom.",
     "rooms.validation.date_format": "{field} must be a YYYY-MM-DD date.",
     "rooms.validation.capacity": "{field} must be a whole number of guests of at least 1.",
+    "rooms.validation.features": "features must be an object of at most 16 fields whose values are text up to 256 characters, numbers, or true/false.",
     "rooms.notfound.room_type": "Unknown room type {roomType}.",
     "rooms.notfound.room": "Unknown room {roomNumber}.",
     "rooms.validation.unknown_state": "Unknown state value.",
