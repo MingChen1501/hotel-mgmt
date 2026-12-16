@@ -272,16 +272,49 @@ func TestNormalizeTracksBlockTransitionsForStateFallback(t *testing.T) {
 		{Schema: "rooms", ID: 4, Aggregate: "room", EventType: "room-upserted",
 			OccurredAt: moment("2026-12-16", "11:00:00"),
 			Payload:    map[string]any{"roomNumber": "201", "roomTypeId": "type-1"}},
+		{Schema: "rooms", ID: 5, Aggregate: "room", EventType: "room-upserted",
+			OccurredAt: moment("2026-12-16", "08:00:00"),
+			Payload:    map[string]any{"roomNumber": "202", "roomTypeId": "type-1", "state": "vacant-clean"}},
+		{Schema: "rooms", ID: 6, Aggregate: "room", EventType: "blocked",
+			OccurredAt: moment("2026-12-16", "09:00:00"),
+			Payload:    map[string]any{"roomNumber": "202", "dateFrom": "2026-12-16", "dateTo": "2026-12-18", "reason": "maintenance"}},
+		{Schema: "rooms", ID: 7, Aggregate: "room", EventType: "room-upserted",
+			OccurredAt: moment("2026-12-16", "11:00:00"),
+			Payload:    map[string]any{"roomNumber": "202", "roomTypeId": "type-1"}},
 	}
 	events := Normalize(rows)
-	var state any
+	states := map[string]any{}
 	for _, event := range events {
-		if event.ID == "rooms:4" {
-			state = event.Payload["state"]
+		if event.ID == "rooms:4" || event.ID == "rooms:7" {
+			states[event.ID] = event.Payload["state"]
 		}
 	}
-	if state != "vacant-dirty" {
-		t.Fatalf("room state after block-released fallback = %v, want vacant-dirty", state)
+	if states["rooms:4"] != "vacant-dirty" {
+		t.Fatalf("room state after block-released fallback = %v, want vacant-dirty", states["rooms:4"])
+	}
+	if states["rooms:7"] != "out-of-order" {
+		t.Fatalf("room state after blocked-only fallback = %v, want out-of-order", states["rooms:7"])
+	}
+}
+
+func TestNormalizeEqualTimestampTieBreak(t *testing.T) {
+	at := moment("2026-12-16", "09:00:00")
+	rows := []Row{
+		{Schema: "rooms", ID: 2, Aggregate: "room", EventType: "room-upserted", OccurredAt: at,
+			Payload: map[string]any{"roomNumber": "102", "state": "vacant-clean"}},
+		{Schema: "reservations", ID: 3, Aggregate: "reservation", EventType: "created", OccurredAt: at,
+			Payload: map[string]any{"reservationRef": "RSV-3", "roomTypeId": "standard", "arrivalDate": "2026-12-16", "departureDate": "2026-12-17"}},
+		{Schema: "reservations", ID: 1, Aggregate: "reservation", EventType: "created", OccurredAt: at,
+			Payload: map[string]any{"reservationRef": "RSV-1", "roomTypeId": "standard", "arrivalDate": "2026-12-16", "departureDate": "2026-12-17"}},
+		{Schema: "rooms", ID: 1, Aggregate: "room", EventType: "room-upserted", OccurredAt: at,
+			Payload: map[string]any{"roomNumber": "101", "state": "vacant-clean"}},
+	}
+	events := Normalize(rows)
+	wantIDs := []string{"reservations:1", "reservations:3", "rooms:1", "rooms:2"}
+	for i, want := range wantIDs {
+		if events[i].ID != want {
+			t.Fatalf("event %d id = %s, want %s (schema order, then id)", i, events[i].ID, want)
+		}
 	}
 }
 
@@ -340,23 +373,28 @@ func TestPostgresSourceFetchReadsAndSortsOutboxRows(t *testing.T) {
 	insert(schemas[0], 1, "reservation", "created", `{"reservationRef":"RSV-1"}`, base)
 	insert(schemas[1], 1, "room", "room-upserted", `{"roomNumber":"101"}`, base.Add(time.Minute))
 	insert(schemas[0], 2, "reservation", "created", `null`, base.Add(2*time.Minute))
+	// Equal occurred_at rows exercise the global schema-order and ID
+	// tie-breakers, not just the per-schema SQL order.
+	insert(schemas[1], 2, "room", "room-upserted", `{"roomNumber":"102"}`, base.Add(2*time.Minute))
+	insert(schemas[0], 3, "reservation", "created", `{"reservationRef":"RSV-3"}`, base.Add(2*time.Minute))
 
 	source := &PostgresSource{db: db, tables: schemas}
 	rows, err := source.Fetch(context.Background())
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("Fetch returned %d rows, want 3: %+v", len(rows), rows)
+	if len(rows) != 5 {
+		t.Fatalf("Fetch returned %d rows, want 5: %+v", len(rows), rows)
 	}
-	wantSchemas := []string{schemas[0], schemas[1], schemas[0]}
-	wantIDs := []int64{1, 1, 2}
+	wantSchemas := []string{schemas[0], schemas[1], schemas[0], schemas[0], schemas[1]}
+	wantIDs := []int64{1, 1, 2, 3, 2}
+	wantTimes := []time.Time{base, base.Add(time.Minute), base.Add(2 * time.Minute), base.Add(2 * time.Minute), base.Add(2 * time.Minute)}
 	for i, row := range rows {
 		if row.Schema != wantSchemas[i] || row.ID != wantIDs[i] {
 			t.Fatalf("row %d = %s:%d, want %s:%d", i, row.Schema, row.ID, wantSchemas[i], wantIDs[i])
 		}
-		if !row.OccurredAt.Equal(base.Add(time.Duration(i) * time.Minute)) {
-			t.Fatalf("row %d occurred_at = %s, want %s", i, row.OccurredAt, base.Add(time.Duration(i)*time.Minute))
+		if !row.OccurredAt.Equal(wantTimes[i]) {
+			t.Fatalf("row %d occurred_at = %s, want %s", i, row.OccurredAt, wantTimes[i])
 		}
 	}
 	if rows[0].Aggregate != "reservation" || rows[0].EventType != "created" || rows[0].Payload["reservationRef"] != "RSV-1" {

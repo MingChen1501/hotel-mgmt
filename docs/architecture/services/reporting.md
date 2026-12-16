@@ -284,16 +284,20 @@ As built by #825:
 
 - **One rebuild job, fed by an outbox poller.** When `DATABASE_URL` is
   set, `cmd/server/main.go:34-43` opens the shared PostgreSQL engine
-  (`internal/outbox/source.go:54` `OpenPostgres`) and starts `outbox.Syncer`
+  (`internal/outbox/source.go:55` `OpenPostgres`) and starts `outbox.Syncer`
   (`internal/outbox/sync.go:49`), which runs immediately and then every
   `DefaultPollInterval` (1 s). `PostgresSource.Fetch`
-  (`internal/outbox/source.go:85-130`) reads the complete
+  (`internal/outbox/source.go:93-140`) reads each of the complete
   `reservations`, `stay`, `rooms`, `rates`, `billing`, `guests`, and
-  `admin` outbox logs ordered by `occurred_at` and `id`; it never reads
-  another module's business tables and never mutates another schema's
-  `dispatched_at`, because the in-memory read model rebuilds from the
-  full log after a restart. With no `DATABASE_URL` the read routes boot
-  empty exactly as before, so unit tests and local runs are unchanged.
+  `admin` outbox logs ordered by `occurred_at` and `id`, then globally
+  sorts the combined rows by `occurred_at` with schema order and ID as
+  deterministic tie-breakers (`internal/outbox/source.go:136-138`, via
+  `rowLess` at `internal/outbox/normalize.go:82-90`), consistent with
+  `Normalize`; it never reads another module's business tables and
+  never mutates another schema's `dispatched_at`, because the in-memory
+  read model rebuilds from the full log after a restart. With no
+  `DATABASE_URL` the read routes boot empty exactly as before, so unit
+  tests and local runs are unchanged.
 - **Rows are normalized to the consumer's event shapes.** `Normalize`
   (`internal/outbox/normalize.go`) maps each schema's `event_type` to
   the Reporting event name (`reservation.created` incl. modified,
