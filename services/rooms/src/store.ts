@@ -146,6 +146,54 @@ export function releaseTarget(value: unknown): RoomState {
   throw new HttpError("VALIDATION_FAILED", msg("rooms.validation.release_target", {}), { toState: value });
 }
 
+// Features bound (BR-73, #774; LLD section 42). The shape reuses the
+// #640 guest contact/preferences constants verbatim: one plain object
+// with at most 16 own fields, keys of 1-64 UTF-16 code units, and
+// values that are a string of at most 256 code units, a finite number,
+// or a boolean. Both stores call this one helper before any record
+// build or transaction. An omitted key (undefined) keeps today's
+// meaning and returns undefined; every other present value — null, an
+// array, a primitive, an over-limit key/value, a nested object, an
+// array/null entry, or a non-finite number — is refused by name, never
+// coerced to {} or silently dropped.
+export const MAX_FEATURES_FIELDS = 16;
+export const MAX_FEATURES_KEY_LENGTH = 64;
+export const MAX_FEATURES_STRING_LENGTH = 256;
+
+export function requireFeatures(value: unknown): Record<string, unknown> | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const refuse = (): never => {
+    throw new HttpError("VALIDATION_FAILED", msg("rooms.validation.features", {}), { field: "features" });
+  };
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return refuse();
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length > MAX_FEATURES_FIELDS) {
+    return refuse();
+  }
+  for (const [key, entry] of entries) {
+    if (key.length === 0 || key.length > MAX_FEATURES_KEY_LENGTH) {
+      return refuse();
+    }
+    if (typeof entry === "string") {
+      if (entry.length > MAX_FEATURES_STRING_LENGTH) {
+        return refuse();
+      }
+    } else if (typeof entry === "number") {
+      if (!Number.isFinite(entry)) {
+        return refuse();
+      }
+    } else if (typeof entry !== "boolean") {
+      // A nested object, an array entry, or a null entry lands here.
+      return refuse();
+    }
+  }
+  return value as Record<string, unknown>;
+}
+
 // requestActorAnnotation returns the additive requestActor value for a
 // JSON outbox payload (BR-65, #643): the request's actor is preserved
 // only when it is a present, non-blank string that differs exactly from
@@ -277,6 +325,7 @@ export class RoomStore implements RoomStoreAPI {
     const name = requireString(input.name, "name");
     requireString(input.actor, "actor");
     const capacity = requireCapacity(input.capacity);
+    const features = requireFeatures(input.features);
     const actor = sessionActor;
     const requestActor = requestActorAnnotation(sessionActor, input.actor);
     const existing = this.roomTypesByName.get(name);
@@ -285,10 +334,7 @@ export class RoomStore implements RoomStoreAPI {
       name,
       capacity: capacity ?? (existing?.capacity ?? null),
       bedType: typeof input.bedType === "string" ? input.bedType : (existing?.bedType ?? null),
-      features:
-        typeof input.features === "object" && input.features !== null
-          ? (input.features as Record<string, unknown>)
-          : (existing?.features ?? {}),
+      features: features ?? (existing?.features ?? {}),
     };
     this.roomTypes.set(record.id, record);
     this.roomTypesByName.set(name, record);
@@ -308,6 +354,7 @@ export class RoomStore implements RoomStoreAPI {
     const requestActor = requestActorAnnotation(sessionActor, input.actor);
     const roomType = await this.resolveRoomType(input.roomType);
     const capacity = requireCapacity(input.capacity);
+    const features = requireFeatures(input.features);
     const existing = this.rooms.get(number);
     const record: RoomRecord = {
       id: existing?.id ?? randomUUID(),
@@ -316,10 +363,7 @@ export class RoomStore implements RoomStoreAPI {
       floor: typeof input.floor === "string" ? input.floor : (existing?.floor ?? null),
       bedType: typeof input.bedType === "string" ? input.bedType : (existing?.bedType ?? null),
       capacity: capacity ?? (existing?.capacity ?? null),
-      features:
-        typeof input.features === "object" && input.features !== null
-          ? (input.features as Record<string, unknown>)
-          : (existing?.features ?? {}),
+      features: features ?? (existing?.features ?? {}),
       // New rooms start vacant-inspected so the desk loop can book
       // and assign them without a prior housekeeping pass.
       state: existing?.state ?? "vacant-inspected",
