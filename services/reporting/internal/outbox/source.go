@@ -11,6 +11,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -74,23 +75,29 @@ func OpenPostgres(url string) (*sql.DB, error) {
 // PostgresSource reads every consumed outbox table from the shared
 // PostgreSQL engine.
 type PostgresSource struct {
-	db *sql.DB
+	db     *sql.DB
+	tables []string
 }
 
 // NewPostgresSource returns a Source over db.
 func NewPostgresSource(db *sql.DB) *PostgresSource {
-	return &PostgresSource{db: db}
+	return &PostgresSource{db: db, tables: outboxTables}
 }
 
 // Fetch reads the complete outbox slice ordered by occurred_at and
 // id inside each schema, then returns the rows sorted globally by
-// occurred_at with schema order as the deterministic tie-breaker.
-// Reading all rows (not only dispatched_at IS NULL) is deliberate:
+// occurred_at with schema table order and then id as deterministic
+// tie-breakers, consistent with Normalize. Reading all rows (not only
+// dispatched_at IS NULL) is deliberate:
 // the read model is in memory and rebuilds from the full log after a
 // restart, while this job never mutates another schema's outbox.
 func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
+	tables := s.tables
+	if len(tables) == 0 {
+		tables = outboxTables
+	}
 	var rows []Row
-	for _, schema := range outboxTables {
+	for _, schema := range tables {
 		query := fmt.Sprintf(
 			`SELECT id, aggregate, event_type, payload, occurred_at FROM %s.outbox ORDER BY occurred_at, id`,
 			schema,
@@ -127,5 +134,12 @@ func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
 			return nil, fmt.Errorf("close %s.outbox: %w", schema, err)
 		}
 	}
+	ranks := make(map[string]int, len(tables))
+	for index, schema := range tables {
+		ranks[schema] = index
+	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		return rowLessWithSchemaOrder(rows[i], rows[j], ranks)
+	})
 	return rows, nil
 }
