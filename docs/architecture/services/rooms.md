@@ -14,10 +14,10 @@ Node.js/TypeScript flat `src/` files over raw `node:http`, wired in `services/ro
 
 | Layer | Files | Responsibility |
 |---|---|---|
-| Transport + routing | `src/server.ts` | `createServiceServer` answers `GET /healthz` (:117), enforces Bearer presence (:130), routes `POST /v1/rooms/<Operation>` by case label |
+| Transport + routing | `src/server.ts` | `createServiceServer` answers `GET /healthz` (:117), enforces Bearer presence (:132), routes `POST /v1/rooms/<Operation>` by case label |
 | Identity | `src/auth.ts` | `extractBearer`: Bearer presence check, same skeleton contract as Stay |
-| Validation + step order | `src/store.ts` (`RoomStore`, `RoomStoreAPI` at :226) | per-operation checks (including the shared `requireCapacity` rule at :118-128 and the shared `releaseTarget` rule at :139-147), sellability math, guarded assign/release/block transitions |
-| Row storage | `src/store.ts` (in-memory), `src/pgstore.ts` (`PostgresRoomStore implements RoomStoreAPI` at :40) | identical semantics; Postgres selected at boot when `DATABASE_URL` is set |
+| Validation + step order | `src/store.ts` (`RoomStore`, `RoomStoreAPI` at :274) | per-operation checks (including the shared `requireCapacity` rule at :118-128, the shared `releaseTarget` rule at :139-147, and the shared `requireFeatures` rule at :163-195), sellability math, guarded assign/release/block transitions |
+| Row storage | `src/store.ts` (in-memory), `src/pgstore.ts` (`PostgresRoomStore implements RoomStoreAPI` at :42) | identical semantics; Postgres selected at boot when `DATABASE_URL` is set |
 | Errors | `src/errors.ts` | shared `HttpError` envelope (same code set as Stay) |
 | Boot | `src/index.ts` | store selection by `DATABASE_URL`, `listen(PORT)` (default `8085`) |
 
@@ -39,9 +39,9 @@ flowchart TD
 Edge trace (every edge cites code):
 
 - A–B: same transport contract as Stay (`src/server.ts:121-133`; body read per-operation from :136).
-- C: unknown room key → `NOT_FOUND` (`src/store.ts:271-272`).
-- D: block overlap for the dates → `STATE_ILLEGAL` (:404, :468); non-ready room → `STATE_ILLEGAL` (:479); a simultaneous last-room race refuses the loser with `CONFLICT` "was just taken" (:476).
-- E: state flips to `occupied` with the stay link kept (`src/store.ts:484-492`); F: `roomNumber`, `stayLink`, `state` returned to the desk, which pairs it with Stay `MoveRoom`.
+- C: unknown room key → `NOT_FOUND` (`src/store.ts:319-320`).
+- D: block overlap for the dates → `STATE_ILLEGAL` (:448, :512); non-ready room → `STATE_ILLEGAL` (:523); a simultaneous last-room race refuses the loser with `CONFLICT` "was just taken" (:520).
+- E: state flips to `occupied` with the stay link kept (`src/store.ts:528-536`); F: `roomNumber`, `stayLink`, `state` returned to the desk, which pairs it with Stay `MoveRoom`.
 
 ### Sellability read — aggregate happy path (Refs #636)
 
@@ -94,16 +94,16 @@ flowchart TD
 Edge trace:
 
 - Q: releasing a non-occupied room → `STATE_ILLEGAL`
-  (`src/store.ts:508-513`; Postgres `src/pgstore.ts:532-537`); an unknown
-  room → `NOT_FOUND` (`src/pgstore.ts:527-530`); a present target
+  (`src/store.ts:552-557`; Postgres `src/pgstore.ts:527-532`); an unknown
+  room → `NOT_FOUND` (`src/pgstore.ts:522-525`); a present target
   outside `{vacant-dirty, vacant-inspected}` → `VALIDATION_FAILED`
   naming `toState`, before any write (the shared `releaseTarget` check
-  at `src/store.ts:139-147`, called at `:514`; the Postgres twin calls
-  it at `src/pgstore.ts:542`, after the room checks and before the
+  at `src/store.ts:139-147`, called at `:558`; the Postgres twin calls
+  it at `src/pgstore.ts:537`, after the room checks and before the
   write; LLD [section 41](../lld.md)). An absent target still releases
   to `vacant-dirty` (`src/store.ts:140-142`).
-- U: blocking an occupied room → `STATE_ILLEGAL` (`src/store.ts:538`); an identical block already exists → `VALIDATION_FAILED` (:547).
-- Reversed ranges are refused up front: `dateTo` before `dateFrom` → `VALIDATION_FAILED` (`src/store.ts:396,535,581`); unknown state values → `VALIDATION_FAILED` (:347, :374).
+- U: blocking an occupied room → `STATE_ILLEGAL` (`src/store.ts:582`); an identical block already exists → `VALIDATION_FAILED` (:591).
+- Reversed ranges are refused up front: `dateTo` before `dateFrom` → `VALIDATION_FAILED` (`src/store.ts:440,579,625`); unknown state values → `VALIDATION_FAILED` (:391, :418).
 
 Rollback: none — each transition is a single guarded in-memory step; refusals precede mutation, and the desk drives multi-step moves (assign/release pairs) rather than the module compensating.
 
@@ -158,11 +158,11 @@ Same shared Node envelope as Stay (`src/errors.ts`; `docs/technical/error-handli
 
 | Code | Status | Raised when |
 |---|---|---|
-| `VALIDATION_FAILED` | 400 | bad/unknown field, state, date range, duplicate block, a capacity that is not a whole number of at least 1, or a release target outside `{vacant-dirty, vacant-inspected}` (section 12; :100, :107, :123, :146, :347, :374, :396, :535, :547, :581) |
-| `NOT_FOUND` | 404 | unknown room type or room (:262, :271) |
-| `CONFLICT` | 409 | room just taken in a race (:476) |
-| `STATE_ILLEGAL` | 422 | blocked dates, wrong room state, occupied block target (:404, :468, :479, :509, :538) |
-| `UNAUTHENTICATED` | 401 | missing session token (`src/server.ts:130-131`) |
+| `VALIDATION_FAILED` | 400 | bad/unknown field, state, date range, duplicate block, a capacity that is not a whole number of at least 1, a features value outside the declared bounded object shape, or a release target outside `{vacant-dirty, vacant-inspected}` (sections 12 and 13; :100, :107, :123, :146, :168, :391, :418, :440, :579, :591, :625) |
+| `NOT_FOUND` | 404 | unknown room type or room (:310, :319) |
+| `CONFLICT` | 409 | room just taken in a race (:520) |
+| `STATE_ILLEGAL` | 422 | blocked dates, wrong room state, occupied block target (:399, :448, :512, :523, :553, :582, :632) |
+| `UNAUTHENTICATED` | 401 | missing session token (`src/server.ts:132-134`) |
 
 ## 7. Operations
 
@@ -238,7 +238,7 @@ self-compensating:
   (`src/store.ts:361-405`; Postgres `src/pgstore.ts` same semantics).
 - `releaseRoom` accepts an explicit `toState` of `vacant-dirty` or
   `vacant-inspected` and refuses a room that is not occupied
-  (`src/store.ts:499-524`; Postgres `src/pgstore.ts:515-562`); every
+  (`src/store.ts:543-568`; Postgres `src/pgstore.ts:510-557`); every
   other present target is refused `VALIDATION_FAILED` with nothing
   written (section 12, LLD [section 41](../lld.md)). An absent `toState`
   still releases to `vacant-dirty`. The desk uses two targets by
@@ -414,21 +414,21 @@ value is refused `VALIDATION_FAILED` (400) with `details.toState` and
 the `rooms.validation.release_target` sentence naming the pair, writing
 nothing (the single-purpose `rooms.validation.release_occupied` key is
 retired). The room's own `NOT_FOUND` / `STATE_ILLEGAL` answers run
-first in both stores: in memory the check is at `src/store.ts:514`,
-after the room read and occupancy test (`:504-513`); in Postgres it is
-at `src/pgstore.ts:542`, after `:527-537` and before the `UPDATE` at
-`:543-547`, so the stores agree on every request.
+first in both stores: in memory the check is at `src/store.ts:558`,
+after the room read and occupancy test (`:548-557`); in Postgres it is
+at `src/pgstore.ts:537`, after `:522-532` and before the `UPDATE` at
+`:538-542`, so the stores agree on every request.
 
 ```mermaid
 flowchart TD
-    A[POST /v1/rooms/ReleaseRoom  src/server.ts:201-202] --> B[Room known and occupied?  src/store.ts:504-513; Postgres src/pgstore.ts:524-537]
-    B -- unknown --> Z1[404 NOT_FOUND, nothing written  src/pgstore.ts:527-530]
-    B -- not occupied --> Z2[422 STATE_ILLEGAL, nothing written  src/store.ts:508-513, src/pgstore.ts:532-537]
+    A[POST /v1/rooms/ReleaseRoom  src/server.ts:201-202] --> B[Room known and occupied?  src/store.ts:548-557; Postgres src/pgstore.ts:519-532]
+    B -- unknown --> Z1[404 NOT_FOUND, nothing written  src/pgstore.ts:522-525]
+    B -- not occupied --> Z2[422 STATE_ILLEGAL, nothing written  src/store.ts:552-557, src/pgstore.ts:527-532]
     B -- yes --> C{toState absent or in the accepted pair?}
-    C -- absent --> T1[vacant-dirty, the preserved default  src/store.ts:514]
+    C -- absent --> T1[vacant-dirty, the preserved default  src/store.ts:558]
     C -- vacant-dirty or vacant-inspected --> T2[that target, including the compensating release  src/pgstore.test.ts:187]
     C -- another string, non-string, or null --> R[400 VALIDATION_FAILED, details.toState, nothing written]
-    T1 --> W[state change, one history row, one room.state-changed event  src/store.ts:515-522; Postgres src/pgstore.ts:543-560]
+    T1 --> W[state change, one history row, one room.state-changed event  src/store.ts:559-566; Postgres src/pgstore.ts:538-555]
     T2 --> W
     W --> OK[200 roomNumber, oldState occupied, newState target]
 ```
@@ -437,24 +437,24 @@ Edge trace (as-built):
 
 - A–B: one route answers the operation (`src/server.ts:201-202`); the
   in-memory store reads the room and tests its occupancy at
-  `src/store.ts:504-513`, and the Postgres store does the same inside its
-  transaction at `src/pgstore.ts:524-537`.
-- B–Z1–Z2: the existing `NOT_FOUND` (`src/pgstore.ts:527-530`) and
-  `STATE_ILLEGAL` (`src/store.ts:508-513`; Postgres
-  `src/pgstore.ts:532-537`) answers are untouched and run before the
+  `src/store.ts:548-557`, and the Postgres store does the same inside its
+  transaction at `src/pgstore.ts:519-532`.
+- B–Z1–Z2: the existing `NOT_FOUND` (`src/pgstore.ts:522-525`) and
+  `STATE_ILLEGAL` (`src/store.ts:552-557`; Postgres
+  `src/pgstore.ts:527-532`) answers are untouched and run before the
   target check, whatever target was sent.
 - B–C: the shared `releaseTarget` check (`src/store.ts:139-147`) runs at
-  `src/store.ts:514` and at `src/pgstore.ts:542`, after the room answers
+  `src/store.ts:558` and at `src/pgstore.ts:537`, after the room answers
   in both stores, so the former Postgres ordering difference is closed.
 - C–R: every present value outside the pair is a caller mistake, not a
   state conflict: `VALIDATION_FAILED` with `details.toState`, decided
-  before the first mutation (`src/store.ts:514-515`; Postgres before
-  `src/pgstore.ts:543-547`), so no state, history row, or event is
+  before the first mutation (`src/store.ts:558-559`; Postgres before
+  `src/pgstore.ts:538-542`), so no state, history row, or event is
   written.
 - C–T1–W and C–T2–W: the absent default (`src/store.ts:140-142`, called
-  at `:514`) and the two accepted targets keep today's write, history,
-  and event (`src/store.ts:515-522`; Postgres
-  `src/pgstore.ts:543-560`), including the compensating
+  at `:558`) and the two accepted targets keep today's write, history,
+  and event (`src/store.ts:559-566`; Postgres
+  `src/pgstore.ts:538-555`), including the compensating
   `vacant-inspected` release (`src/pgstore.test.ts:187`).
 - Guards: `REL-1`–`REL-4`, `REL-7`, `REL-9`, `REL-12` in
   `src/server.test.ts:1469-1627`; `REL-5`–`REL-8` in
@@ -474,82 +474,78 @@ Role: architect · AO session hotel-mgmt-1327
 
 ## 13. As-built delta — room and room-type features carry a declared object bound (Refs #774)
 
-Spec delta for the #774 implementation PR (LLD
+As built by the #774 implementation PR (LLD
 [section 42](../lld.md#42-room-and-room-type-features-carry-a-declared-object-bound-refs-774)).
-As found at this spec head: both request manifests declare an open
-`features` object (`contracts/http/UpsertRoom.json:20` <!-- pin: maxProperties -->,
-`contracts/http/UpsertRoomType.json:18` <!-- pin: maxProperties -->);
-both stores keep any non-null object and silently drop a present
-non-object (`src/store.ts:289` <!-- pin: typeof input.features -->,
-`:320` <!-- pin: typeof input.features -->; Postgres
-`src/pgstore.ts:151` <!-- pin: typeof input.features -->, `:211` <!-- pin: typeof input.features -->);
-and the JSONB columns carry no
-value rule (LLD section 42). Option B decided on 2026-12-15 bounds a
-present `features` on `UpsertRoom` or `UpsertRoomType` to one plain
-object of at most 16 own string keys (1–64 UTF-16 code units) whose
-values are a string of at most 256 UTF-16 code units, a finite number,
-or a boolean; every other present value is refused `VALIDATION_FAILED`
-(400) naming `features` with nothing written and no `room-upserted`
-event. An omitted `features` keeps create-`{}`/update-keeps meaning,
-and reads and objects already stored outside the write shape are
-unchanged (no migration, `CHECK`, backfill, or read-time
-re-validation).
+Before this change both request manifests declared an open `features`
+object, both stores kept any non-null object and silently dropped a
+present non-object (`typeof input.features === "object" && input.features
+!== null` in both `store.ts` and `pgstore.ts`), and the JSONB columns
+carried no value rule. Option B decided on 2026-12-15 bounds a present
+`features` on `UpsertRoom` or `UpsertRoomType` to one plain object of at
+most 16 own string keys (1–64 UTF-16 code units) whose values are a
+string of at most 256 UTF-16 code units, a finite number, or a boolean;
+every other present value is refused `VALIDATION_FAILED` (400) naming
+`features` with nothing written and no `room-upserted` event. An omitted
+`features` keeps create-`{}`/update-keeps meaning, and reads and objects
+already stored outside the write shape are unchanged (no migration,
+`CHECK`, backfill, or read-time re-validation).
 
-Planned placement: one exported `requireFeatures` check beside
+As-built placement: one exported `requireFeatures` check beside
 `requireCapacity` (`src/store.ts:118-128` <!-- pin: requireCapacity -->)
 and `releaseTarget` (`src/store.ts:139-147` <!-- pin: releaseTarget -->),
-called by both stores before any record build or transaction
-(`src/store.ts:288-291` <!-- pin: features -->, `:319-322` <!-- pin: features -->;
-Postgres before `withTx` at `src/pgstore.ts:154` <!-- pin: withTx -->,
-`:214` <!-- pin: withTx -->). The implementation PR
-adds the check, its call sites, the catalogue sentence, and guards, and
-refreshes this section and section 6 to the as-built head.
+defined at `src/store.ts:163-195` <!-- pin: requireFeatures --> and called
+by both stores before any record build or transaction
+(`src/store.ts:328` <!-- pin: requireFeatures -->, `:357` <!-- pin: requireFeatures -->;
+Postgres at `src/pgstore.ts:151` <!-- pin: requireFeatures --> and `:208` <!-- pin: requireFeatures -->
+before `withTx` at `src/pgstore.ts:152` <!-- pin: withTx -->,
+`:209` <!-- pin: withTx -->). The check, its call sites, the
+`rooms.validation.features` catalogue sentence, the guards
+(`G-FEA-1`–`G-FEA-12`), and the evidence record ship in the same PR.
 
 ```mermaid
 flowchart TD
     A[POST /v1/rooms/UpsertRoomType or /v1/rooms/UpsertRoom  src/server.ts:139-159] --> B[Bearer session actor, then JSON body read  src/server.ts:132-136]
-    B --> C[Store method upsertRoomType or upsertRoom  src/store.ts:276 or :304; Postgres src/pgstore.ts:143 or :201]
-    C --> D[Existing checks in today's order: required fields, capacity, and roomType resolution in upsertRoom  src/store.ts:277-279 or :305-310; src/pgstore.ts:144-146 or :202-207]
+    B --> C[Store method upsertRoomType or upsertRoom  src/store.ts:324 or :350; Postgres src/pgstore.ts:144 or :199]
+    C --> D[Existing checks in today's order: required fields, capacity, and roomType resolution in upsertRoom  src/store.ts:325-327 or :351-356; src/pgstore.ts:145-147 or :200-205]
     D --> E{features omitted or undefined?}
-    E -->|yes| F[Today's meaning: create stores an empty object, update keeps the stored object  src/store.ts:288-291 or :319-322; src/pgstore.ts:150-153 or :210-213]
+    E -->|yes| F[Today's meaning: create stores an empty object, update keeps the stored object  src/store.ts:337 or :366; src/pgstore.ts:162 or :185/:253]
     E -->|no| G[Shared features check: one plain object, at most 16 own keys, keys 1-64 UTF-16 code units, values string up to 256 code units, finite number, or boolean]
     G -->|outside the shape: null, array, primitive, over 16 keys, bad key, over-long or nested value, non-finite number| R[400 VALIDATION_FAILED, details.field features, one plain catalogue sentence  src/server.ts:92-93]
-    G -->|inside the shape| H[Build the record or open the transaction  src/store.ts:283-300 or :312-334; src/pgstore.ts:154-197 or :214-269]
-    H --> I[Write the row verbatim, then emit room-upserted  src/store.ts:293-300 or :327-334; src/pgstore.ts:166-196 or :222-269]
+    G -->|inside the shape| H[Build the record or open the transaction  src/store.ts:332-347 or :359-378; src/pgstore.ts:152-196 or :209-265]
+    H --> I[Write the row verbatim, then emit room-upserted  src/store.ts:339-347 or :371-378; src/pgstore.ts:164-195 or :216-264]
     I --> J[200 with today's response fields  src/server.ts:139-159]
     R --> N[Nothing built, written, or emitted; no row created or overwritten, no room-upserted event]
 ```
 
-Edge trace (pre-change pins; the implementation PR refreshes them to the
-as-built `file:line`):
+Edge trace (as-built `file:line`):
 
 - A–B: one route answers both operations
   (`src/server.ts:121` <!-- pin: route -->, `:139-159` <!-- pin: UpsertRoomType -->);
   the session guard precedes the body
   read (`:132-136` <!-- pin: sessionActor -->).
 - C–D: the existing store checks keep their order and messages
-  (`src/store.ts:277-279` <!-- pin: requireString -->, `:305-310` <!-- pin: requireString -->;
-  Postgres `src/pgstore.ts:144-146` <!-- pin: requireString -->,
-  `:202-207` <!-- pin: requireString -->),
+  (`src/store.ts:325-327` <!-- pin: requireString -->, `:351-356` <!-- pin: requireString -->;
+  Postgres `src/pgstore.ts:145-147` <!-- pin: requireString -->,
+  `:200-205` <!-- pin: requireString -->),
   and `upsertRoom` resolves the room type before `features`
-  (`src/store.ts:309` <!-- pin: resolveRoomType -->;
-  Postgres `src/pgstore.ts:206` <!-- pin: resolveRoomType -->).
+  (`src/store.ts:355` <!-- pin: resolveRoomType -->;
+  Postgres `src/pgstore.ts:204` <!-- pin: resolveRoomType -->).
 - E–F: an omitted `features` keeps the current fallback
-  (`src/store.ts:288-291` <!-- pin: features -->, `:319-322` <!-- pin: features -->;
-  Postgres merge `src/pgstore.ts:164` <!-- pin: current.features --> and
-  `COALESCE` at `:224` <!-- pin: COALESCE -->).
+  (`src/store.ts:337` <!-- pin: features -->, `:366` <!-- pin: features -->;
+  Postgres merge `src/pgstore.ts:162` <!-- pin: current.features --> and
+  `COALESCE` at `:219` <!-- pin: COALESCE -->).
 - E–G–R–N: a present value outside the shape throws
   `VALIDATION_FAILED` with `details.field: "features"` before any write
   (`src/server.ts:92-93` <!-- pin: HttpError -->), never the catch-all
   `INTERNAL_ERROR` 500 (`src/server.ts:96` <!-- pin: INTERNAL_ERROR -->);
   the in-memory record and emit follow the check
-  (`src/store.ts:293-300`, `:327-334`), and the Postgres transaction
-  opens after it (`src/pgstore.ts:154` <!-- pin: withTx -->, `:214` <!-- pin: withTx -->),
+  (`src/store.ts:339-347`, `:371-378`), and the Postgres transaction
+  opens after it (`src/pgstore.ts:152` <!-- pin: withTx -->, `:209` <!-- pin: withTx -->),
   so neither row nor outbox changes.
 - G–H–I–J: an accepted object is stored verbatim by both stores
-  (`src/store.ts:288-291` <!-- pin: features -->; Postgres parameter
-  binding at `src/pgstore.ts:171` <!-- pin: JSON.stringify --> and
-  `:187`, `:233`, `:258`), and the response fields do not move
+  (`src/store.ts:337` <!-- pin: features -->; Postgres parameter
+  binding at `src/pgstore.ts:169` <!-- pin: JSON.stringify --> and
+  `:185`, `:228`, `:253`), and the response fields do not move
   (`contracts/http/UpsertRoomType.json:24-30`).
 
 Rollback: every refusal is decided before any row is built or any

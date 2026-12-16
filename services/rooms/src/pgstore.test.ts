@@ -732,3 +732,427 @@ describe("rooms postgres release targets (#773, REL-5-REL-8)", { skip: DATABASE_
     }
   });
 });
+
+// Postgres half of the #774 features-bound guards (BR-73;
+// G-FEA-1, G-FEA-5, G-FEA-6, G-FEA-7). Every case runs against
+// TEST_PG_URL on a fresh wiped schema; the in-memory halves live in
+// server.test.ts.
+const FEATURES_MESSAGE = msg("rooms.validation.features", {});
+
+function assertFeaturesRefusal(err: unknown): boolean {
+  const refusal = err as { status?: number; code?: string; message?: string; details?: { field?: string } };
+  assert.ok(err instanceof HttpError, String(err));
+  assert.equal(refusal.status, 400);
+  assert.equal(refusal.code, "VALIDATION_FAILED");
+  assert.equal(refusal.message, FEATURES_MESSAGE);
+  assert.deepEqual(refusal.details, { field: "features" });
+  return true;
+}
+
+const FEATURES_FIXTURES: unknown[] = [
+  { extraBed: true, balcony: true, seaView: true },
+  { view: "sea" },
+  { count: 2, ratio: 1.5, negative: -4 },
+  { flag: false },
+  { label: "s".repeat(256) },
+  Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`k${i}`, i % 2 === 0 ? true : `v${i}`])),
+  { ["k".repeat(64)]: "v" },
+];
+
+const REFUSED_FEATURES_ROUTE: unknown[] = [
+  null,
+  "sea",
+  7,
+  true,
+  ["sea"],
+  Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`k${i}`, i])),
+  { "": "empty" },
+  { ["k".repeat(65)]: "v" },
+  { long: "s".repeat(257) },
+  { view: { side: "sea" } },
+  { tags: ["a"] },
+  { floor: null },
+];
+
+const REFUSED_FEATURES_DIRECT: unknown[] = [
+  ...REFUSED_FEATURES_ROUTE,
+  { count: Infinity },
+  { count: -Infinity },
+  { count: NaN },
+  Infinity,
+  -Infinity,
+  NaN,
+];
+
+async function postRawWithStore(
+  store: PostgresRoomStore,
+  path: string,
+  rawBody: string,
+): Promise<{ status: number; body: unknown }> {
+  const { createServiceServer } = await import("./server.js");
+  const server = createServiceServer("rooms", store);
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const port = (server.address() as { port: number }).port;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+      body: rawBody,
+    });
+    return { status: res.status, body: await res.json() };
+  } finally {
+    server.close();
+  }
+}
+
+type FeatureAnswer =
+  | { ok: true; value: unknown }
+  | { ok: false; status: number; code: string; message: string; details: Record<string, unknown> };
+
+async function captureFeature(run: () => Promise<unknown>): Promise<FeatureAnswer> {
+  try {
+    return { ok: true, value: await run() };
+  } catch (err) {
+    const http = err as HttpError;
+    assert.ok(http instanceof HttpError, String(err));
+    return {
+      ok: false,
+      status: http.status,
+      code: http.code,
+      message: http.message,
+      details: http.details,
+    };
+  }
+}
+
+function normalizeFeatureAnswer(answer: FeatureAnswer): FeatureAnswer {
+  if (!answer.ok) {
+    return answer;
+  }
+  const value = answer.value;
+  if (typeof value !== "object" || value === null) {
+    return answer;
+  }
+  const copy = { ...(value as Record<string, unknown>) };
+  if ("id" in copy) {
+    copy["id"] = "normalized-id";
+  }
+  if ("roomTypeId" in copy) {
+    copy["roomTypeId"] = "normalized-type-id";
+  }
+  return { ok: true, value: copy };
+}
+
+describe("rooms postgres features bound (#774, G-FEA-1, G-FEA-5, G-FEA-6, G-FEA-7)", {
+  skip: DATABASE_URL === undefined || DATABASE_URL === "",
+}, () => {
+  it("stores the accepted shape verbatim and keeps the omitted create/update meaning (G-FEA-1)", async () => {
+    const pool = new Pool({ connectionString: DATABASE_URL });
+    try {
+      await wipe(pool);
+      const store = new PostgresRoomStore(pool);
+      for (const [index, features] of FEATURES_FIXTURES.entries()) {
+        const typeName = `Type${index}`;
+        const type = await store.upsertRoomType(
+          { name: typeName, capacity: 2, bedType: "queen", features, actor: "manager" },
+          TOKEN,
+        );
+        assert.deepEqual(type.features, features, typeName);
+        assert.equal(type.capacity, 2, typeName);
+        assert.equal(type.bedType, "queen", typeName);
+        const listedType = (await store.listRoomTypes()).find((item) => item.name === typeName);
+        assert.deepEqual(listedType?.features, features, typeName);
+
+        const number = `1${String(index).padStart(2, "0")}`;
+        const room = await store.upsertRoom(
+          { number, roomType: typeName, floor: "1", features, actor: "manager" },
+          TOKEN,
+        );
+        assert.deepEqual(room.features, features, number);
+        assert.equal(room.floor, "1", number);
+        const readRoom = await store.findRoom(number);
+        assert.deepEqual(readRoom.features, features, number);
+        const roomRow = await pool.query(`SELECT features FROM rooms.rooms WHERE number = $1`, [number]);
+        assert.deepEqual((roomRow.rows[0] as { features: unknown }).features, features, number);
+      }
+
+      // Omitted on create stores {} on both operations.
+      const emptyType = await store.upsertRoomType({ name: "Empty", actor: "manager" }, TOKEN);
+      assert.deepEqual(emptyType.features, {});
+      const emptyRoom = await store.upsertRoom({ number: "900", roomType: "Empty", actor: "manager" }, TOKEN);
+      assert.deepEqual(emptyRoom.features, {});
+      const emptyRows = await pool.query(
+        `SELECT (SELECT features FROM rooms.room_types WHERE name = 'Empty') AS type_features,
+                (SELECT features FROM rooms.rooms WHERE number = '900') AS room_features`,
+      );
+      assert.deepEqual(emptyRows.rows[0], { type_features: {}, room_features: {} });
+
+      // Omitted on update keeps the stored object while another field moves.
+      const typeUpdate = await store.upsertRoomType(
+        { name: "Type0", capacity: 4, actor: "manager" },
+        TOKEN,
+      );
+      assert.deepEqual(typeUpdate.features, FEATURES_FIXTURES[0]);
+      assert.equal(typeUpdate.capacity, 4);
+      const beforeState = (await store.findRoom("100")).state;
+      const roomUpdate = await store.upsertRoom(
+        { number: "100", roomType: "Type0", floor: "2", actor: "manager" },
+        TOKEN,
+      );
+      assert.deepEqual(roomUpdate.features, FEATURES_FIXTURES[0]);
+      assert.equal(roomUpdate.floor, "2");
+      assert.equal(roomUpdate.state, beforeState);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("refuses every out-of-bound or non-object present features and writes nothing (G-FEA-5)", async () => {
+    const pool = new Pool({ connectionString: DATABASE_URL });
+    try {
+      await wipe(pool);
+      const store = new PostgresRoomStore(pool);
+      await store.upsertRoomType(
+        { name: "Deluxe", capacity: 2, bedType: "king", features: { seaView: true }, actor: "manager" },
+        TOKEN,
+      );
+      await store.upsertRoom(
+        { number: "101", roomType: "Deluxe", capacity: 2, floor: "1", features: { extraBed: true }, actor: "manager" },
+        TOKEN,
+      );
+      const typesBefore = await pool.query(
+        `SELECT id, name, capacity, bed_type, features, created_by, updated_by FROM rooms.room_types ORDER BY id`,
+      );
+      const roomsBefore = await pool.query(
+        `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by FROM rooms.rooms ORDER BY id`,
+      );
+      const outboxBefore = await pool.query(`SELECT count(*)::int AS n FROM rooms.outbox`);
+
+      for (const features of REFUSED_FEATURES_DIRECT) {
+        await assert.rejects(
+          () => store.upsertRoomType({ name: "Deluxe", capacity: 9, features, actor: "manager" }, TOKEN),
+          assertFeaturesRefusal,
+        );
+        await assert.rejects(
+          () => store.upsertRoom({ number: "101", roomType: "Deluxe", floor: "9", features, actor: "manager" }, TOKEN),
+          assertFeaturesRefusal,
+        );
+      }
+      await assert.rejects(
+        () => store.upsertRoomType({ name: "Rejected", features: null, actor: "manager" }, TOKEN),
+        assertFeaturesRefusal,
+      );
+      await assert.rejects(
+        () => store.upsertRoom({ number: "999", roomType: "Deluxe", features: { tags: ["a"] }, actor: "manager" }, TOKEN),
+        assertFeaturesRefusal,
+      );
+
+      const typesAfter = await pool.query(
+        `SELECT id, name, capacity, bed_type, features, created_by, updated_by FROM rooms.room_types ORDER BY id`,
+      );
+      const roomsAfter = await pool.query(
+        `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by FROM rooms.rooms ORDER BY id`,
+      );
+      const outboxAfter = await pool.query(`SELECT count(*)::int AS n FROM rooms.outbox`);
+      assert.deepEqual(typesAfter.rows, typesBefore.rows);
+      assert.deepEqual(roomsAfter.rows, roomsBefore.rows);
+      assert.equal(
+        (outboxAfter.rows[0] as { n: number }).n,
+        (outboxBefore.rows[0] as { n: number }).n,
+      );
+      assert.equal((await pool.query(`SELECT 1 FROM rooms.room_types WHERE name = 'Rejected'`)).rows.length, 0);
+      assert.equal((await pool.query(`SELECT 1 FROM rooms.rooms WHERE number = '999'`)).rows.length, 0);
+
+      // Raw JSON 1e999 arrives as Infinity and is refused on the route
+      // before the driver, on both operations, with nothing written.
+      const rawType = await postRawWithStore(
+        store,
+        "/v1/rooms/UpsertRoomType",
+        `{"name":"Deluxe","features":{"count":1e999},"actor":"manager"}`,
+      );
+      assert.equal(rawType.status, 400);
+      assert.deepEqual((rawType.body as { details: unknown }).details, { field: "features" });
+      assert.equal((rawType.body as { code: string }).code, "VALIDATION_FAILED");
+      assert.equal((rawType.body as { message: string }).message, FEATURES_MESSAGE);
+      const rawRoom = await postRawWithStore(
+        store,
+        "/v1/rooms/UpsertRoom",
+        `{"number":"101","roomType":"Deluxe","features":{"count":1e999},"actor":"manager"}`,
+      );
+      assert.equal(rawRoom.status, 400);
+      assert.deepEqual((rawRoom.body as { details: unknown }).details, { field: "features" });
+      assert.equal((rawRoom.body as { code: string }).code, "VALIDATION_FAILED");
+      assert.equal((rawRoom.body as { message: string }).message, FEATURES_MESSAGE);
+
+      assert.deepEqual(
+        (await pool.query(
+          `SELECT id, name, capacity, bed_type, features, created_by, updated_by FROM rooms.room_types ORDER BY id`,
+        )).rows,
+        typesBefore.rows,
+      );
+      assert.deepEqual(
+        (await pool.query(
+          `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by FROM rooms.rooms ORDER BY id`,
+        )).rows,
+        roomsBefore.rows,
+      );
+      const outboxFinal = await pool.query(`SELECT count(*)::int AS n FROM rooms.outbox`);
+      assert.equal(
+        (outboxFinal.rows[0] as { n: number }).n,
+        (outboxBefore.rows[0] as { n: number }).n,
+      );
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("keeps legacy stored objects outside the bound reading unchanged (G-FEA-7)", async () => {
+    const pool = new Pool({ connectionString: DATABASE_URL });
+    try {
+      await wipe(pool);
+      const store = new PostgresRoomStore(pool);
+      const typeId = "00000000-0000-4000-8000-000000000774";
+      await pool.query(
+        `INSERT INTO rooms.room_types (id, name, capacity, bed_type, features, created_by, updated_by)
+         VALUES ($1, 'Legacy', 2, NULL, '["sea"]'::jsonb, 'legacy', 'legacy')`,
+        [typeId],
+      );
+      const longValue = "x".repeat(300);
+      const manyKeys = Object.fromEntries(Array.from({ length: 17 }, (_, i) => [`k${i}`, i]));
+      await pool.query(
+        `INSERT INTO rooms.rooms (id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by)
+         VALUES
+           ('00000000-0000-4000-8000-000000000701', '701', $1, '7', NULL, 2, '{"view":{"side":"sea"}}'::jsonb, 'vacant-inspected', 'legacy', 'legacy'),
+           ('00000000-0000-4000-8000-000000000702', '702', $1, '7', NULL, 2, $2::jsonb, 'vacant-inspected', 'legacy', 'legacy'),
+           ('00000000-0000-4000-8000-000000000703', '703', $1, '7', NULL, 2, $3::jsonb, 'vacant-inspected', 'legacy', 'legacy')`,
+        [typeId, JSON.stringify({ note: longValue }), JSON.stringify(manyKeys)],
+      );
+      const expectedRoomFeatures: Array<[string, unknown]> = [
+        ["701", { view: { side: "sea" } }],
+        ["702", { note: longValue }],
+        ["703", manyKeys],
+      ];
+
+      const typeBefore = await pool.query(
+        `SELECT id, name, capacity, bed_type, features, created_by, updated_by FROM rooms.room_types WHERE id = $1`,
+        [typeId],
+      );
+      const roomsBefore = await pool.query(
+        `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by FROM rooms.rooms ORDER BY number`,
+      );
+
+      assert.deepEqual((await store.resolveRoomType("Legacy")).features, ["sea"]);
+      assert.deepEqual((await store.listRoomTypes()).find((type) => type.name === "Legacy")?.features, ["sea"]);
+      for (const [number, features] of expectedRoomFeatures) {
+        assert.deepEqual((await store.findRoom(number)).features, features, number);
+      }
+      const listed = await store.listRoomsByState("vacant-inspected");
+      for (const [number, features] of expectedRoomFeatures) {
+        assert.deepEqual(listed.find((room) => room.number === number)?.features, features, number);
+      }
+
+      // A refused update does not repair or rewrite the legacy rows.
+      await assert.rejects(
+        () => store.upsertRoomType({ name: "Legacy", features: null, actor: "manager" }, TOKEN),
+        assertFeaturesRefusal,
+      );
+      await assert.rejects(
+        () => store.upsertRoom({ number: "701", roomType: "Legacy", features: ["sea"], actor: "manager" }, TOKEN),
+        assertFeaturesRefusal,
+      );
+      assert.deepEqual(
+        (await pool.query(
+          `SELECT id, name, capacity, bed_type, features, created_by, updated_by FROM rooms.room_types WHERE id = $1`,
+          [typeId],
+        )).rows,
+        typeBefore.rows,
+      );
+      assert.deepEqual(
+        (await pool.query(
+          `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state, created_by, updated_by FROM rooms.rooms ORDER BY number`,
+        )).rows,
+        roomsBefore.rows,
+      );
+      assert.deepEqual((await store.resolveRoomType("Legacy")).features, ["sea"]);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("answers the same request the same way as the in-memory store (G-FEA-6)", async () => {
+    const pool = new Pool({ connectionString: DATABASE_URL });
+    try {
+      await wipe(pool);
+      const pg = new PostgresRoomStore(pool);
+      const memory = new RoomStore();
+      for (const store of [pg, memory] as const) {
+        await store.upsertRoomType(
+          { name: "Deluxe", capacity: 2, features: { seaView: true }, actor: "manager" },
+          TOKEN,
+        );
+        await store.upsertRoom(
+          { number: "101", roomType: "Deluxe", features: { extraBed: true }, actor: "manager" },
+          TOKEN,
+        );
+      }
+
+      const parity: Array<[string, () => Promise<unknown>, () => Promise<unknown>]> = [];
+      for (const features of FEATURES_FIXTURES) {
+        parity.push(
+          [
+            `type accepted features=${JSON.stringify(features)}`,
+            () => memory.upsertRoomType({ name: "Deluxe", features, actor: "manager" }, TOKEN),
+            () => pg.upsertRoomType({ name: "Deluxe", features, actor: "manager" }, TOKEN),
+          ],
+          [
+            `room accepted features=${JSON.stringify(features)}`,
+            () => memory.upsertRoom({ number: "101", roomType: "Deluxe", features, actor: "manager" }, TOKEN),
+            () => pg.upsertRoom({ number: "101", roomType: "Deluxe", features, actor: "manager" }, TOKEN),
+          ],
+        );
+      }
+      for (const features of REFUSED_FEATURES_DIRECT) {
+        parity.push(
+          [
+            `type refused features=${String(features)}`,
+            () => memory.upsertRoomType({ name: "Deluxe", features, actor: "manager" }, TOKEN),
+            () => pg.upsertRoomType({ name: "Deluxe", features, actor: "manager" }, TOKEN),
+          ],
+          [
+            `room refused features=${String(features)}`,
+            () => memory.upsertRoom({ number: "101", roomType: "Deluxe", features, actor: "manager" }, TOKEN),
+            () => pg.upsertRoom({ number: "101", roomType: "Deluxe", features, actor: "manager" }, TOKEN),
+          ],
+        );
+      }
+      parity.push(
+        [
+          "type omitted features",
+          () => memory.upsertRoomType({ name: "Deluxe", actor: "manager" }, TOKEN),
+          () => pg.upsertRoomType({ name: "Deluxe", actor: "manager" }, TOKEN),
+        ],
+        [
+          "room omitted features",
+          () => memory.upsertRoom({ number: "101", roomType: "Deluxe", actor: "manager" }, TOKEN),
+          () => pg.upsertRoom({ number: "101", roomType: "Deluxe", actor: "manager" }, TOKEN),
+        ],
+      );
+
+      for (const [label, memoryRun, pgRun] of parity) {
+        assert.deepEqual(
+          normalizeFeatureAnswer(await captureFeature(pgRun)),
+          normalizeFeatureAnswer(await captureFeature(memoryRun)),
+          label,
+        );
+      }
+      const memoryType = await memory.resolveRoomType("Deluxe");
+      const pgType = await pg.resolveRoomType("Deluxe");
+      assert.deepEqual({ ...pgType, id: memoryType.id }, memoryType);
+      const memoryRoom = await memory.findRoom("101");
+      const pgRoom = await pg.findRoom("101");
+      assert.deepEqual({ ...pgRoom, id: memoryRoom.id, roomTypeId: memoryType.id }, memoryRoom);
+    } finally {
+      await pool.end();
+    }
+  });
+});

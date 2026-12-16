@@ -11,6 +11,7 @@ import {
   requestActorAnnotation,
   requireCapacity,
   requireDate,
+  requireFeatures,
   requireString,
   type AssignRoomInput,
   type BlockRoomInput,
@@ -147,10 +148,7 @@ export class PostgresRoomStore implements RoomStoreAPI {
     const actor = sessionActor;
     const requestActor = requestActorAnnotation(sessionActor, input.actor);
     const bedType = typeof input.bedType === "string" ? input.bedType : null;
-    const features =
-      typeof input.features === "object" && input.features !== null
-        ? (input.features as Record<string, unknown>)
-        : null;
+    const features = requireFeatures(input.features);
     const result = await this.withTx(async (client) => {
       const existing = await client.query(
         `SELECT id, name, capacity, bed_type, features FROM rooms.room_types WHERE name = $1`,
@@ -207,10 +205,7 @@ export class PostgresRoomStore implements RoomStoreAPI {
     const capacity = requireCapacity(input.capacity);
     const floor = typeof input.floor === "string" ? input.floor : null;
     const bedType = typeof input.bedType === "string" ? input.bedType : null;
-    const features =
-      typeof input.features === "object" && input.features !== null
-        ? (input.features as Record<string, unknown>)
-        : null;
+    const features = requireFeatures(input.features);
     return this.withTx(async (client) => {
       const existing = await client.query(
         `SELECT id, number, room_type_id, floor, bed_type, capacity, features, state
@@ -230,7 +225,7 @@ export class PostgresRoomStore implements RoomStoreAPI {
             floor,
             bedType,
             capacity,
-            features === null ? null : JSON.stringify(features),
+            features === undefined ? null : JSON.stringify(features),
             actor,
           ],
         );

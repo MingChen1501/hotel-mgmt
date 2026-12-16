@@ -10814,12 +10814,13 @@ As found (at this spec head, read-only):
 - **The contract admits four targets.** `contracts/http/ReleaseRoom.json:16`
   lists `vacant-dirty`, `vacant-clean`, `vacant-inspected`, and
   `out-of-order`, defaulting an absent value to `vacant-dirty`.
-- **Both stores follow the contract tolerantly.** The in-memory store
-  resolves `toState` as "any string in `ROOM_STATES`, otherwise
-  `vacant-dirty`" (`services/rooms/src/store.ts:495-501`) and refuses only
-  the explicit `occupied` target at `:499-501`; the Postgres twin repeats
-  the same resolution before it opens its transaction
-  (`services/rooms/src/pgstore.ts:522-528`).
+- **Both stores follow the contract tolerantly.** At the pre-change
+  commit `0b602f3`, the in-memory store resolved `toState` as "any string
+  in `ROOM_STATES`, otherwise `vacant-dirty`" in
+  `services/rooms/src/store.ts` (`releaseRoom`) and refused only the
+  explicit `occupied` target; the Postgres twin repeated the same
+  resolution before it opened its transaction
+  (`services/rooms/src/pgstore.ts`).
 - **The specified state machine admits two.**
   `docs/architecture/state-machine.md:129-166` names
   `occupied -> vacant-dirty` (the room a stay really held) and
@@ -10834,16 +10835,16 @@ As found (at this spec head, read-only):
   `toState` and take the default (`script/e2e-desk-loop.sh:358`, `:464`;
   `script/e2e-perf-check.sh:247`, `:258`); the contract fixture covers
   only `vacant-dirty` (`services/rooms/contract-tests/ReleaseRoom.json`).
-- **The stores disagree on check order.** The in-memory store reads the
-  room and its occupancy before the target
-  (`services/rooms/src/store.ts:485-494`); the Postgres store resolves
-  the target before its transaction reads the room
-  (`services/rooms/src/pgstore.ts:522-543`), so today a free room sent
-  the `occupied` target answers `VALIDATION_FAILED` on Postgres but
-  `STATE_ILLEGAL` in memory. 41.1 closes that difference.
+- **The stores disagree on check order.** At the pre-change commit
+  `0b602f3`, the in-memory store read the room and its occupancy before
+  the target (`services/rooms/src/store.ts`, `releaseRoom`); the
+  Postgres store resolved the target before its transaction read the
+  room (`services/rooms/src/pgstore.ts`, `releaseRoom`), so a free room
+  sent the `occupied` target answered `VALIDATION_FAILED` on Postgres
+  but `STATE_ILLEGAL` in memory. 41.1 closes that difference.
 - **The transition table cannot express the pair.**
   `ALLOWED_TRANSITIONS`'s `occupied` row admits only `vacant-dirty`
-  (`services/rooms/src/store.ts:45-52`, the row at `:49`), so routing
+  (`services/rooms/src/store.ts:45-51`, the row at `:49`), so routing
   `releaseRoom` through it would refuse the compensating
   `occupied -> vacant-inspected` release #647 shipped (`FR-REA-1`,
   `FR-REA-3`).
@@ -10867,11 +10868,11 @@ As found (at this spec head, read-only):
   therefore cannot drift between the two implementations, exactly as
   `requireCapacity` keeps the capacity rule in one place.
 - **The room's own answers precede the target check in both stores.**
-  The in-memory store reads the room (`services/rooms/src/store.ts:504`)
-  and tests its occupancy (`:508-513`) before the target (`:514`). The
+  The in-memory store reads the room (`services/rooms/src/store.ts:548`)
+  and tests its occupancy (`:552-557`) before the target (`:558`). The
   Postgres store judges the target after the `NOT_FOUND` block
-  (`services/rooms/src/pgstore.ts:527-530`) and the `STATE_ILLEGAL`
-  block (`:532-537`), immediately before the `UPDATE` (`:543-547`). A
+  (`services/rooms/src/pgstore.ts:522-525`) and the `STATE_ILLEGAL`
+  block (`:527-532`), immediately before the `UPDATE` (`:538-542`). A
   free room then answers `STATE_ILLEGAL` for every target and an unknown
   room answers `NOT_FOUND` for every target, in both stores, and a
   room-state conflict is never re-reported as a validation failure.
@@ -10906,13 +10907,13 @@ As found (at this spec head, read-only):
   (`messages/en.json`, `messages/vi.json`), with
   `script/catalogue-coverage-check.sh` green.
 - **Nothing is written in either store.** In memory the throw precedes
-  the state assignment (`services/rooms/src/store.ts:514-515`), so no
-  `room_status_history` row (`:516`) and no `room.state-changed` event
-  (`:517-522`) exists for the request. In Postgres the throw precedes
-  the `UPDATE` (`services/rooms/src/pgstore.ts:542-547`) inside the
+  the state assignment (`services/rooms/src/store.ts:558-559`), so no
+  `room_status_history` row (`:560`) and no `room.state-changed` event
+  (`:561-566`) exists for the request. In Postgres the throw precedes
+  the `UPDATE` (`services/rooms/src/pgstore.ts:537-542`) inside the
   transaction, so the transaction commits no room row, no
-  `room_status_history` row (`:548-552`), and no outbox row
-  (`:553-559`). The room keeps its `occupied` state, its history, and
+  `room_status_history` row (`:543-547`), and no outbox row
+  (`:548-554`). The room keeps its `occupied` state, its history, and
   its events.
 - **A retry is an ordinary release.** The refusal is synchronous and
   records no attempt, so the same request with one of the two targets —
@@ -10928,8 +10929,8 @@ As found (at this spec head, read-only):
   so it passes the shared check and keeps today's write: the room
   reaches `vacant-inspected`, one history row records
   `occupied -> vacant-inspected`, and one `room.state-changed` event
-  carries it (`services/rooms/src/store.ts:515-522`; Postgres
-  `services/rooms/src/pgstore.ts:542-560`; the existing guard is
+  carries it (`services/rooms/src/store.ts:559-566`; Postgres
+  `services/rooms/src/pgstore.ts:537-555`; the existing guard is
   `services/rooms/src/pgstore.test.ts:187`).
 - **`ReleaseRoom` stays outside `ALLOWED_TRANSITIONS`, deliberately.**
   Do not route `releaseRoom` through the transition table. Its
@@ -10957,17 +10958,17 @@ default.
 
 ```mermaid
 flowchart TD
-    A[POST /v1/rooms/ReleaseRoom  services/rooms/src/server.ts:201-202] --> B[Resolve the room and the actor  services/rooms/src/store.ts:504-505]
-    B --> C{Room known?  services/rooms/src/store.ts:504; Postgres services/rooms/src/pgstore.ts:524-530}
-    C -- no --> Z1[NOT_FOUND 404, nothing written  services/rooms/src/pgstore.ts:527-530]
-    C -- yes --> D{Room occupied?  services/rooms/src/store.ts:508-513; Postgres services/rooms/src/pgstore.ts:532-537}
-    D -- no --> Z2[STATE_ILLEGAL 422, nothing written  services/rooms/src/store.ts:508-513]
+    A[POST /v1/rooms/ReleaseRoom  services/rooms/src/server.ts:201-202] --> B[Resolve the room and the actor  services/rooms/src/store.ts:548-549]
+    B --> C{Room known?  services/rooms/src/store.ts:548; Postgres services/rooms/src/pgstore.ts:519-525}
+    C -- no --> Z1[NOT_FOUND 404, nothing written  services/rooms/src/pgstore.ts:522-525]
+    C -- yes --> D{Room occupied?  services/rooms/src/store.ts:552-557; Postgres services/rooms/src/pgstore.ts:527-532}
+    D -- no --> Z2[STATE_ILLEGAL 422, nothing written  services/rooms/src/store.ts:552-557]
     D -- yes --> E{toState absent, or one of the two targets?}
-    E -- absent or undefined --> T1[vacant-dirty, the preserved default  services/rooms/src/store.ts:514]
+    E -- absent or undefined --> T1[vacant-dirty, the preserved default  services/rooms/src/store.ts:558]
     E -- vacant-dirty or vacant-inspected --> T2[that target, including the compensating release  services/rooms/src/pgstore.test.ts:187]
     E -- vacant-clean, out-of-order, another string, non-string, or null --> R[VALIDATION_FAILED 400, details.toState, one sentence naming the pair]
     R --> N[Nothing written: no room-state change, no room_status_history row, no room.state-changed event]
-    T1 --> W[room.state = target, one history row, one room.state-changed event  services/rooms/src/store.ts:515-522; Postgres services/rooms/src/pgstore.ts:543-560]
+    T1 --> W[room.state = target, one history row, one room.state-changed event  services/rooms/src/store.ts:559-566; Postgres services/rooms/src/pgstore.ts:538-555]
     T2 --> W
     W --> OK[200 roomNumber, oldState occupied, newState target]
 ```
@@ -10977,31 +10978,31 @@ maintain-with-code, 41.7):
 
 - A–B–C: one route answers the operation (`services/rooms/src/server.ts:201-202`);
   the in-memory store resolves the room through `findRoom`
-  (`services/rooms/src/store.ts:504`) and the Postgres store through its
-  `SELECT` (`services/rooms/src/pgstore.ts:524-530`). An unknown room
+  (`services/rooms/src/store.ts:548`) and the Postgres store through its
+  `SELECT` (`services/rooms/src/pgstore.ts:519-525`). An unknown room
   keeps `NOT_FOUND` with the room number in `details`, whatever target
   was sent.
 - C–D–Z2: the existing not-occupied refusal is untouched — today's
-  sentence and `details` (`services/rooms/src/store.ts:508-513`;
-  Postgres `services/rooms/src/pgstore.ts:532-537`). It runs before the
+  sentence and `details` (`services/rooms/src/store.ts:552-557`;
+  Postgres `services/rooms/src/pgstore.ts:527-532`). It runs before the
   target check, so a free room sent `vacant-clean`, `out-of-order`, or
   `null` never becomes `VALIDATION_FAILED`.
 - D–E: the one operation edit. The shared `releaseTarget` check
   (`services/rooms/src/store.ts:139-147`) replaces the tolerant
-  resolution; it runs at `services/rooms/src/store.ts:514` after the
-  room answer, and at `services/rooms/src/pgstore.ts:542` after the room
-  checks (`:532-537`) and before the `UPDATE` (`:543-547`), so both
+  resolution; it runs at `services/rooms/src/store.ts:558` after the
+  room answer, and at `services/rooms/src/pgstore.ts:537` after the room
+  checks (`:527-532`) and before the `UPDATE` (`:538-542`), so both
   stores judge the target after the room answers.
 - E–R–N: the throw precedes every mutation; the in-memory store has
-  assigned nothing at `services/rooms/src/store.ts:514-515`, and the
+  assigned nothing at `services/rooms/src/store.ts:558-559`, and the
   Postgres transaction has written nothing before
-  `services/rooms/src/pgstore.ts:543-547`. The refusal therefore leaves
+  `services/rooms/src/pgstore.ts:538-542`. The refusal therefore leaves
   the room row, its history, and its outbox exactly as they were.
 - E–T1–W and E–T2–W: an absent target still resolves to `vacant-dirty`
   exactly as today (`services/rooms/src/store.ts:140-142`, called at
-  `:514`), and both accepted targets keep the current write, history
-  row, and event (`services/rooms/src/store.ts:515-522`; Postgres
-  `services/rooms/src/pgstore.ts:543-560`). The existing default
+  `:558`), and both accepted targets keep the current write, history
+  row, and event (`services/rooms/src/store.ts:559-566`; Postgres
+  `services/rooms/src/pgstore.ts:538-555`). The existing default
   guard is `services/rooms/src/server.test.ts:741-751`; the explicit
   `vacant-inspected` guard is `services/rooms/src/pgstore.test.ts:187`;
   the #773 guards are `services/rooms/src/server.test.ts:1469-1627`
@@ -11048,8 +11049,8 @@ nothing is stranded.
   table (Refs #773).
 - **`docs/architecture/state-machine.md` section 2.1** records the
   accepted explicit pair and refreshes its stale line pins to the current
-  `releaseRoom` (`services/rooms/src/store.ts:499-524`,
-  `services/rooms/src/pgstore.ts:515-562`) and the current
+  `releaseRoom` (`services/rooms/src/store.ts:543-568`,
+  `services/rooms/src/pgstore.ts:510-557`) and the current
   `ALLOWED_TRANSITIONS` (`services/rooms/src/store.ts:45-51`).
 - **`docs/architecture/services/rooms.md`** sections 4 and 6 record the
   target refusal in the release flow and the error map, section 8
@@ -11125,9 +11126,9 @@ nothing is stranded.
 
 The implementation replaced the tolerant resolution with the shared
 `releaseTarget` check (`services/rooms/src/store.ts:139-147`), called
-after the room answer in memory (`:514`) and inside the Postgres
-transaction after the room checks (`services/rooms/src/pgstore.ts:532-537`)
-and before the `UPDATE` (`:543-547`), kept the not-occupied refusals,
+after the room answer in memory (`:558`) and inside the Postgres
+transaction after the room checks (`services/rooms/src/pgstore.ts:527-532`)
+and before the `UPDATE` (`:538-542`), kept the not-occupied refusals,
 `ALLOWED_TRANSITIONS`, `UpdateRoomState`, the accepted write paths, and
 the desk untouched, and created the guards of requirements section
 42.5; this section's line pins are refreshed to the as-built
@@ -11173,30 +11174,24 @@ the contract/API/schema edits and verification plan (42.5), the residual
 risks with the re-tier trigger (42.6), and the maintain-with-code rule
 (42.7).
 
-As found (at this spec head, read-only):
+Before this change (at the spec head commit `29fd9a0`, pre-change):
 
-- **Both request manifests declare `features` as an open object.** They
-  carry `{"type": "object", "additionalProperties": true}` with no key
-  count, key shape, value type, or size
-  (`contracts/http/UpsertRoom.json:20` <!-- pin: maxProperties -->,
-  `contracts/http/UpsertRoomType.json:18` <!-- pin: maxProperties -->),
-  and the room-type response repeats the open object at
-  `contracts/http/UpsertRoomType.json:30` <!-- pin: additionalProperties -->.
-  The `errors[].when` lines name only missing fields and the #637
-  capacity rule (`contracts/http/UpsertRoom.json:37` <!-- pin: features -->,
-  `contracts/http/UpsertRoomType.json:35` <!-- pin: features -->).
-- **Both stores keep any non-null object and silently drop a present
-  non-object.** `typeof input.features === "object" && input.features
-  !== null` selects the sent object and anything else falls through to
-  the stored object or `{}`:
-  `services/rooms/src/store.ts:289` <!-- pin: typeof input.features -->
-  (`UpsertRoomType`), `:320` <!-- pin: typeof input.features -->
-  (`UpsertRoom`); the Postgres twins repeat it at
-  `services/rooms/src/pgstore.ts:151` <!-- pin: typeof input.features -->
-  and `:211` <!-- pin: typeof input.features -->, then merge with
+- **Both request manifests declared `features` as an open object.** They
+  carried `{"type": "object", "additionalProperties": true}` with no key
+  count, key shape, value type, or size. Both manifests now declare the
+  bounded shape and the `features` refusal in the `VALIDATION_FAILED`
+  `when` lines (42.5), and the room-type response keeps the open object
+  deliberately (42.5). Before this change the `errors[].when` lines named
+  only missing fields and the #637 capacity rule.
+- **Both stores kept any non-null object and silently dropped a present
+  non-object.** The `typeof input.features === "object" &&
+  input.features !== null` guard in both `store.ts` and `pgstore.ts`
+  selected the sent object and anything else fell through to the stored
+  object or `{}`, then merged with
   `features ?? current.features` and `COALESCE($6::jsonb, features)`.
-  An array passes the in-memory test; a string, number, boolean, or
-  explicit `null` is reported as success with the stored value or `{}`.
+  An array passed the in-memory test; a string, number, boolean, or
+  explicit `null` was reported as success with the stored value or `{}`.
+  Both stores now call the shared `requireFeatures` check (42.1).
 - **The columns are plain JSONB with no value rule.** `features` is
   JSONB on `rooms.room_types` and `rooms.rooms`
   (`docs/technical/schema.md:109` <!-- pin: features -->,
@@ -11224,11 +11219,13 @@ As found (at this spec head, read-only):
 - **One exported helper in `store.ts`.** A single shared check
   (`requireFeatures` beside `requireCapacity` at
   `services/rooms/src/store.ts:118-128` <!-- pin: requireCapacity -->
-  and `releaseTarget` at `:139-147` <!-- pin: releaseTarget -->) validates
+  and `releaseTarget` at `:139-147` <!-- pin: releaseTarget -->, defined
+  at `:163-195` <!-- pin: requireFeatures -->) validates
   a present `features` value and returns it; both `RoomStore` and
   `PostgresRoomStore` import and call it, exactly as they already share
   `requireCapacity` and `releaseTarget`
-  (`services/rooms/src/pgstore.ts:12` <!-- pin: requireCapacity -->).
+  (`services/rooms/src/pgstore.ts:12` <!-- pin: requireCapacity -->,
+  `:14` <!-- pin: requireFeatures -->).
   One function decides the answer, so status, code, field, and sentence
   are identical whichever store booted (AC-FEA-2, AC-FEA-3).
 - **Absent and present are distinguished first.** `undefined` — the key
@@ -11239,11 +11236,11 @@ As found (at this spec head, read-only):
 - **The call sites are the two `features` reads, before any mutation.**
   In memory `upsertRoomType` and `upsertRoom` call the shared check
   before the record is built and before `this.emit`
-  (`services/rooms/src/store.ts:288-291` <!-- pin: features -->,
-  `:319-322` <!-- pin: features -->). In Postgres both operations
-  compute the validated value (`services/rooms/src/pgstore.ts:150-153` <!-- pin: features -->,
-  `:210-213` <!-- pin: features -->) before `this.withTx`
-  (`:154` <!-- pin: withTx -->, `:214` <!-- pin: withTx -->), so a
+  (`services/rooms/src/store.ts:328` <!-- pin: requireFeatures -->,
+  `:357` <!-- pin: requireFeatures -->). In Postgres both operations
+  compute the validated value (`services/rooms/src/pgstore.ts:151` <!-- pin: requireFeatures -->,
+  `:208` <!-- pin: requireFeatures -->) before `this.withTx`
+  (`:152` <!-- pin: withTx -->, `:209` <!-- pin: withTx -->), so a
   refused request opens no transaction, takes no lock, issues no write statement, and creates
   no outbox row. The existing refusal order of `requireString` and
   `requireCapacity` is kept and the `features` check sits where its
@@ -11251,8 +11248,8 @@ As found (at this spec head, read-only):
   another's (requirements section 43.6).
 - **Unknown room type keeps precedence over `features`.** `upsertRoom`
   resolves its room type before the `features` read in both stores
-  (`services/rooms/src/store.ts:309` <!-- pin: resolveRoomType -->;
-  `services/rooms/src/pgstore.ts:206` <!-- pin: resolveRoomType -->),
+  (`services/rooms/src/store.ts:355` <!-- pin: resolveRoomType -->;
+  `services/rooms/src/pgstore.ts:204` <!-- pin: resolveRoomType -->),
   so a malformed roomType still answers `NOT_FOUND` as today.
 - **No read path changes.** Reads (`ListRoomTypes`,
   `ListRoomsByState`, and the room/room-type records) and the response
@@ -11319,47 +11316,46 @@ Server write path — `UpsertRoomType` and `UpsertRoom`, both stores
 ```mermaid
 flowchart TD
     A[POST /v1/rooms/UpsertRoomType or /v1/rooms/UpsertRoom  services/rooms/src/server.ts:139-159] --> B[Bearer present, then JSON body read  services/rooms/src/server.ts:130-137]
-    B --> C[Store method: upsertRoomType or upsertRoom  services/rooms/src/store.ts:276 or :304, services/rooms/src/pgstore.ts:143 or :201]
-    C --> D[Existing checks in today's order: required fields, capacity, and roomType resolution in upsertRoom  services/rooms/src/store.ts:277-279 or :305-310, services/rooms/src/pgstore.ts:144-146 or :202-207]
+    B --> C[Store method: upsertRoomType or upsertRoom  services/rooms/src/store.ts:324 or :350, services/rooms/src/pgstore.ts:144 or :199]
+    C --> D[Existing checks in today's order: required fields, capacity, and roomType resolution in upsertRoom  services/rooms/src/store.ts:325-327 or :351-356, services/rooms/src/pgstore.ts:145-147 or :200-205]
     D --> E{features omitted or undefined?}
-    E -->|yes| F[Today's meaning: create stores an empty object, update keeps the stored object  services/rooms/src/store.ts:288-291 or :319-322, services/rooms/src/pgstore.ts:150-153 or :210-213]
+    E -->|yes| F[Today's meaning: create stores an empty object, update keeps the stored object  services/rooms/src/store.ts:337 or :366, services/rooms/src/pgstore.ts:162 or :185/:253]
     E -->|no| G[Shared features check: one plain object, at most 16 own keys, keys 1-64 code units, values string up to 256 code units, finite number, or boolean]
     G -->|outside the shape: null, array, primitive, over 16 keys, bad key, over-long or nested value, non-finite number| R[400 VALIDATION_FAILED, details.field features, one plain catalogue sentence  services/rooms/src/server.ts:92-93]
-    G -->|inside the shape| H[Build the record or open the transaction  services/rooms/src/store.ts:283-300 or :312-334, services/rooms/src/pgstore.ts:154-197 or :214-269]
-    H --> I[Write the row verbatim, then emit room-upserted  services/rooms/src/store.ts:293-300 or :327-334, services/rooms/src/pgstore.ts:166-196 or :222-269]
+    G -->|inside the shape| H[Build the record or open the transaction  services/rooms/src/store.ts:332-347 or :359-378, services/rooms/src/pgstore.ts:152-196 or :209-265]
+    H --> I[Write the row verbatim, then emit room-upserted  services/rooms/src/store.ts:339-347 or :371-378, services/rooms/src/pgstore.ts:164-195 or :216-264]
     I --> J[200 with today's response fields  services/rooms/src/server.ts:139-159]
     R --> N[Nothing built, written, or emitted; no row created or overwritten, no room-upserted event]
 ```
 
-Edge trace (pre-change pins; the implementation PR refreshes them to the
-as-built `file:line` per 42.7):
+Edge trace (as-built `file:line` refreshed per 42.7):
 
 - A-B: one route answers both operations
   (`services/rooms/src/server.ts:121` <!-- pin: route -->,
   `:139-159` <!-- pin: UpsertRoomType -->); the session guard precedes
   the body read (`:132-136` <!-- pin: sessionActor -->).
 - C-D: the existing store checks keep their order and messages
-  (`services/rooms/src/store.ts:277-279`, `:305-310`; Postgres
-  `services/rooms/src/pgstore.ts:144-146`, `:202-207`), and
+  (`services/rooms/src/store.ts:325-327`, `:351-356`; Postgres
+  `services/rooms/src/pgstore.ts:145-147`, `:200-205`), and
   `upsertRoom` resolves the room type before `features`
-  (`services/rooms/src/store.ts:309` <!-- pin: resolveRoomType -->).
+  (`services/rooms/src/store.ts:355` <!-- pin: resolveRoomType -->).
 - E-F: an omitted `features` keeps the current fallback
-  (`services/rooms/src/store.ts:288-291` <!-- pin: features -->,
-  `:319-322` <!-- pin: features -->; Postgres merge
-  `services/rooms/src/pgstore.ts:164` <!-- pin: current.features --> and
-  `COALESCE` at `:224` <!-- pin: COALESCE -->).
+  (`services/rooms/src/store.ts:337` <!-- pin: features -->,
+  `:366` <!-- pin: features -->; Postgres merge
+  `services/rooms/src/pgstore.ts:162` <!-- pin: current.features --> and
+  `COALESCE` at `:219` <!-- pin: COALESCE -->).
 - E-G-R-N: a present value outside the shape throws
   `VALIDATION_FAILED` with `details.field: "features"` before any write
   (`services/rooms/src/server.ts:92-93` <!-- pin: HttpError -->); the
   in-memory record and emit follow the check
-  (`services/rooms/src/store.ts:293-300`, `:327-334`), and the Postgres
-  transaction opens after it (`services/rooms/src/pgstore.ts:154` <!-- pin: withTx -->,
-  `:214` <!-- pin: withTx -->), so neither row nor
+  (`services/rooms/src/store.ts:339-347`, `:371-378`), and the Postgres
+  transaction opens after it (`services/rooms/src/pgstore.ts:152` <!-- pin: withTx -->,
+  `:209` <!-- pin: withTx -->), so neither row nor
   outbox changes.
 - G-H-I-J: an accepted object is stored verbatim by both stores
-  (`services/rooms/src/store.ts:288-291` <!-- pin: features -->;
-  Postgres parameter binding at `services/rooms/src/pgstore.ts:171` <!-- pin: JSON.stringify -->
-  and `:187`, `:233`, `:258`), and the response fields do not move
+  (`services/rooms/src/store.ts:337` <!-- pin: features -->;
+  Postgres parameter binding at `services/rooms/src/pgstore.ts:169` <!-- pin: JSON.stringify -->
+  and `:185`, `:228`, `:253`), and the response fields do not move
   (`contracts/http/UpsertRoomType.json:24-30`).
 
 Failure/rollback path: every refusal is decided before any row is built
