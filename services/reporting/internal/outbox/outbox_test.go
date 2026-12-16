@@ -1,0 +1,274 @@
+package outbox
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/handler"
+	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/service"
+	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/store"
+)
+
+type fakeSource struct {
+	rows []Row
+	err  error
+}
+
+func (f *fakeSource) Fetch(context.Context) ([]Row, error) {
+	if f.err != nil {
+		return nil, f.err
+	}
+	return f.rows, nil
+}
+
+func moment(day, clock string) time.Time {
+	value, err := time.Parse(time.RFC3339, day+"T"+clock+"Z")
+	if err != nil {
+		panic(err)
+	}
+	return value
+}
+
+// labRows mirrors the owning-module outbox payload shapes the live desk
+// loop emits (reservations, stay, rooms, rates, billing), including the
+// fields the emitters leave in columns or omit and the dispatcher must
+// normalize for the reporting projections.
+func labRows() []Row {
+	const day = "2026-12-16"
+	return []Row{
+		{Schema: "reservations", ID: 1, Aggregate: "reservation", EventType: "created", OccurredAt: moment(day, "09:00:00"), Payload: map[string]any{
+			"reservationRef": "RSV-1", "roomTypeId": "deluxe", "arrivalDate": day, "departureDate": "2026-12-18", "guestId": "guest-1",
+		}},
+		{Schema: "reservations", ID: 2, Aggregate: "reservation", EventType: "created", OccurredAt: moment(day, "09:01:00"), Payload: map[string]any{
+			"reservationRef": "RSV-2", "roomTypeId": "deluxe", "arrivalDate": day, "departureDate": "2026-12-17", "guestId": "guest-2",
+		}},
+		{Schema: "reservations", ID: 3, Aggregate: "reservation", EventType: "created", OccurredAt: moment(day, "09:02:00"), Payload: map[string]any{
+			"reservationRef": "RSV-3", "roomTypeId": "standard", "arrivalDate": day, "departureDate": "2026-12-19", "guestId": "guest-3",
+		}},
+		{Schema: "reservations", ID: 4, Aggregate: "reservation", EventType: "checked-in", OccurredAt: moment(day, "10:00:00"), Payload: map[string]any{
+			"reservationRef": "RSV-1", "stayId": "stay-1",
+		}},
+		{Schema: "reservations", ID: 5, Aggregate: "reservation", EventType: "checked-in", OccurredAt: moment(day, "10:05:00"), Payload: map[string]any{
+			"reservationRef": "RSV-2", "stayId": "stay-2",
+		}},
+		{Schema: "reservations", ID: 6, Aggregate: "reservation", EventType: "checked-in", OccurredAt: moment(day, "10:10:00"), Payload: map[string]any{
+			"reservationRef": "RSV-3", "stayId": "stay-3",
+		}},
+		{Schema: "stay", ID: 1, Aggregate: "stay", EventType: "checked-in", OccurredAt: moment(day, "10:00:00"), Payload: map[string]any{
+			"stayId": "stay-1", "reservationId": "res-1", "roomId": "101",
+		}},
+		{Schema: "stay", ID: 2, Aggregate: "stay", EventType: "checked-out", OccurredAt: moment(day, "15:00:00"), Payload: map[string]any{
+			"stayId": "stay-1", "folioId": "folio-1",
+		}},
+		{Schema: "stay", ID: 3, Aggregate: "stay", EventType: "checked-in", OccurredAt: moment(day, "10:05:00"), Payload: map[string]any{
+			"stayId": "stay-2", "reservationId": "res-2", "roomId": "102",
+		}},
+		{Schema: "stay", ID: 4, Aggregate: "stay", EventType: "checked-out", OccurredAt: moment(day, "15:01:00"), Payload: map[string]any{
+			"stayId": "stay-2", "folioId": "folio-2",
+		}},
+		{Schema: "stay", ID: 5, Aggregate: "stay", EventType: "checked-in", OccurredAt: moment(day, "10:10:00"), Payload: map[string]any{
+			"stayId": "stay-3", "reservationId": "res-3", "roomId": "103",
+		}},
+		{Schema: "rooms", ID: 1, Aggregate: "room-type", EventType: "room-upserted", OccurredAt: moment(day, "08:00:00"), Payload: map[string]any{
+			"roomTypeId": "type-1", "name": "Standard",
+		}},
+		{Schema: "rooms", ID: 2, Aggregate: "room", EventType: "room-upserted", OccurredAt: moment(day, "08:01:00"), Payload: map[string]any{
+			"roomNumber": "101", "roomTypeId": "type-1",
+		}},
+		{Schema: "rooms", ID: 3, Aggregate: "room", EventType: "room-upserted", OccurredAt: moment(day, "08:02:00"), Payload: map[string]any{
+			"roomNumber": "102", "roomTypeId": "type-1",
+		}},
+		{Schema: "rooms", ID: 4, Aggregate: "room", EventType: "room-upserted", OccurredAt: moment(day, "08:03:00"), Payload: map[string]any{
+			"roomNumber": "103", "roomTypeId": "type-1",
+		}},
+		{Schema: "rooms", ID: 5, Aggregate: "room", EventType: "state-changed", OccurredAt: moment(day, "10:00:00"), Payload: map[string]any{
+			"roomNumber": "101", "stayLink": "stay-1",
+		}},
+		{Schema: "rooms", ID: 6, Aggregate: "room", EventType: "state-changed", OccurredAt: moment(day, "10:05:00"), Payload: map[string]any{
+			"roomNumber": "102", "stayLink": "stay-2",
+		}},
+		{Schema: "rooms", ID: 7, Aggregate: "room", EventType: "state-changed", OccurredAt: moment(day, "10:10:00"), Payload: map[string]any{
+			"roomNumber": "103", "stayLink": "stay-3",
+		}},
+		{Schema: "rooms", ID: 8, Aggregate: "room", EventType: "state-changed", OccurredAt: moment(day, "15:00:00"), Payload: map[string]any{
+			"roomNumber": "101", "newState": "vacant-dirty",
+		}},
+		{Schema: "rooms", ID: 9, Aggregate: "room", EventType: "state-changed", OccurredAt: moment(day, "15:01:00"), Payload: map[string]any{
+			"roomNumber": "102", "newState": "vacant-clean",
+		}},
+		{Schema: "rates", ID: 1, Aggregate: "rate-plan", EventType: "rate-plan-changed", OccurredAt: moment(day, "08:10:00"), Payload: map[string]any{
+			"ratePlanName": "RACK",
+		}},
+		{Schema: "billing", ID: 1, Aggregate: "folio", EventType: "charge-posted", OccurredAt: moment(day, "11:00:00"), Payload: map[string]any{
+			"folioId": "folio-1", "lineId": "line-1", "businessDate": day, "kind": "room", "amountMinor": float64(120000),
+		}},
+		{Schema: "billing", ID: 2, Aggregate: "folio", EventType: "charge-posted", OccurredAt: moment(day, "11:05:00"), Payload: map[string]any{
+			"folioId": "folio-1", "lineId": "line-2", "businessDate": day, "kind": "extra", "amountMinor": float64(2500),
+		}},
+		{Schema: "billing", ID: 3, Aggregate: "folio", EventType: "payment-recorded", OccurredAt: moment(day, "11:10:00"), Payload: map[string]any{
+			"folioId": "folio-1", "paymentId": "payment-1", "businessDate": day, "amountMinor": float64(60000),
+		}},
+		{Schema: "billing", ID: 4, Aggregate: "folio", EventType: "charge-posted", OccurredAt: moment(day, "11:20:00"), Payload: map[string]any{
+			"folioId": "folio-2", "lineId": "line-3", "businessDate": day, "kind": "room", "amountMinor": float64(90000),
+		}},
+	}
+}
+
+func post(t *testing.T, mux http.Handler, path string, body map[string]any) map[string]any {
+	t.Helper()
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		t.Fatalf("marshal body: %v", err)
+	}
+	req := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(encoded))
+	req.Header.Set("Authorization", "Bearer desk-token")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%s status = %d: %s", path, rec.Code, rec.Body.String())
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &decoded); err != nil {
+		t.Fatalf("%s response is not JSON: %v", path, err)
+	}
+	return decoded
+}
+
+func requireNonZeroAsOf(t *testing.T, name string, body map[string]any) {
+	t.Helper()
+	asOf, ok := body["asOf"].(string)
+	if !ok || asOf == "" || asOf[:4] == "0001" {
+		t.Fatalf("%s asOf = %v, want a non-zero report time", name, body["asOf"])
+	}
+}
+
+// TestLiveOutboxSyncPopulatesAllReports is the #825 wiring guard: the
+// syncer reads owning-module outbox rows, rebuilds the in-memory read
+// model, and all four read routes answer real figures with a non-zero
+// asOf. Before the wiring the store stays empty and every report has
+// zero rows and a zero stamp.
+func TestLiveOutboxSyncPopulatesAllReports(t *testing.T) {
+	st := store.New()
+	syncer := NewSyncer(&fakeSource{rows: labRows()}, st, nil)
+	if err := syncer.Sync(context.Background()); err != nil {
+		t.Fatalf("Sync: %v", err)
+	}
+	mux := handler.NewMux(service.New(st))
+
+	sheet := post(t, mux, "/v1/reporting/DailySheet", map[string]any{"businessDate": "2026-12-16"})
+	requireNonZeroAsOf(t, "DailySheet", sheet)
+	arrivals, _ := sheet["arrivals"].([]any)
+	if len(arrivals) != 3 {
+		t.Fatalf("DailySheet arrivals = %v, want RSV-1, RSV-2, RSV-3", sheet["arrivals"])
+	}
+	departures, _ := sheet["departures"].([]any)
+	if len(departures) != 2 {
+		t.Fatalf("DailySheet departures = %v, want stay-1 and stay-2", sheet["departures"])
+	}
+	inHouse, _ := sheet["inHouse"].([]any)
+	if len(inHouse) != 1 {
+		t.Fatalf("DailySheet inHouse = %v, want stay-3", sheet["inHouse"])
+	}
+	balances, _ := sheet["openBalances"].([]any)
+	if len(balances) != 2 {
+		t.Fatalf("DailySheet openBalances = %v, want folio-1 and folio-2", sheet["openBalances"])
+	}
+	firstBalance, _ := balances[0].(map[string]any)
+	if firstBalance["folioId"] != "folio-1" || firstBalance["balanceMinor"] != float64(62500) {
+		t.Fatalf("first open balance = %v, want folio-1 at 62500", firstBalance)
+	}
+
+	occupancy := post(t, mux, "/v1/reporting/OccupancyReport", map[string]any{"dateFrom": "2026-12-16", "dateTo": "2026-12-16"})
+	requireNonZeroAsOf(t, "OccupancyReport", occupancy)
+	nights, _ := occupancy["nights"].([]any)
+	if len(nights) != 2 {
+		t.Fatalf("OccupancyReport nights = %v, want deluxe and standard rows", occupancy["nights"])
+	}
+	occupied := map[string]float64{}
+	for _, raw := range nights {
+		row, _ := raw.(map[string]any)
+		occupied[row["roomTypeId"].(string)], _ = row["occupied"].(float64)
+	}
+	if occupied["deluxe"] != 2 || occupied["standard"] != 1 {
+		t.Fatalf("OccupancyReport occupied = %v, want deluxe 2 standard 1", occupied)
+	}
+
+	revenue := post(t, mux, "/v1/reporting/RevenueSummary", map[string]any{"dateFrom": "2026-12-16", "dateTo": "2026-12-16"})
+	requireNonZeroAsOf(t, "RevenueSummary", revenue)
+	days, _ := revenue["days"].([]any)
+	day, _ := days[0].(map[string]any)
+	if day["roomRevenue"] != float64(210000) || day["extraRevenue"] != float64(2500) {
+		t.Fatalf("RevenueSummary day = %v, want room 210000 extra 2500", day)
+	}
+
+	housekeeping := post(t, mux, "/v1/reporting/HousekeepingReport", map[string]any{})
+	requireNonZeroAsOf(t, "HousekeepingReport", housekeeping)
+	rooms, _ := housekeeping["rooms"].([]any)
+	if len(rooms) != 2 {
+		t.Fatalf("HousekeepingReport rooms = %v, want 101 dirty and 102 clean", housekeeping["rooms"])
+	}
+	firstRoom, _ := rooms[0].(map[string]any)
+	if firstRoom["roomNumber"] != "101" || firstRoom["state"] != "vacant-dirty" {
+		t.Fatalf("first housekeeping room = %v, want 101 vacant-dirty", firstRoom)
+	}
+
+	// A second poll over the same log is idempotent: duplicate ids
+	// never double-count rows or revenue.
+	if err := syncer.Sync(context.Background()); err != nil {
+		t.Fatalf("second Sync: %v", err)
+	}
+	again := post(t, mux, "/v1/reporting/RevenueSummary", map[string]any{"dateFrom": "2026-12-16", "dateTo": "2026-12-16"})
+	againDays, _ := again["days"].([]any)
+	againDay, _ := againDays[0].(map[string]any)
+	if againDay["roomRevenue"] != float64(210000) || againDay["extraRevenue"] != float64(2500) {
+		t.Fatalf("revenue after duplicate sync = %v, want unchanged totals", againDay)
+	}
+}
+
+func TestNormalizeKeepsLegacyBillingRowsNonBlocking(t *testing.T) {
+	rows := append(labRows(), Row{
+		Schema: "billing", ID: 99, Aggregate: "folio", EventType: "charge-posted",
+		OccurredAt: moment("2026-12-16", "12:00:00"),
+		Payload:    map[string]any{"folioId": "folio-legacy", "lineId": "line-legacy"},
+	})
+	events := Normalize(rows)
+	var legacy string
+	for _, event := range events {
+		if event.ID == "billing:99" {
+			legacy = event.Type
+		}
+	}
+	if legacy != "folio.charge-posted.legacy" {
+		t.Fatalf("legacy billing event type = %q, want folio.charge-posted.legacy", legacy)
+	}
+	st := store.New()
+	if oerr := st.Rebuild(events); oerr != nil {
+		t.Fatalf("Rebuild refused a legacy billing row: %v", oerr)
+	}
+	if st.AsOf().IsZero() {
+		t.Fatal("legacy row did not advance asOf")
+	}
+}
+
+func TestSyncFailureKeepsLastGoodReadModel(t *testing.T) {
+	source := &fakeSource{rows: labRows()}
+	st := store.New()
+	syncer := NewSyncer(source, st, nil)
+	if err := syncer.Sync(context.Background()); err != nil {
+		t.Fatalf("Sync: %v", err)
+	}
+	before := st.AsOf()
+	source.err = errors.New("database unavailable")
+	if err := syncer.Sync(context.Background()); err == nil {
+		t.Fatal("Sync succeeded with a failed outbox read")
+	}
+	if !st.AsOf().Equal(before) {
+		t.Fatalf("asOf moved after failed sync: %s -> %s", before, st.AsOf())
+	}
+}

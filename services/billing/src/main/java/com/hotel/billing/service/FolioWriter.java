@@ -76,9 +76,10 @@ public class FolioWriter {
     ChargeLine line = repo.insertCharge(lineId, folio.id(), itemKind, itemName, amountMinor, derived[0],
         derived[1], sessionActor);
     repo.addToBalance(folio.id(), amountMinor + derived[0] + derived[1], sessionActor);
-    String payload = BillingService.payloadOf(
-        BillingService.ordered("folioId", folio.id().toString(), "lineId", line.id().toString()), actor,
-        sessionActor);
+    String payload = BillingService.payloadOf(BillingService.ordered("folioId", folio.id().toString(),
+        "lineId", line.id().toString(), "businessDate", businessDate(line.postedAt()),
+        "kind", revenueKind(line.itemKind()), "amountMinor", line.amountMinor() + line.taxMinor() + line.feeMinor()),
+        actor, sessionActor);
     repo.outbox("folio", "charge-posted", payload, sessionActor);
     return BillingService.lineViewOf(line, folio);
   }
@@ -97,9 +98,9 @@ public class FolioWriter {
     }
     PaymentLine line = repo.insertPayment(paymentId, folio.id(), method, amountMinor, sessionActor);
     repo.addToBalance(folio.id(), -amountMinor, sessionActor);
-    String payload = BillingService.payloadOf(
-        BillingService.ordered("folioId", folio.id().toString(), "paymentId", line.id().toString()), actor,
-        sessionActor);
+    String payload = BillingService.payloadOf(BillingService.ordered("folioId", folio.id().toString(),
+        "paymentId", line.id().toString(), "businessDate", businessDate(line.paidAt()),
+        "amountMinor", line.amountMinor()), actor, sessionActor);
     repo.outbox("folio", "payment-recorded", payload, sessionActor);
     Folio settled = repo.findFolioByStay(folio.stayId());
     return BillingService.paymentViewOf(line, settled);
@@ -130,5 +131,15 @@ public class FolioWriter {
     Folio approved = repo.findFolioByStay(folio.stayId());
     return new BillingService.ApprovalView(approved.id(), approved.stayId(), approved.balanceMinor(),
         BillingService.approvalObject(approved.openBalanceApproval()));
+  }
+
+  // The business date reported on a revenue event uses the same UTC
+  // calendar-day boundary as RunDayClose (BillingRepository).
+  private static String businessDate(java.time.OffsetDateTime moment) {
+    return moment.atZoneSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString();
+  }
+
+  private static String revenueKind(String itemKind) {
+    return "nightly-room-charge".equals(itemKind) ? "room" : "extra";
   }
 }
