@@ -4380,6 +4380,15 @@ path are untouched, no contract shape, schema, migration, or status set
 changes, and the existing Rooms guards and the #630 body-ceiling guards
 keep their behaviour.
 
+Supersede note (issue #774): the `features` half of this section's scope
+note and of its Done-when line is superseded by section 35
+(`AC-FEA-1`..`AC-FEA-3`, D-47): `features` is now bounded to one plain
+object of at most 16 own keys of 1–64 UTF-16 code units with string
+(≤256 code units), finite-number, or boolean values, and a present
+out-of-bound value is refused `VALIDATION_FAILED` naming `features`
+with nothing written. The capacity rule and every other clause of
+section 31 stand unchanged.
+
 ## 32. Admin refuses to boot without its per-sale secrets (Refs #638)
 
 Product-owner scope decision and acceptance conditions for audit
@@ -4964,6 +4973,216 @@ with the room unchanged and no history row or event written in either
 store, a not-occupied room still answers `STATE_ILLEGAL`, and the #647
 compensating release, the #588 check-out release, the desk helper, and
 the contract, LLD, API-spec, and state-machine pins all hold.
+
+## 35. Room and room-type `features` carry a declared object bound (Refs #774)
+
+Product-owner scope decision and acceptance conditions for the
+`features` bound the #637 decision note left open (issue comment
+7203636486, section 3). The LLD already promises `VALIDATION_FAILED`
+for `UpsertRoom` and `UpsertRoomType` (`docs/architecture/lld.md:236`),
+while both contracts declare `features` as an open object with no size,
+key count, key shape, or value type (`contracts/http/UpsertRoom.json:20`,
+`contracts/http/UpsertRoomType.json:18`, `:30`), and both stores keep
+any non-null object and silently keep the stored object for any other
+present value (`services/rooms/src/store.ts:288-291`, `:319-322`;
+`services/rooms/src/pgstore.ts:150-153`, `:210-213`). The column is
+plain JSONB (`docs/technical/schema.md:109`, `:113`), and the only
+ceiling today is the 65 536-byte request body (`BR-60`, #630). The
+owner picked **option B** on 2026-12-15 (issue #774 owner decision,
+following the 2026-11-27 proposal): the #640 `contact`/`preferences`
+shape, plus fail-closed handling of a present non-object. No caller
+sends `features` today (`app/src/views/ManageView.vue:1092`;
+`docs/product/rooms-rates-management.md:126`), so nothing user-visible
+changes.
+
+Wording check — no rate-plan `features` field exists: `RatePlan`
+carries only `ID`, `Name`, `Description`, and `DefaultUnits`
+(`services/rates/internal/store/store.go:173-178`), and
+`contracts/http/UpsertRatePlan.json` declares only `name`,
+`description`, and `defaultUnits`. This decision stays on the room and
+room-type `features` object the LLD promises to refuse; a rate-plan
+feature concept would need its own issue.
+
+As-built validation (read-only code trace at this spec head):
+
+- **The promise exists; the bound does not.** `docs/architecture/lld.md:236`
+  lists `VALIDATION_FAILED` for `UpsertRoom` and `UpsertRoomType`, and
+  the contracts' `errors[].when` lines name only missing fields and the
+  #637 capacity rule (`contracts/http/UpsertRoom.json:37`,
+  `contracts/http/UpsertRoomType.json:35`). `features` is
+  `{"type": "object", "additionalProperties": true}` in both requests
+  and in the room-type response (`contracts/http/UpsertRoom.json:20`;
+  `contracts/http/UpsertRoomType.json:18`, `:30`).
+- **Both stores keep any object and silently drop a present
+  non-object.** Each write keeps `features` when
+  `typeof input.features === "object" && input.features !== null` and
+  otherwise falls through to the stored object or `{}` —
+  `services/rooms/src/store.ts:288-291` (`UpsertRoomType`),
+  `:319-322` (`UpsertRoom`); Postgres parity
+  `services/rooms/src/pgstore.ts:150-153`, `:210-213` (with
+  `COALESCE` on update at `:224`, `:156`). An array passes the
+  in-memory test; a string, number, boolean, or explicit `null` is
+  reported as success with the stored object or `{}`.
+- **Existing fixtures are boolean flags.** `extraBed: true`,
+  `balcony: true`, and `seaView: true` appear in
+  `services/rooms/src/server.test.ts:361`, `:1161`, and the room-type
+  contract fixture (`services/rooms/contract-tests/UpsertRoomType.json:5`).
+  Every fixture satisfies the decided bound with wide headroom.
+- **No desk surface sends `features`.** The manage screen posts only
+  the fields the manager filled and never `features`
+  (`app/src/views/ManageView.vue:1092`; the product spec records the
+  same at `docs/product/rooms-rates-management.md:126`), so the new
+  refusal cannot refuse a desk action; `features` is absent on every
+  screen write and the stored value is preserved.
+- **The shape precedent is already declared, implemented, and
+  guarded.** The guest write applies the same key-count and value rules
+  (`services/guests/src/store.ts:173-176`, `validGuestPayloadObject` at
+  `:183-217`; `BR-63`): at most 16 own keys of 1–64 UTF-16 code units,
+  values a string of at most 256 code units, a finite number, or a
+  boolean. Option B reuses those constants rather than inventing a new
+  shape; this change's one deliberate difference is that a present
+  `null` `features` is refused rather than coerced to `{}` (see decision
+  1 below).
+
+Tier T2: two existing write operations gain one caller-visible field
+refusal while no operation, route, request or response field, status
+set, schema table, lifecycle state, migration, desk screen, control,
+catalogue key, or print rule is added or removed; every refusal uses
+`VALIDATION_FAILED` (400), already in the shared enum and already
+promised by the LLD. Not T1 because a caller-visible answer moves, and
+not T3 because the JSONB column, its readers, and both stores keep
+today's shape and no data model or workflow changes.
+
+No UI contract section applies: no desk surface offers a features
+value and no screen, state, copy, or layout changes, so a refused
+write reaches no desk flow. The conditions below are the product half.
+FR/NFR wording, the `FEA` functional requirements, and the business
+rule that states the bound are the `business-analyst` handoff
+(`docs/requirements/mvp-requirements.md` section 43, BR-73), including
+the supersede pointers for the three "`features` stays unbounded"
+sentences and the room and room-type data-dictionary entries
+(`docs/requirements/data-dictionary.md` sections 8 and 9); the
+`features` schema and `errors[].when` lines in both contracts, the LLD
+delta (section 42 plus the operation row at `:236`), the API-spec
+section-2 note, the schema note (rule in module logic; no migration or
+`CHECK`), and the supersede note for the three LLD `features`-bound
+statements are the `architect` handoff; guard mapping and traceability
+are `qa-lead`'s (`docs/testing/traceability-matrix.md` section 35,
+cases FEA-1..FEA-8); the release and rollback note is
+`release-manager`'s; the gate verdict is `spec-reviewer`'s. The scope
+decision is D-47 in `docs/project/decision-log.md`, and the
+over-tightening risk is R-28 in `docs/project/risk-register.md`. `FEA`
+is the domain code for this family.
+
+Decisions (three parts):
+
+1. **A present `features` is one plain object within the #640 shape, or
+   it is refused.** A present `features` must be one plain object — not
+   `null`, not an array, not a string, number, or boolean — with at most
+   **16** own string keys, every key of **1–64** UTF-16 code units, and
+   every value exactly one of: a string of at most **256** UTF-16 code
+   units, a **finite** number, or a **boolean**. A nested object, an
+   array value, a `null` entry, or a non-finite number is refused. The
+   worst case is about 5.2 KiB, far under the 65 536-byte body ceiling,
+   so the field rule — not the transport ceiling — becomes the
+   operative bound, and the same shape rule the guests service already
+   declares and guards (`BR-63`) is reused rather than a new pattern
+   invented. An absent `features` keeps today's meaning exactly: a
+   create stores `{}` and an update keeps the stored object, because
+   omitting the field is how the desk preserves an existing value.
+2. **An out-of-bound or non-object `features` is refused by name, never
+   coerced or dropped.** A present `null` is refused rather than coerced
+   to `{}`, because coercing it would silently wipe a stored object; a
+   present string, number, boolean, or array is refused rather than
+   silently falling through to the stored value, matching the
+   fail-closed rule #633, #637, #640, and #773 apply elsewhere. Every
+   violation — wrong top-level type, more than 16 keys, an empty key or
+   a key over 64 code units, a string value over 256 code units, a
+   nested object, an array or `null` entry, or a non-finite number —
+   answers the shared envelope with HTTP 400, `code:
+   "VALIDATION_FAILED"`, `details.field: "features"`, and one plain
+   catalogue sentence, in both `UpsertRoom` and `UpsertRoomType`.
+   Nothing is created or overwritten: an existing room or type keeps
+   every stored field and its state, and no `room-upserted` event is
+   emitted, so a refused write can never be read as a successful save.
+3. **Both stores refuse identically from one shared check, and reads
+   do not move.** The rule is one shared check in `store.ts` used by
+   both `RoomStore` and `PostgresRoomStore`, running before any write,
+   so the in-memory and Postgres answers agree and a driver failure
+   never becomes an `INTERNAL_ERROR` 500 for a value the service can
+   name. No migration, `CHECK` constraint, backfill, truncation, or
+   read-time re-validation is added: an object already stored outside
+   the rule keeps reading exactly as today and is never rewritten,
+   migrated, or repaired, so a manager corrects it by re-saving it
+   inside the shape. Responses and reads (`ListRoomTypes`,
+   `ListRoomsByState`) keep their shapes and behaviour.
+
+- AC-FEA-1 — Given an `UpsertRoom` or `UpsertRoomType` write with
+  `features` present as one plain object with at most 16 own string
+  keys, every key 1–64 UTF-16 code units, and every value a string of
+  at most 256 UTF-16 code units, a finite number, or a boolean — for
+  example `{"extraBed": true, "balcony": true, "seaView": true}` or
+  `{"view": "sea"}` — then the object is stored verbatim and comes back
+  unchanged in both stores, with every other field written exactly as
+  today; when `features` is absent (omitted or `undefined`), then a
+  create stores `{}` and an update keeps the stored object, and the
+  existing room or type's fields, state, and `features` value do not
+  move. The published request, response, and read shapes are unchanged.
+  Traces to: US-RMS-4, US-ADM-2, US-ADM-3; FR-RMS-4, FR-ADM-3.
+- AC-FEA-2 — Given an `UpsertRoom` or `UpsertRoomType` write with
+  `features` present, when the value is not a plain object (a string, a
+  number, a boolean, an array, or `null`), has more than 16 own keys,
+  has an empty key or a key over 64 UTF-16 code units, has a string
+  value over 256 UTF-16 code units, a nested object, an array or `null`
+  entry, or a non-finite number (`1e999` over HTTP, `Infinity`
+  directly, `NaN` on a direct store call), then the write is refused
+  with HTTP 400 and the shared envelope, `code: "VALIDATION_FAILED"`,
+  `details.field: "features"` with one plain catalogue sentence,
+  nothing is created or overwritten, an existing room or type keeps
+  every stored field and its state, no `room-upserted` event is
+  emitted, and the same request gets the same answer from the in-memory
+  and Postgres stores — never a success carrying the old value or `{}`,
+  and never an `INTERNAL_ERROR` 500. Traces to: US-RMS-4, US-ADM-2,
+  US-ADM-3; FR-RMS-4, FR-ADM-3, NFR-I18N-1, NFR-CON-1.
+- AC-FEA-3 — Given either store, when a request is refused under
+  AC-FEA-2, then the stored rows are byte-identical to before the
+  request; when a room or room-type row already holds a `features`
+  object outside the bound (including an array, a nested object, a
+  non-finite number, or an over-long value written before this change),
+  then it keeps reading exactly as today and no migration, `CHECK`
+  constraint, backfill, truncation, or read-time re-validation exists;
+  when the same accepted request runs against both stores, then both
+  answer the same status and stored values, so the store choice at boot
+  is not observable in `features`; and when verification runs, then
+  both stores carry guards for every accepted boundary and every refusal
+  class (over 16 keys, empty and 65-code-unit keys, 257-code-unit value,
+  nested object, array, `null` entry, non-finite number, present
+  non-object, absent-keeps-stored), proving the nothing-written and
+  no-`room-upserted` half. Traces to: FR-RMS-4, FR-ADM-3, NFR-CON-1,
+  NFR-I18N-1.
+
+Pointers: `AC-RMS-4` gains the `AC-FEA-1`..`AC-FEA-3` pointers (saved
+`features` obeys the declared bound and an out-of-bound value is
+refused); section 31's "`features` stays unbounded" clause is
+superseded by this section (`AC-FEA-1`..`AC-FEA-3`), while its capacity
+rule and every other clause stand as written; each other condition
+stands as written otherwise.
+
+Rollout and rollback: one module-side check in the Rooms service, no
+schema or stored-shape delta. Objects already stored outside the bound
+keep reading as today, so nothing is rewritten at upgrade; rollback is
+reverting the single implementation PR, which returns the three-line
+`typeof` guard and the contract/LLD text.
+
+Done when: both `UpsertRoom` and `UpsertRoomType` accept one plain
+object of at most 16 own keys of 1–64 UTF-16 code units with string
+(≤256 code units), finite-number, or boolean values, an absent
+`features` keeps today's create-`{}`/update-keeps meaning, every other
+present value is refused `VALIDATION_FAILED` (400) naming `features`
+with nothing written and no `room-upserted` event in both stores, a
+stored object outside the rule keeps reading with no migration,
+backfill, or re-validation, and the #640 guest-payload shape guards
+keep their behaviour.
 
 ## Traceability summary
 
@@ -5657,3 +5876,42 @@ their behaviour. `REL` is the domain code for this family.
 
 <!-- ao-role: product-owner -->
 Role: product-owner · AO session hotel-mgmt-1324
+
+Features-bound addendum (Refs #774): three further conditions
+(AC-FEA-1..AC-FEA-3, section 35) cover the `features` bound the #637
+decision note left open — the LLD promises `VALIDATION_FAILED` for
+`UpsertRoom` and `UpsertRoomType`, while both contracts declare an open
+object and both stores keep any non-null object and silently drop a
+present non-object. The owner picked option B on 2026-12-15: one plain
+object with at most 16 own string keys of 1–64 UTF-16 code units and
+values a string of at most 256 code units, a finite number, or a
+boolean (the #640 `contact`/`preferences` shape), plus the common
+fail-closed rules — a present non-object (including `null`, an array, a
+string, a number, or a boolean), an over-bound key count, key, or
+value, or a nested object, array, or `null` entry is refused
+`VALIDATION_FAILED` (400) naming `features` with nothing written and no
+`room-upserted` event in both operations and both stores; an absent
+`features` keeps today's create-`{}`/update-keeps meaning; reads are
+unchanged, and a stored object outside the rule is never re-validated,
+rewritten, migrated, or backfilled. No caller sends `features` and no
+desk surface changes, so no UI contract section applies and the tier
+stays T2. They trace to the existing `US-RMS-4`, `US-ADM-2`,
+`US-ADM-3` and to `FR-RMS-4`, `FR-ADM-3`, `NFR-I18N-1`, `NFR-CON-1`;
+no story, FR, or business rule is added or reworded here — the
+requirements-side FR/NFR delta (section 43), BR-73, the supersede
+pointers for the three "`features` stays unbounded" sentences, and the
+room and room-type data-dictionary entries are the `business-analyst`
+handoff (`docs/requirements/mvp-requirements.md`, `docs/requirements/business-rules.md`,
+`docs/requirements/data-dictionary.md`) — the `features` schema and
+`errors[].when` lines in both contracts, LLD section 42 plus the
+operation row, the API-spec section-2 note, the schema note, and the
+supersede note for the three LLD `features`-bound statements are the
+`architect` handoff, and the guard mapping is `qa-lead`'s
+(`docs/testing/traceability-matrix.md` section 35, cases FEA-1..FEA-8).
+`AC-RMS-4` gains only the pointers, section 31's "`features` stays
+unbounded" clause is superseded by section 35, the 43-condition MVP
+count above stands unchanged, and the sections 1–34 done-conditions
+keep their behaviour. `FEA` is the domain code for this family.
+
+<!-- ao-role: product-owner -->
+Role: product-owner · AO session hotel-mgmt-1376

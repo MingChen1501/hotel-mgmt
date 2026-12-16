@@ -688,6 +688,127 @@ with this bundle, so until `../operations/monitoring-alerting.md`
 leaves stub status the watch is the container state and the log line
 recorded in `../operations/runbook.md` section 16.
 
+### 2.8 Room and room-type `features` carry a declared object bound (Refs #774)
+
+**Change and trace.** The LLD already promised `VALIDATION_FAILED` for
+`UpsertRoom` and `UpsertRoomType` (`../architecture/lld.md:236`), while
+both contracts declared `features` as an open object with no key count,
+key shape, or value type, and both stores kept any non-null object and
+silently reported success for every other present value — a string,
+number, boolean, or `null` kept the stored object or stored `{}`, and an
+array was stored. From #774 the two inventory writes apply one declared
+bound: a present `features` is one plain object of at most 16 own string
+keys of 1–64 UTF-16 code units whose values are a string of at most 256
+UTF-16 code units, a finite number, or a boolean; every other present
+value is refused `VALIDATION_FAILED` (400) with `details.field:
+"features"` and one plain catalogue sentence, before any row is built or
+any transaction opens, with nothing written and no `room-upserted`
+event. An omitted `features` keeps today's meaning — a create stores
+`{}` and an update keeps the stored object — and a present `null` is
+refused rather than coerced, because coercing it to `{}` would silently
+wipe a stored object. The owner picked **option B** (the #640
+`contact`/`preferences` shape) on 2026-12-15, so the promised refusal now
+has a rule behind it instead of an invented one. No caller sends
+`features` today (`app/src/views/ManageView.vue:1092`;
+`../product/rooms-rates-management.md:126`), which is why nothing
+desk-visible moves. Design: `../architecture/lld.md` section 42 and the
+as-built delta in `../architecture/services/rooms.md` section 13; both
+request manifests (`contracts/http/UpsertRoom.json`,
+`UpsertRoomType.json`), `../technical/api-spec.md` section 2, and
+`../technical/schema.md` section 3; product conditions `AC-FEA-1`..`AC-FEA-3`
+(`../product/acceptance-criteria.md` section 35), decision D-47
+(`../project/decision-log.md`), risk R-28
+(`../project/risk-register.md`); requirements `FR-FEA-1`..`FR-FEA-4`
+and the no-change NFR statement (`../requirements/mvp-requirements.md`
+section 43), `BR-73` (`../requirements/business-rules.md`), and the Room
+and Room type entries (`../requirements/data-dictionary.md` sections 8
+and 9). Risk label: `risk-low`, tier T2, with `owner-review` on the
+issue — the owner recorded option B, and that label routes the item to
+the owner without raising the merge bar
+(`../project/issue-conventions.md`), so the change merges through the
+normal gate.
+
+**What staff see.** Nothing new at the desk. The manage screen posts
+only the fields the manager filled and never `features`, and it does not
+render the stored object either, so no save a manager or the front desk
+performs can meet the refusal: every room and room-type create and
+update keeps today's behaviour, including an update that leaves the
+stored object in place. The refusal is a caller-side answer. An API
+caller that sends a `features` value outside the shape now receives
+`400 VALIDATION_FAILED` naming `features` instead of the old silent
+success, which is the defect this closes: a string, number, boolean, or
+`null` used to be reported as success while the stored object was kept
+or `{}` was stored, and an array or an over-large object was stored
+without comment. No screen, control, status set, or print rule changes
+and no desk sentence is added; the one new plain sentence exists for the
+caller that sends `features`. A `features` object already stored outside
+the bound — an array, a nested object, a non-finite number, or an
+over-long value written before this change — keeps reading exactly as
+stored in both stores; nothing re-validates, rewrites, migrates,
+backfills, or truncates it. The response shape stays open on purpose:
+the room-type response keeps the open object because a stored value may
+fall outside the write shape (`contracts/http/UpsertRoomType.json:30`).
+
+**Install/upgrade delta.** Nothing beyond the standard upgrade. No
+schema migration, no data backfill, no configuration value, no service
+address, no restart-order change, no desk rebuild, and no new pre-flight
+check: the `features` columns stay plain JSONB and the rule lives in
+module logic (`../technical/schema.md` section 3;
+`../architecture/lld.md` section 42.5). The 16/64/256 bounds are fixed
+code constants, never a per-hotel setting, an environment variable, or a
+deployment file, so the hotel's configuration set is re-applied
+unchanged. The 65 536-byte body ceiling (`BR-60`) is untouched; the
+field rule is now the operative bound (worst case ≈ 5.2 KiB, far below
+it). No operating step is added either: the refusal cannot reach a desk
+action, so `../operations/runbook.md` gains no section for it.
+
+**Rollback pointer.** `rollback.md` [section 5.8](rollback.md): revert
+the single implementation PR. The revert restores the `typeof`-only
+accept-any-object behaviour, so a caller sending an out-of-bound or
+non-object `features` is silently accepted again — the stored object is
+kept or `{}` is stored — which is the defect this change closes. It has
+no data effect: no table, column, migration, or backfill exists on this
+path in either direction, and a stored object written outside the bound
+reads exactly the same before, during, and after the revert because no
+read path ever validated it and nothing rewrites it. The change is
+`risk-low`, so it rolls back on the normal merge gate, without owner
+approval.
+
+**Evidence state and follow-ups.** The spec set is this stack (#818
+product, #819 requirements, #820 architecture, #821 testing, and this
+release delta), and the implementation PR merges only after
+`spec-reviewer` posts `SPEC-GATE PASS`. The guard registry
+`G-FEA-1`–`G-FEA-12`, the owner cases `FEA-1`..`FEA-8`, the
+residual-risk record `FEA-R1`, and the evidence rule `FEA-E1`
+(`../testing/features-bounds-test-traceability.md`) are the `qa-lead`
+handoff; every guard is an obligation the implementation PR creates,
+and `qa-lead` re-pins the rows at the merged head. Verification at
+merge: `cd services/rooms && npm ci && npm run build && npm test &&
+npm run lint`, run both without and with `TEST_PG_URL` so the in-memory
+and Postgres halves both execute (the `postgres-parity (rooms, node)`
+CI job carries the Postgres half); `FEA-1` boundary shape accepted,
+`FEA-2`..`FEA-5` every refusal class answering `details.field:
+"features"` and never a 500, `FEA-6` omitted-means-today, `FEA-7` store
+parity with the row-count proof, and `FEA-8` legacy objects reading
+unchanged with no migration or `CHECK` added; `script/contract-check.sh`
+(both manifests carry the bounded shape and the `features` error text);
+`script/catalogue-coverage-check.sh` (the new sentence resolves in EN
+and VI); `script/markdown-link-check.sh`;
+`script/harness-conventions-check.sh`; `script/doc-pin-check.sh` over
+the touched doc set with every new pin content-verified; and the pins
+that must stay green — the #640 guest payload bounds, the #637 capacity
+guards, the #773 release-target guards, the manage-screen guard, and the
+e2e manage flow. Deliberately open: a `features` field on rate plans (no
+such field exists today; it would be its own decision); relaxing the
+16/64/256 constants, allowing nested objects or arrays, or moving the
+bounds into configuration (a new decision and a re-tier per
+`../architecture/lld.md` section 42.6); a mechanism to correct an object
+already stored outside the bound — none is added, and because the desk
+omits `features`, a desk update keeps the stored object while only a
+caller writing inside the shape replaces it; and the over-tightening
+risk R-28 for a future value longer than a short string
+(`../project/risk-register.md`).
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -710,3 +831,6 @@ Role: release-manager · AO session hotel-mgmt-936
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1281
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1388

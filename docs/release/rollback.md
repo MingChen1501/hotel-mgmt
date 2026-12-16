@@ -458,6 +458,85 @@ the denylist or the switch into configuration re-tiers the change per
 `../architecture/lld.md` section 39.6 and is re-authored with its own
 rollback note.
 
+### 5.8 Room and room-type features carry a declared object bound (Refs #774)
+
+**Decision.** Roll back if the change refuses a write a caller relies on
+— a `features` object the previous build accepted (more than 16 keys, a
+key longer than 64 code units, a string value longer than 256 code
+units, a nested object, an array or `null` entry, or a non-finite
+number) now answering `VALIDATION_FAILED` where the old open-object
+contract accepted it — or if a desk save of a room or room type starts
+refusing, which the spec rules out because no desk surface sends
+`features` (`app/src/views/ManageView.vue:1092`): a desk refusal is a
+defect of the change, not an expected effect, and support has no
+workaround because the desk cannot send `features` at all. Also roll
+back if a refusal writes anything (a row, a changed stored object, a
+`room-upserted` event) or answers `INTERNAL_ERROR` (500) instead of
+`VALIDATION_FAILED` (400). The change is `risk-low` (issue #774 labels
+`feat`, `risk-low`, `owner-review`); it rolls back on the normal merge
+gate, without owner approval. The owner's option-B decision and the
+`SPEC-GATE PASS` are conditions of the forward change, never of the
+revert.
+
+**Mechanics.** Revert the single implementation PR and redeploy the
+bundle per `../devops/deployment.md` section 4. No schema migration and
+no data backfill exist on this path, in either direction: no table,
+column, migration, or `CHECK` is added, the `features` columns stay
+plain JSONB, and the rule is one shared check in module logic
+(`../architecture/lld.md` section 42.5), so the revert keeps the
+database as it is and no restore is needed; a data restore is the
+bundle-failure path in `../devops/deployment.md` section 6, not this
+one. The revert restores the `typeof input.features === "object" &&
+input.features !== null` accept-any behaviour in both operations and
+both stores (`services/rooms/src/store.ts:289-291`, `:320-322`;
+`services/rooms/src/pgstore.ts:151-153`, `:211-213`), drops the new
+catalogue sentence and the one key the implementation adds for it with
+the code (the key exists only in that PR, so the catalogue returns to
+today's set in both locales), and returns the contract schema text
+and the two `errors[].when` clauses to the open-object wording with the
+code — both manifests stay at contract version `1.0` on this path in
+either direction, so no version handshake moves. What comes back is the
+original defect: a caller that sends a `features` string, number,
+boolean, or `null` is told the write succeeded while the stored object
+is kept or `{}` is stored, and an array, a nested object, or an
+over-large object is stored as sent. A `features` object stored outside
+the bound reads exactly the same before and after the revert, because no
+read path validated it in either build; the change carries no stored
+repair, no backfill, and no automatic correction in either direction,
+and an object the reverted build accepts is corrected only by a caller
+that later writes inside the shape. The #637 capacity rule, the #773
+release-target rule, the #640 guest payload bounds, the #643 actor rule,
+and the manage screen's own behaviour are unchanged in both directions.
+
+**Verification.** After the revert, on the restored bundle: send a
+`features` object the bound would refuse (17 keys, and a nested object
+such as `{"view": {"side": "sea"}}`) to `UpsertRoom` and
+`UpsertRoomType` and confirm it is accepted again with the object
+stored; send `"features": "sea"` and `"features": null` and confirm the
+old silent behaviour returns — success with the stored object kept or
+`{}` stored — on the **lab or QA installation only, never against the
+hotel's own inventory**, and delete nothing afterwards, so the rows the
+check created are recorded for support. Confirm a desk room save and a
+desk room-type save still land with the stored `features` preserved, and
+that a room and a type whose `features` was written outside the bound
+before the change still read back unchanged. Run the health check and
+the end-to-end reservation check from `../devops/deployment.md` sections
+3 and 4, the Rooms suite without and with `TEST_PG_URL`, and the stack
+gates the release entry names (`release-notes.md` section 2.8).
+
+**Record.** Add the rollback outcome here — date, commit range, the
+symptom that forced it, the revert reference, the verification result,
+and every value the reverted build accepted that the change would have
+refused, with the room number or type name so support can find the row —
+and file the defect issue for whatever forced the revert. Because this
+note assumes no migration, no read-time rule, and no stored-value
+change, a rework that adds a migration, `CHECK`, backfill, truncation,
+or read-time re-validation, allows nested objects or arrays, raises the
+16/64/256 bounds, turns them into per-hotel configuration, or adds a
+`features` field to rate plans re-tiers the change per
+`../architecture/lld.md` section 42.6: the decision record is
+re-authored and the rollback note moves into that implementation PR.
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -477,3 +556,6 @@ Role: release-manager · AO session hotel-mgmt-936
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1281
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1388

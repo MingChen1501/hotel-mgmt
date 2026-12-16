@@ -1324,8 +1324,11 @@ the write is refused. Three properties define the change:
   integer type and minimum stay the declaration, no upper bound is
   added (the manage form's `1..20` remains a client sanity bound), and
   an omitted capacity keeps today's create-none / update-keeps meaning.
-  `features` stays unbounded (its own decision, #774), and the
-  `ReleaseRoom` path with its explicit `toState` and
+  `features` stayed unbounded at #637 (its own decision, #774) — superseded
+  by #774's option-B bound, which refuses a present `features` outside the
+  declared object shape by name (see the supersede note below and
+  [LLD section 42](lld.md#42-room-and-room-type-features-carry-a-declared-object-bound-refs-774))
+  — and the `ReleaseRoom` path with its explicit `toState` and
   `ALLOWED_TRANSITIONS` is untouched (#647, state-machine section 2.1;
   `FR-REA-1`, `FR-REA-3`). The only reader-visible move is the
   onboarding wizard's capacity sentence, aligned with the same floor in
@@ -1347,6 +1350,19 @@ BR-69. Risk R-24 records the over-refusal and stored-value directions,
 including the pre-existing Postgres `INT` ceiling for a contract-admitted
 value above 2147483647; rollback is the single implementation PR, with
 no migration or data repair in either direction.
+
+Supersede note (Refs #774, LLD section 42): the "`features` stays
+unbounded" sentence in the paragraph above is history of the #637
+decision and is superseded for `features` by
+[LLD section 42](lld.md#42-room-and-room-type-features-carry-a-declared-object-bound-refs-774)
+and D-47 in `docs/project/decision-log.md`
+[the decision log](../project/decision-log.md). The owner picked option B
+on 2026-12-15: a present `features` on `UpsertRoom` or `UpsertRoomType`
+is one plain object within the #640 shape, and every other present value
+is refused `VALIDATION_FAILED` naming `features` with nothing written; an
+omitted `features` keeps create-`{}`/update-keeps meaning and stored
+objects are never re-validated, migrated, or backfilled. The release-target
+exclusion beside it is untouched.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1262
