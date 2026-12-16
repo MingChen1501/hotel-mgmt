@@ -113,12 +113,12 @@ TEST_PG_URL=postgresql://hotel:change-me@127.0.0.1:55480/hotel npm test
 
 Result with `TEST_PG_URL`: `tests 89`, `pass 89`, `fail 0`, `skipped 0`
 (without `TEST_PG_URL`: `tests 70`, `pass 70`, `fail 0`, `skipped 0`
-for the in-memory suite plus the skipped Postgres block). `G-FEA-1`,
-`G-FEA-5`, `G-FEA-6`, and `G-FEA-7` run both their in-memory and
-Postgres halves; `G-FEA-6` compares the two stores' answers field for
-field across every accepted boundary, every refused class, and the
-omitted `features` case, and `G-FEA-5` compares the row and outbox
-counts before and after every refusal.
+for the in-memory suite plus the skipped Postgres block). `G-FEA-1`, `G-FEA-6`, and `G-FEA-7` run both their in-memory and
+Postgres halves, while `G-FEA-5` is the Postgres-only guard; `G-FEA-6`
+compares the two stores' answers field for field across every accepted
+boundary, every refused class, and the omitted `features` case, and
+`G-FEA-5` compares the row and outbox counts before and after every
+refusal.
 
 The repo gates also pass on this branch:
 `script/contract-check.sh` PASSED (bounded contracts and fixtures),

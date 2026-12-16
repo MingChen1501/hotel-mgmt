@@ -94,16 +94,16 @@ flowchart TD
 Edge trace:
 
 - Q: releasing a non-occupied room → `STATE_ILLEGAL`
-  (`src/store.ts:508-513`; Postgres `src/pgstore.ts:532-537`); an unknown
-  room → `NOT_FOUND` (`src/pgstore.ts:527-530`); a present target
+  (`src/store.ts:552-557`; Postgres `src/pgstore.ts:527-532`); an unknown
+  room → `NOT_FOUND` (`src/pgstore.ts:522-525`); a present target
   outside `{vacant-dirty, vacant-inspected}` → `VALIDATION_FAILED`
   naming `toState`, before any write (the shared `releaseTarget` check
-  at `src/store.ts:139-147`, called at `:514`; the Postgres twin calls
-  it at `src/pgstore.ts:542`, after the room checks and before the
+  at `src/store.ts:139-147`, called at `:558`; the Postgres twin calls
+  it at `src/pgstore.ts:537`, after the room checks and before the
   write; LLD [section 41](../lld.md)). An absent target still releases
   to `vacant-dirty` (`src/store.ts:140-142`).
-- U: blocking an occupied room → `STATE_ILLEGAL` (`src/store.ts:538`); an identical block already exists → `VALIDATION_FAILED` (:547).
-- Reversed ranges are refused up front: `dateTo` before `dateFrom` → `VALIDATION_FAILED` (`src/store.ts:396,535,581`); unknown state values → `VALIDATION_FAILED` (:347, :374).
+- U: blocking an occupied room → `STATE_ILLEGAL` (`src/store.ts:582`); an identical block already exists → `VALIDATION_FAILED` (:591).
+- Reversed ranges are refused up front: `dateTo` before `dateFrom` → `VALIDATION_FAILED` (`src/store.ts:440,579,625`); unknown state values → `VALIDATION_FAILED` (:391, :418).
 
 Rollback: none — each transition is a single guarded in-memory step; refusals precede mutation, and the desk drives multi-step moves (assign/release pairs) rather than the module compensating.
 
@@ -238,7 +238,7 @@ self-compensating:
   (`src/store.ts:361-405`; Postgres `src/pgstore.ts` same semantics).
 - `releaseRoom` accepts an explicit `toState` of `vacant-dirty` or
   `vacant-inspected` and refuses a room that is not occupied
-  (`src/store.ts:499-524`; Postgres `src/pgstore.ts:515-562`); every
+  (`src/store.ts:543-568`; Postgres `src/pgstore.ts:510-557`); every
   other present target is refused `VALIDATION_FAILED` with nothing
   written (section 12, LLD [section 41](../lld.md)). An absent `toState`
   still releases to `vacant-dirty`. The desk uses two targets by
@@ -414,21 +414,21 @@ value is refused `VALIDATION_FAILED` (400) with `details.toState` and
 the `rooms.validation.release_target` sentence naming the pair, writing
 nothing (the single-purpose `rooms.validation.release_occupied` key is
 retired). The room's own `NOT_FOUND` / `STATE_ILLEGAL` answers run
-first in both stores: in memory the check is at `src/store.ts:514`,
-after the room read and occupancy test (`:504-513`); in Postgres it is
-at `src/pgstore.ts:542`, after `:527-537` and before the `UPDATE` at
-`:543-547`, so the stores agree on every request.
+first in both stores: in memory the check is at `src/store.ts:558`,
+after the room read and occupancy test (`:548-557`); in Postgres it is
+at `src/pgstore.ts:537`, after `:522-532` and before the `UPDATE` at
+`:538-542`, so the stores agree on every request.
 
 ```mermaid
 flowchart TD
-    A[POST /v1/rooms/ReleaseRoom  src/server.ts:201-202] --> B[Room known and occupied?  src/store.ts:504-513; Postgres src/pgstore.ts:524-537]
-    B -- unknown --> Z1[404 NOT_FOUND, nothing written  src/pgstore.ts:527-530]
-    B -- not occupied --> Z2[422 STATE_ILLEGAL, nothing written  src/store.ts:508-513, src/pgstore.ts:532-537]
+    A[POST /v1/rooms/ReleaseRoom  src/server.ts:201-202] --> B[Room known and occupied?  src/store.ts:548-557; Postgres src/pgstore.ts:519-532]
+    B -- unknown --> Z1[404 NOT_FOUND, nothing written  src/pgstore.ts:522-525]
+    B -- not occupied --> Z2[422 STATE_ILLEGAL, nothing written  src/store.ts:552-557, src/pgstore.ts:527-532]
     B -- yes --> C{toState absent or in the accepted pair?}
-    C -- absent --> T1[vacant-dirty, the preserved default  src/store.ts:514]
+    C -- absent --> T1[vacant-dirty, the preserved default  src/store.ts:558]
     C -- vacant-dirty or vacant-inspected --> T2[that target, including the compensating release  src/pgstore.test.ts:187]
     C -- another string, non-string, or null --> R[400 VALIDATION_FAILED, details.toState, nothing written]
-    T1 --> W[state change, one history row, one room.state-changed event  src/store.ts:515-522; Postgres src/pgstore.ts:543-560]
+    T1 --> W[state change, one history row, one room.state-changed event  src/store.ts:559-566; Postgres src/pgstore.ts:538-555]
     T2 --> W
     W --> OK[200 roomNumber, oldState occupied, newState target]
 ```
@@ -437,24 +437,24 @@ Edge trace (as-built):
 
 - A–B: one route answers the operation (`src/server.ts:201-202`); the
   in-memory store reads the room and tests its occupancy at
-  `src/store.ts:504-513`, and the Postgres store does the same inside its
-  transaction at `src/pgstore.ts:524-537`.
-- B–Z1–Z2: the existing `NOT_FOUND` (`src/pgstore.ts:527-530`) and
-  `STATE_ILLEGAL` (`src/store.ts:508-513`; Postgres
-  `src/pgstore.ts:532-537`) answers are untouched and run before the
+  `src/store.ts:548-557`, and the Postgres store does the same inside its
+  transaction at `src/pgstore.ts:519-532`.
+- B–Z1–Z2: the existing `NOT_FOUND` (`src/pgstore.ts:522-525`) and
+  `STATE_ILLEGAL` (`src/store.ts:552-557`; Postgres
+  `src/pgstore.ts:527-532`) answers are untouched and run before the
   target check, whatever target was sent.
 - B–C: the shared `releaseTarget` check (`src/store.ts:139-147`) runs at
-  `src/store.ts:514` and at `src/pgstore.ts:542`, after the room answers
+  `src/store.ts:558` and at `src/pgstore.ts:537`, after the room answers
   in both stores, so the former Postgres ordering difference is closed.
 - C–R: every present value outside the pair is a caller mistake, not a
   state conflict: `VALIDATION_FAILED` with `details.toState`, decided
-  before the first mutation (`src/store.ts:514-515`; Postgres before
-  `src/pgstore.ts:543-547`), so no state, history row, or event is
+  before the first mutation (`src/store.ts:558-559`; Postgres before
+  `src/pgstore.ts:538-542`), so no state, history row, or event is
   written.
 - C–T1–W and C–T2–W: the absent default (`src/store.ts:140-142`, called
-  at `:514`) and the two accepted targets keep today's write, history,
-  and event (`src/store.ts:515-522`; Postgres
-  `src/pgstore.ts:543-560`), including the compensating
+  at `:558`) and the two accepted targets keep today's write, history,
+  and event (`src/store.ts:559-566`; Postgres
+  `src/pgstore.ts:538-555`), including the compensating
   `vacant-inspected` release (`src/pgstore.test.ts:187`).
 - Guards: `REL-1`–`REL-4`, `REL-7`, `REL-9`, `REL-12` in
   `src/server.test.ts:1469-1627`; `REL-5`–`REL-8` in
