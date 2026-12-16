@@ -29,14 +29,18 @@ test('lists and cross-check line render, and no backup section remains', async (
   await expect(page.getByTestId('desk-arrivals-table')).toBeVisible();
   await expect(page.getByTestId('desk-inhouse-table')).toBeVisible();
   await expect(page.getByTestId('desk-departures-table')).toBeVisible();
-  // The compose stack carries no reporting rebuild job yet, so
-  // DailySheet answers from an empty read model (Go's zero as-of).
-  // The desk shows the explicit no-report-time state and never the
-  // year-0001 timestamp the #563 audit caught in the Main evidence.
-  await expect(page.getByTestId('desk-sheet-line')).toContainText(
-    /report figures are not available/i,
+  // The reporting outbox syncer feeds the live read model from the
+  // owning-module outboxes (#825), so the desk shows real DailySheet
+  // counts with a usable report time and never the year-0001 timestamp
+  // the #563 audit caught in the Main evidence or the no-report-time
+  // fallback that the empty read model used to produce.
+  const sheetLine = page.getByTestId('desk-sheet-line');
+  await expect(sheetLine).toContainText(
+    /arriving, .* in house, .* leaving, .* open balances/i,
   );
-  await expect(page.getByTestId('desk-sheet-line')).not.toContainText('0001-01-01');
+  await expect(sheetLine).toContainText(/as of \d{4}-\d{2}-\d{2}T/);
+  await expect(sheetLine).not.toContainText('0001-01-01');
+  await expect(sheetLine).not.toContainText(/report figures are not available/i);
   // Refs #489: the removed backup-report section stays absent — the
   // design carries no such card, so a regression reintroducing it
   // fails here instead of drifting silently.
