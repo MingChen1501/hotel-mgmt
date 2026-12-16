@@ -79,6 +79,16 @@ func utcDay(moment time.Time) string {
 	return moment.UTC().Format(dateLayout)
 }
 
+func rowLess(left, right Row) bool {
+	if !left.OccurredAt.Equal(right.OccurredAt) {
+		return left.OccurredAt.Before(right.OccurredAt)
+	}
+	if schemaOrder[left.Schema] != schemaOrder[right.Schema] {
+		return schemaOrder[left.Schema] < schemaOrder[right.Schema]
+	}
+	return left.ID < right.ID
+}
+
 // Normalize maps raw owning-module outbox rows to the normalized
 // domain events store.Rebuild folds. It translates each schema's
 // event_type to the consumer event name, fills fields that the
@@ -91,14 +101,7 @@ func Normalize(rows []Row) []store.Event {
 	ordered := make([]Row, len(rows))
 	copy(ordered, rows)
 	sort.SliceStable(ordered, func(i, j int) bool {
-		left, right := ordered[i], ordered[j]
-		if !left.OccurredAt.Equal(right.OccurredAt) {
-			return left.OccurredAt.Before(right.OccurredAt)
-		}
-		if schemaOrder[left.Schema] != schemaOrder[right.Schema] {
-			return schemaOrder[left.Schema] < schemaOrder[right.Schema]
-		}
-		return left.ID < right.ID
+		return rowLess(ordered[i], ordered[j])
 	})
 
 	// Reservations.CheckIn writes {reservationRef, stayId}; Stay.CheckIn
@@ -220,6 +223,20 @@ func normalizeEventType(row Row, payload map[string]any, stayReservationRef, roo
 				roomStates[roomNumber] = newState
 			}
 			return "room.state-changed"
+		case "blocked":
+			if roomNumber, _ := stringField(payload, "roomNumber"); roomNumber != "" {
+				// store.project maps a block to out-of-order; track it so
+				// later room updates without a state fall back to it.
+				roomStates[roomNumber] = "out-of-order"
+			}
+			return "room.blocked"
+		case "block-released":
+			if roomNumber, _ := stringField(payload, "roomNumber"); roomNumber != "" {
+				// store.project returns a released room through dirty;
+				// track that as the fallback until a later state event.
+				roomStates[roomNumber] = "vacant-dirty"
+			}
+			return "room.block-released"
 		default:
 			return "room." + row.EventType
 		}

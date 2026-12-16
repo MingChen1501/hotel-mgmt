@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 	"time"
 
@@ -253,6 +255,118 @@ func TestNormalizeKeepsLegacyBillingRowsNonBlocking(t *testing.T) {
 	}
 	if st.AsOf().IsZero() {
 		t.Fatal("legacy row did not advance asOf")
+	}
+}
+
+func TestNormalizeTracksBlockTransitionsForStateFallback(t *testing.T) {
+	rows := []Row{
+		{Schema: "rooms", ID: 1, Aggregate: "room", EventType: "room-upserted",
+			OccurredAt: moment("2026-12-16", "08:00:00"),
+			Payload:    map[string]any{"roomNumber": "201", "roomTypeId": "type-1", "state": "vacant-clean"}},
+		{Schema: "rooms", ID: 2, Aggregate: "room", EventType: "blocked",
+			OccurredAt: moment("2026-12-16", "09:00:00"),
+			Payload:    map[string]any{"roomNumber": "201", "dateFrom": "2026-12-16", "dateTo": "2026-12-18", "reason": "maintenance"}},
+		{Schema: "rooms", ID: 3, Aggregate: "room", EventType: "block-released",
+			OccurredAt: moment("2026-12-16", "10:00:00"),
+			Payload:    map[string]any{"roomNumber": "201", "dateFrom": "2026-12-16", "dateTo": "2026-12-18", "reason": "fixed"}},
+		{Schema: "rooms", ID: 4, Aggregate: "room", EventType: "room-upserted",
+			OccurredAt: moment("2026-12-16", "11:00:00"),
+			Payload:    map[string]any{"roomNumber": "201", "roomTypeId": "type-1"}},
+	}
+	events := Normalize(rows)
+	var state any
+	for _, event := range events {
+		if event.ID == "rooms:4" {
+			state = event.Payload["state"]
+		}
+	}
+	if state != "vacant-dirty" {
+		t.Fatalf("room state after block-released fallback = %v, want vacant-dirty", state)
+	}
+}
+
+// TestPostgresSourceFetchReadsAndSortsOutboxRows exercises the
+// PostgresSource.Fetch SQL and scanning path against a real engine
+// when DATABASE_URL is set; it skips otherwise so `go test ./...`
+// stays green without a database. Each run uses uniquely named
+// throwaway schemas so it never reads or mutates the real outbox
+// tables.
+func TestPostgresSourceFetchReadsAndSortsOutboxRows(t *testing.T) {
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		t.Skip("DATABASE_URL unset; skipping Postgres source test.")
+	}
+	db, err := OpenPostgres(url)
+	if err != nil {
+		t.Fatalf("open database: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	suffix := fmt.Sprintf("%d", time.Now().UnixNano())
+	schemas := []string{
+		"outbox_test_reservations_" + suffix,
+		"outbox_test_rooms_" + suffix,
+	}
+	for _, schema := range schemas {
+		if _, err := db.Exec(fmt.Sprintf(`CREATE SCHEMA %s`, schema)); err != nil {
+			t.Fatalf("create schema %s: %v", schema, err)
+		}
+		schema := schema
+		t.Cleanup(func() {
+			_, _ = db.Exec(fmt.Sprintf(`DROP SCHEMA IF EXISTS %s CASCADE`, schema))
+		})
+		if _, err := db.Exec(fmt.Sprintf(`
+			CREATE TABLE %s.outbox (
+				id BIGSERIAL PRIMARY KEY,
+				aggregate TEXT NOT NULL,
+				event_type TEXT NOT NULL,
+				payload JSONB NOT NULL,
+				occurred_at TIMESTAMPTZ NOT NULL
+			)`, schema)); err != nil {
+			t.Fatalf("create table %s.outbox: %v", schema, err)
+		}
+	}
+
+	base := time.Date(2026, 12, 16, 10, 0, 0, 0, time.UTC)
+	insert := func(schema string, id int64, aggregate, eventType, payload string, at time.Time) {
+		t.Helper()
+		if _, err := db.Exec(
+			fmt.Sprintf(`INSERT INTO %s.outbox (id, aggregate, event_type, payload, occurred_at) VALUES ($1, $2, $3, $4, $5)`, schema),
+			id, aggregate, eventType, payload, at,
+		); err != nil {
+			t.Fatalf("insert %s.outbox row %d: %v", schema, id, err)
+		}
+	}
+	insert(schemas[0], 1, "reservation", "created", `{"reservationRef":"RSV-1"}`, base)
+	insert(schemas[1], 1, "room", "room-upserted", `{"roomNumber":"101"}`, base.Add(time.Minute))
+	insert(schemas[0], 2, "reservation", "created", `null`, base.Add(2*time.Minute))
+
+	source := &PostgresSource{db: db, tables: schemas}
+	rows, err := source.Fetch(context.Background())
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if len(rows) != 3 {
+		t.Fatalf("Fetch returned %d rows, want 3: %+v", len(rows), rows)
+	}
+	wantSchemas := []string{schemas[0], schemas[1], schemas[0]}
+	wantIDs := []int64{1, 1, 2}
+	for i, row := range rows {
+		if row.Schema != wantSchemas[i] || row.ID != wantIDs[i] {
+			t.Fatalf("row %d = %s:%d, want %s:%d", i, row.Schema, row.ID, wantSchemas[i], wantIDs[i])
+		}
+		if !row.OccurredAt.Equal(base.Add(time.Duration(i) * time.Minute)) {
+			t.Fatalf("row %d occurred_at = %s, want %s", i, row.OccurredAt, base.Add(time.Duration(i)*time.Minute))
+		}
+	}
+	if rows[0].Aggregate != "reservation" || rows[0].EventType != "created" || rows[0].Payload["reservationRef"] != "RSV-1" {
+		t.Fatalf("row 0 = %+v, want decoded reservation.created payload", rows[0])
+	}
+	if rows[1].Payload["roomNumber"] != "101" {
+		t.Fatalf("row 1 payload = %v, want roomNumber 101", rows[1].Payload)
+	}
+	if len(rows[2].Payload) != 0 {
+		t.Fatalf("row 2 payload = %v, want empty map for null payload", rows[2].Payload)
 	}
 }
 

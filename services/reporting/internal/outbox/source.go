@@ -11,6 +11,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -74,12 +75,13 @@ func OpenPostgres(url string) (*sql.DB, error) {
 // PostgresSource reads every consumed outbox table from the shared
 // PostgreSQL engine.
 type PostgresSource struct {
-	db *sql.DB
+	db     *sql.DB
+	tables []string
 }
 
 // NewPostgresSource returns a Source over db.
 func NewPostgresSource(db *sql.DB) *PostgresSource {
-	return &PostgresSource{db: db}
+	return &PostgresSource{db: db, tables: outboxTables}
 }
 
 // Fetch reads the complete outbox slice ordered by occurred_at and
@@ -89,8 +91,12 @@ func NewPostgresSource(db *sql.DB) *PostgresSource {
 // the read model is in memory and rebuilds from the full log after a
 // restart, while this job never mutates another schema's outbox.
 func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
+	tables := s.tables
+	if len(tables) == 0 {
+		tables = outboxTables
+	}
 	var rows []Row
-	for _, schema := range outboxTables {
+	for _, schema := range tables {
 		query := fmt.Sprintf(
 			`SELECT id, aggregate, event_type, payload, occurred_at FROM %s.outbox ORDER BY occurred_at, id`,
 			schema,
@@ -127,5 +133,8 @@ func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
 			return nil, fmt.Errorf("close %s.outbox: %w", schema, err)
 		}
 	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		return rowLess(rows[i], rows[j])
+	})
 	return rows, nil
 }
