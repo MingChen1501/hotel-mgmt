@@ -204,6 +204,19 @@ without one and an update with the stored one. A value already stored
 outside the rule is not rewritten or re-validated on read
 (`FR-CAP-1`..`FR-CAP-3`).
 
+A room's `features` is written under one object bound shared with the
+room type (`BR-73`): a present value is one plain object of at most 16
+own string keys (each 1–64 UTF-16 code units) whose values are a string
+of at most 256 UTF-16 code units, a finite number, or a boolean; any
+other present value — `null`, an array, a string, a number, a boolean,
+an over-limit key count, key, or value, a nested object, an array or
+`null` entry, or a non-finite number — is refused `VALIDATION_FAILED`
+naming `features` with nothing written and no `room-upserted` event,
+while an omitted value leaves a create storing `{}` and an update
+keeping the stored object. A `features` object already stored outside
+the rule is not re-validated, rewritten, migrated, or backfilled on
+read (`FR-FEA-1`..`FR-FEA-3`).
+
 Owning FRs: FR-RMS-1, FR-RMS-2, FR-RMS-3, FR-RMS-4, FR-ADM-3,
 FR-FDK-1, FR-FDK-3, FR-REA-1, FR-REA-2, FR-REA-3, FR-REA-4.
 
@@ -225,6 +238,19 @@ bound, any other present value is refused `VALIDATION_FAILED` naming
 keeps today's meaning. The onboarding wizard and the manage screen
 both honour that floor, the wizard in plain words before sending
 (`FR-CAP-1`..`FR-CAP-4`).
+
+A room type's `features` is stored and refused under the same object
+bound as a room's (`BR-73`): a present value is one plain object of at
+most 16 own string keys (each 1–64 UTF-16 code units) whose values are a
+string of at most 256 UTF-16 code units, a finite number, or a boolean;
+any other present value — `null`, an array, a string, a number, a
+boolean, an over-limit key count, key, or value, a nested object, an
+array or `null` entry, or a non-finite number — is refused
+`VALIDATION_FAILED` naming `features` in both stores with nothing
+written and no `room-upserted` event, while an omitted value leaves a
+create storing `{}` and an update keeping the stored object. A
+`features` object already stored outside the rule is not re-validated,
+rewritten, migrated, or backfilled on read (`FR-FEA-1`..`FR-FEA-4`).
 
 Availability for a room type and a date range is a derived fact from
 the room inventory: the rooms of the type less the rooms blocked for
@@ -387,6 +413,15 @@ naming the field with nothing written, an omitted value keeping today's
 meaning, a stored value never rewritten or re-validated on read — and
 add no entry, field, or behaviour beyond `BR-69` and
 `FR-CAP-1`..`FR-CAP-4` (Refs #637).
+The Room entry (section 8) and the Room type entry (section 9) state the
+object bound the `features` field carries — one plain object of at most
+16 own string keys (1–64 UTF-16 code units) with string (≤256 code
+units), finite-number, or boolean values, every other present value
+refused naming `features` with nothing written and no `room-upserted`
+event, an omitted value keeping today's create-`{}`/update-keeps
+meaning, a stored object never re-validated, rewritten, migrated, or
+backfilled on read — and add no entry, field, or behaviour beyond
+`BR-73` and `FR-FEA-1`..`FR-FEA-4` (Refs #774).
 
 Counts: 15 dictionary entries covering the 7 entity terminology concepts (T-1..T-7); T-8 is a spelling convention with no entry.
 
@@ -398,3 +433,6 @@ Role: business-analyst · AO session hotel-mgmt-1079
 
 <!-- ao-role: business-analyst -->
 Role: business-analyst · AO session hotel-mgmt-1261
+
+<!-- ao-role: business-analyst -->
+Role: business-analyst · AO session hotel-mgmt-1378

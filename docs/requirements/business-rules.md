@@ -94,6 +94,7 @@ front-desk staff, manager, or owner account acting within its access
 | BR-30 | Floor, bed type, capacity, and features saved per room and room type appear in the room inventory and are available when assigning rooms at check-in. | FR-RMS-4; FR-ADM-3; US-RMS-4 |
 | BR-69 | A saved capacity is a whole number of guests of at least 1, or the write is refused by name. A present `capacity` on `UpsertRoom` or `UpsertRoomType` is a JSON number whose value is an integer at or above `1`; no upper bound is added, because the contract sets a minimum only and the manage form's `1..20` range stays a client sanity bound, so a value above `20` is stored as sent. An omitted `capacity` keeps today's meaning — a create stores none and an update keeps the stored one — while a present `null` is a caller's mistake, not an omission. A negative, zero, fractional, non-finite (`1e999` over HTTP, `Infinity` directly), `NaN`, or non-number (`"2"`, `null`, `true`, `[2]`) capacity is refused with the shared envelope and `VALIDATION_FAILED` (400), `details` naming `capacity`, and one plain catalogue sentence stating the whole-number-of-at-least-1 rule, in both operations and both stores, before any row is built or any transaction opens: nothing is created or overwritten, an existing room or type keeps every stored field and its state, no `room-upserted` event is emitted, the two stores answer identically, and a value the service can name never becomes an `INTERNAL_ERROR` 500. The rule is one shared check in code used by both stores, never a migration, `CHECK` constraint, backfill, truncation, or read-time re-validation, so a capacity already stored outside the rule keeps reading exactly as stored. The onboarding wizard refuses a capacity below `1` in plain words, before it sends anything, in English and Vietnamese, and the manage screen's own `1..20` rule and sentences are unchanged. The floor is one constant and one rule in code, never a per-hotel setting, an environment variable, or a deployment file. | FR-RMS-4; FR-MGMT-3; FR-ADM-3; NFR-I18N-1; BR-30; `AC-CAP-1`..`AC-CAP-4`; Refs #637 |
 | BR-72 | A room release accepts exactly the two specified targets, and every other explicit target is refused as a caller's mistake with nothing written. `ReleaseRoom` accepts an explicit `toState` of `vacant-dirty` — the room a stay really held on check-out or a move — or `vacant-inspected` — the room an aborted desk action assigned and nobody used — and an absent `toState` still releases `occupied -> vacant-dirty`. A present `toState` outside that pair — `vacant-clean`, `out-of-order`, another state name, any other string, a non-string value, or `null` — is refused with the shared envelope and `VALIDATION_FAILED` (400), `details.toState` carrying the received value, and one plain catalogue sentence naming the two accepted targets; a present value is never defaulted to `vacant-dirty`, and the room keeps its `occupied` state with no `room_status_history` row and no `room.state-changed` event written, in both stores. The room's own answers keep precedence: an unknown room stays `NOT_FOUND` and a room that is not `occupied` stays `STATE_ILLEGAL` (422) with today's sentence and details, whatever target was sent, so a room-state conflict is never re-reported as a validation failure, and the two stores answer the same for the same request. The two accepted releases are unchanged byte for byte, including the compensating `occupied -> vacant-inspected` release #647 shipped for `FR-REA-1`/`FR-REA-3` and the #588 check-out release; `ReleaseRoom` stays outside `ALLOWED_TRANSITIONS` because that table's `occupied` row admits only `vacant-dirty`, and no state, transition, operation, route, request or response field, status, schema, migration, backfill, stored value, or catalogue key is added or changed. The target pair is a fixed code rule, never a per-hotel setting. | FR-FDK-2; FR-FDK-3; FR-RMS-1; FR-REA-1; FR-REA-3; FR-REL-1..FR-REL-5; NFR-AUD-1; NFR-I18N-1; BR-18; BR-19; `AC-REL-1`..`AC-REL-5`; Refs #773 |
+| BR-73 | A present `features` on `UpsertRoom` or `UpsertRoomType` is one plain object within the declared shape, or the write is refused by name. The object has at most 16 own string keys, every key of 1–64 UTF-16 code units, and every value exactly one of a string of at most 256 UTF-16 code units, a finite number, or a boolean; a nested object, an array value, a `null` entry, or a non-finite number is refused. The top-level value must be a plain object — a present `null` is refused rather than coerced to `{}` and a present string, number, boolean, or array is refused rather than silently dropped — while an omitted `features` (missing or `undefined` only) keeps today's meaning: a create stores `{}` and an update keeps the stored object. Every out-of-bound or non-object present value is refused with the shared envelope and `VALIDATION_FAILED` (400), `details.field: "features"`, and one plain catalogue sentence, in both operations and both stores, before any row is built or any transaction opens: nothing is created or overwritten, an existing room or type keeps every stored field and its state, no `room-upserted` event is emitted, the two stores answer identically, and a value the service can name never becomes an `INTERNAL_ERROR` 500. The rule is one shared check in `store.ts` used by both `RoomStore` and `PostgresRoomStore`, never a migration, `CHECK` constraint, backfill, truncation, or read-time re-validation, so a `features` object already stored outside the rule keeps reading exactly as stored and is corrected only by re-saving inside the shape; reads and response shapes are unchanged. The 16/64/256 shape reuses the guest `contact`/`preferences` rule (`BR-63`), with a present `null` refused instead of coerced. The bounds are fixed code constants and the rule is fixed code behaviour, never a per-hotel setting, an environment variable, or a deployment file. | FR-RMS-4; FR-ADM-3; FR-FEA-1..FR-FEA-4; NFR-I18N-1; NFR-CON-1; BR-30; BR-63; `AC-FEA-1`..`AC-FEA-3`; Refs #774 |
 
 ## 7. Guests
 
@@ -183,6 +184,7 @@ section 3.3). Fixed items no hotel may change in the MVP.
 | Out-of-order blocks | Reason and date range per block (`BR-29`) | Blocked dates take no reservation or check-in |
 | Capacity write rule | — (none) | A present capacity is a whole number of at least 1 stored verbatim, every other present value refused naming `capacity` with nothing written and no `room-upserted` event, an omitted value keeping today's create-none/update-keeps meaning, and the onboarding wizard obeying the same floor while the manage form's `1..20` stays a client bound (`BR-69`) |
 | Release targets | — (none) | `ReleaseRoom` accepts exactly `vacant-dirty` and `vacant-inspected`, an absent `toState` defaults to `vacant-dirty`, and every other present target is refused `VALIDATION_FAILED` naming `toState` with nothing written in both stores; an unknown room stays `NOT_FOUND` and a non-occupied room stays `STATE_ILLEGAL` ahead of the target check; the operation stays outside `ALLOWED_TRANSITIONS`, so the #647 compensating release and the #588 check-out release are unchanged (`BR-72`) |
+| Features bound | — (none) | A present `features` is one plain object of at most 16 own string keys (1–64 UTF-16 code units) with string (≤256 code units), finite-number, or boolean values; every other present value — `null`, an array, a string, a number, a boolean, an over-limit key count/key/value, a nested object, an array or `null` entry, or a non-finite number — is refused `VALIDATION_FAILED` naming `features` with nothing written and no `room-upserted` event in both stores, while an omitted `features` keeps create-`{}`/update-keeps-stored meaning and a stored object outside the rule is never re-validated, migrated, or backfilled (`BR-73`) |
 | Payment methods | — (none) | Cash and card only (`BR-23`) |
 | Folio structure | — (none) | One folio per stay; no split across payers (`BR-21`) |
 | Room-charge posting | — (none) | One room charge per stay, at the stay's frozen quoted total, posted by the desk check-out review (`BR-45`) |
@@ -380,6 +382,18 @@ release and the #588 check-out release unchanged because the operation
 stays outside the transition table — tracing `FR-FDK-2`, `FR-FDK-3`,
 `FR-RMS-1`, `FR-REA-1`, `FR-REA-3`, `FR-REL-1`..`FR-REL-5`,
 `NFR-AUD-1`, `NFR-I18N-1`, and `AC-REL-1`..`AC-REL-5`, without adding
+behaviour beyond those sources, and BR-73 states the `features`-bound
+obligation the two inventory writes owe the desk — a present `features`
+on `UpsertRoom` or `UpsertRoomType` accepted only as one plain object of
+at most 16 own string keys (1–64 UTF-16 code units) with string (≤256
+code units), finite-number, or boolean values, every other present value
+refused `VALIDATION_FAILED` naming `features` with nothing written in
+both operations and both stores, an omitted `features` keeping
+create-`{}`/update-keeps meaning, and reads and objects already stored
+outside the bound unchanged because the shared check runs on write only
+with no migration, `CHECK`, backfill, or read-time re-validation —
+tracing `FR-RMS-4`, `FR-ADM-3`, `FR-FEA-1`..`FR-FEA-4`, `NFR-I18N-1`,
+`NFR-CON-1`, and `AC-FEA-1`..`AC-FEA-3` plus `BR-63`, without adding
 behaviour beyond those sources.
 Policies with no decided source appear as open questions
 OQ-1..OQ-5. No rule introduces behaviour beyond the traced
@@ -387,7 +401,7 @@ FRs/NFRs/stories. Later capabilities from requirements section 6
 (waitlist, split folios, integrated payments, automated workflow
 rules, multi-property operation, and the rest) carry no rule here.
 
-Counts: 66 business rules, 5 open questions.
+Counts: 67 business rules, 5 open questions.
 
 <!-- ao-role: business-analyst -->
 Role: business-analyst · AO session hotel-mgmt-1079
@@ -424,3 +438,6 @@ Role: business-analyst · AO session hotel-mgmt-1287
 
 <!-- ao-role: business-analyst -->
 Role: business-analyst · AO session hotel-mgmt-1326
+
+<!-- ao-role: business-analyst -->
+Role: business-analyst · AO session hotel-mgmt-1378

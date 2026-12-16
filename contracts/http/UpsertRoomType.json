@@ -2,7 +2,7 @@
   "operation": "UpsertRoomType",
   "contract": "RoomInventoryService",
   "version": "1.0",
-  "traces": ["docs/architecture/lld.md section 3", "docs/architecture/lld.md section 38", "FR-RMS-4", "FR-ADM-3", "FR-CAP-1", "FR-CAP-2", "FR-CAP-3", "FR-CAP-4", "BR-69"],
+  "traces": ["docs/architecture/lld.md section 3", "docs/architecture/lld.md section 38", "docs/architecture/lld.md section 42", "FR-RMS-4", "FR-ADM-3", "FR-CAP-1", "FR-CAP-2", "FR-CAP-3", "FR-CAP-4", "FR-FEA-1", "FR-FEA-2", "FR-FEA-3", "FR-FEA-4", "BR-69", "BR-73"],
   "transport": {
     "method": "POST",
     "path": "/v1/rooms/UpsertRoomType",
@@ -15,7 +15,7 @@
       "name": { "type": "string" },
       "capacity": { "type": "integer", "minimum": 1 },
       "bedType": { "type": "string" },
-      "features": { "type": "object", "additionalProperties": true },
+      "features": { "type": "object", "description": "At most 16 own string keys of 1-64 UTF-16 code units; values are a string of at most 256 UTF-16 code units, a finite number, or a boolean. Any other present value is refused VALIDATION_FAILED naming features (BR-73, LLD section 42).", "maxProperties": 16, "propertyNames": { "minLength": 1, "maxLength": 64 }, "additionalProperties": { "oneOf": [ { "type": "string", "maxLength": 256 }, { "type": "number" }, { "type": "boolean" } ] } },
       "actor": { "type": "string" }
     }
   },
@@ -27,11 +27,11 @@
       "name": { "type": "string" },
       "capacity": { "type": ["integer", "null"] },
       "bedType": { "type": ["string", "null"] },
-      "features": { "type": "object", "additionalProperties": true }
+      "features": { "type": "object", "additionalProperties": true, "description": "Stored features object as saved. An object stored before the #774 write rule may fall outside the write shape and is returned unchanged." }
     }
   },
   "errors": [
     { "code": "UNAUTHENTICATED", "status": 401, "when": "Missing session token." },
-    { "code": "VALIDATION_FAILED", "status": 400, "when": "Missing name or actor; or a capacity that is not a whole number of at least 1." }
+    { "code": "VALIDATION_FAILED", "status": 400, "when": "Missing name or actor; or a capacity that is not a whole number of at least 1; or a present features that is not one plain object of at most 16 own keys (1-64 UTF-16 code units) with string (at most 256 code units), finite-number, or boolean values." }
   ]
 }
