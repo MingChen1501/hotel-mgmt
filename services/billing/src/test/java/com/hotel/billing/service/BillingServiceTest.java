@@ -407,6 +407,35 @@ class BillingServiceTest {
   }
 
   @Test
+  void revenueOutboxPayloadsCarryReportingFields() {
+    UUID lineId = UUID.randomUUID();
+    when(repo.ensureFolio(eq(STAY), eq("session-token"))).thenReturn(folio(0));
+    when(repo.claimOrWait(eq("rev-charge"), eq("PostCharge"), anyString())).thenReturn(null);
+    when(repo.listTaxFeeRules()).thenReturn(List.of(new TaxFeeRule("VAT", new BigDecimal("8"))));
+    when(repo.insertCharge(any(), eq(FOLIO), eq("nightly-room-charge"), eq("Room 101"), eq(100000L), eq(8000L),
+        eq(0L), eq("session-token")))
+        .thenAnswer(invocation -> new ChargeLine(lineId, FOLIO, "nightly-room-charge", "Room 101", 100000L, 8000L,
+            0L, NOW, "session-token"));
+    service.postCharge(STAY.toString(), "nightly-room-charge", "Room 101", 100000L, "rev-charge", "session-token",
+        "session-token");
+    ArgumentCaptor<String> charge = ArgumentCaptor.forClass(String.class);
+    verify(repo).outbox(eq("folio"), eq("charge-posted"), charge.capture(), eq("session-token"));
+    assertTrue(charge.getValue().contains("\"businessDate\":\"2026-10-26\""), charge.getValue());
+    assertTrue(charge.getValue().contains("\"kind\":\"room\""), charge.getValue());
+    assertTrue(charge.getValue().contains("\"amountMinor\":108000"), charge.getValue());
+
+    UUID paymentId = UUID.randomUUID();
+    when(repo.insertPayment(any(), eq(FOLIO), eq("cash"), eq(6000L), eq("session-token")))
+        .thenAnswer(invocation -> new PaymentLine(paymentId, FOLIO, "cash", 6000L, NOW, "session-token"));
+    when(repo.findFolioByStay(STAY)).thenReturn(folio(6000));
+    service.recordPayment(STAY.toString(), "cash", 6000, "rev-payment", "session-token", "session-token");
+    ArgumentCaptor<String> payment = ArgumentCaptor.forClass(String.class);
+    verify(repo).outbox(eq("folio"), eq("payment-recorded"), payment.capture(), eq("session-token"));
+    assertTrue(payment.getValue().contains("\"businessDate\":\"2026-10-26\""), payment.getValue());
+    assertTrue(payment.getValue().contains("\"amountMinor\":6000"), payment.getValue());
+  }
+
+  @Test
   void honestActorPayloadsCarryNoAnnotation() {
     when(repo.ensureFolio(eq(STAY), eq("session-token"))).thenReturn(folio(0));
     when(repo.claimOrWait(eq("sec-honest"), eq("PostCharge"), anyString())).thenReturn(null);
@@ -419,7 +448,9 @@ class BillingServiceTest {
         "session-token");
     String json = payloadOf("charge-posted", "session-token", "session-token");
     assertTrue(json.startsWith("{\"folioId\":\"" + FOLIO + "\",\"lineId\":\""), json);
-    assertTrue(json.endsWith("\"}"), json);
+    assertTrue(json.contains("\"businessDate\":\"2026-10-26\""), json);
+    assertTrue(json.contains("\"kind\":\"room\""), json);
+    assertTrue(json.contains("\"amountMinor\":12000"), json);
     assertFalse(json.contains("requestActor"), json);
   }
 

@@ -16,9 +16,10 @@ Go `handler / service / store`, where the service is a thin validation-and-deleg
 |---|---|---|
 | Transport + auth + body decoding | `internal/handler/handler.go` | `NewMux(svc)` routes `POST /v1/reporting/<Operation>`; Bearer presence check; date-window required-field checks before delegating |
 | Read step order | `internal/service/service.go` | validates nothing itself beyond delegating: `OccupancyReport` (:31), `RevenueSummary` (:37), `DailySheet` (:43), `HousekeepingReport` (:49) straight to the store; never reads other modules' stores |
-| Projections + storage | `internal/store/store.go` (`Store`, the in-memory read model) | `Apply` ingests one domain event into the published set (:218, fold :230), `Rebuild` replays the log into a private candidate and swaps it in (:262), `project` routes by event type (:275); `Occupancy` (:504), `Revenue` (:560), `Sheet` (:588), `Housekeeping` (:665) serve the current set with its as-of timestamp. The migrated read-model tables (`services/reporting/migrations/000002_schema.up.sql`) are not yet read or written by the process — persistence hardens in a later slice (section 9) |
-| Health | `internal/health/` | `GET /healthz` with the module identity (`cmd/server/main.go:30`) |
-| Boot | `cmd/server/main.go` | store wiring exposed for the rebuild job (`service.Store()`), mounts health + read routes (:28-32) |
+| Projections + storage | `internal/store/store.go` (`Store`, the in-memory read model) | `Apply` ingests one domain event into the published set (:218, fold :230), `Rebuild` replays the log into a private candidate and swaps it in (:262, driven live by the outbox syncer, section 10), `project` routes by event type (:275); `Occupancy` (:504), `Revenue` (:560), `Sheet` (:588), `Housekeeping` (:665) serve the current set with its as-of timestamp. The migrated read-model tables (`services/reporting/migrations/000002_schema.up.sql`) are not yet read or written by the process — persistence hardens in a later slice (section 9) |
+| Health | `internal/health/` | `GET /healthz` with the module identity (`cmd/server/main.go:56`) |
+| Boot | `cmd/server/main.go` | store wiring exposed for the rebuild job (`service.Store()`), mounts health + read routes (`newMux`, `:54-60`); when `DATABASE_URL` is set opens Postgres and starts the outbox syncer (`:34-43`, section 10) |
+| Outbox sync | `internal/outbox/` | polls owning-module outbox tables (`source.go`), normalizes rows to domain events (`normalize.go`), and publishes a rebuilt candidate through `Store.Rebuild` (`sync.go`, section 10) |
 
 The routing table (`internal/handler/handler.go`): `OccupancyReport` (:136), `RevenueSummary` (:162), `DailySheet` (:188), `HousekeepingReport` (:218). Every report carries `asOf` so staleness is visible.
 
@@ -38,7 +39,7 @@ Edge trace (every edge cites code):
 
 - A–B: Bearer presence + JSON decode (`internal/handler/handler.go:114-133`).
 - C: `dateFrom`/`dateTo` required (:136-139); the store validates the window shape and span (`internal/store/store.go:478`).
-- D: per-night, per-type occupied/available counts served from the rebuilt projection — the service never touches another module's rows (`internal/service/service.go:31-35`) — and the set served is one complete set, the one the last successful rebuild installed (section 9), never a partially built candidate.
+- D: per-night, per-type occupied/available counts served from the rebuilt projection — the service never touches another module's rows (`internal/service/service.go:31-35`) — and the set served is one complete set, the one the last successful rebuild installed (section 9), never a partially built candidate; on a live stack the outbox syncer feeds that rebuild job (section 10).
 - E: `nights` plus the read-model `asOf` timestamp returned so freshness is explicit (`internal/handler/handler.go:147-160`).
 
 ## 4. Failure/rollback flowchart
@@ -67,7 +68,7 @@ Rollback: none needed for a read — reads never mutate; a failed rebuild replac
 
 ## 5. Outbound dependencies
 
-None — by design the service never reads other modules' stores (`internal/service/service.go:13-51`). Its only input is the domain-event log via `Apply`/`Rebuild`. Hotel values come from `AdminService.GetHotelConfig` with a cached offline-first fallback (LLD [section 0](../lld.md)).
+None — by design the service never reads other modules' business tables (`internal/service/service.go:13-51`). Its only input is the domain-event log via `Apply`/`Rebuild`: when `DATABASE_URL` is set the outbox source polls the owning modules' `<schema>.outbox` tables (section 10) and never queries their business rows. Hotel values come from `AdminService.GetHotelConfig` with a cached offline-first fallback (LLD [section 0](../lld.md)).
 
 See also: [deployment](../system-architecture.md) (section 1), [C4 containers](../c4-containers.md), and [event flow](../event-flow.md) (this service's event consumption and rebuild).
 
@@ -81,10 +82,11 @@ Envelope `{code, message, details, traceId}` (same shape as reservations) to `do
 | `UNAUTHENTICATED` | 401 | missing session token (`internal/handler/handler.go:118-128`) |
 | `NOT_FOUND` | 404 | unknown business date for the daily sheet (`internal/store/store.go:588`) |
 
-A failed rebuild answers its caller — the rebuild job wiring, not a read
+A failed rebuild answers its caller — the outbox syncer, not a read
 route — with the same `VALIDATION_FAILED` refusal it returns today (same
 code, status, message, and `details.field` naming the offending field);
-no read route and no response field reports rebuild state (section 9).
+the syncer logs it and keeps serving the last good set (section 10); no
+read route and no response field reports rebuild state (section 9).
 
 ## 7. Operations
 
@@ -114,7 +116,7 @@ Run:
 go run ./cmd/server
 ```
 
-Configuration via environment: `PORT` (default `8083`); hotel values come from `AdminService.GetHotelConfig` with a cached offline-first fallback (see LLD [section 0](../lld.md)) and land in later slices.
+Configuration via environment: `PORT` (default `8083`); `DATABASE_URL` (already set in `deploy/compose.yaml`) enables the live outbox syncer (section 10), and without it the service boots with an empty in-memory read model for local runs and tests. Hotel values come from `AdminService.GetHotelConfig` with a cached offline-first fallback (see LLD [section 0](../lld.md)) and land in later slices.
 
 Docker:
 
@@ -269,3 +271,77 @@ event log.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1207
+
+## 10. Delta — live outbox wiring for the read model (Refs #825)
+
+Before this change the running binary mounted only `/healthz` and the
+four read routes: `Store.Apply`/`Store.Rebuild` were exercised only by
+tests, no ingest route or outbox reader existed, so every live report
+answered empty rows with `asOf: 0001-01-01T00:00:00Z` and the Desk
+showed "Report figures are not available yet (no report time)".
+
+As built by #825:
+
+- **One rebuild job, fed by an outbox poller.** When `DATABASE_URL` is
+  set, `cmd/server/main.go:34-43` opens the shared PostgreSQL engine
+  (`internal/outbox/source.go:54` `OpenPostgres`) and starts `outbox.Syncer`
+  (`internal/outbox/sync.go:49`), which runs immediately and then every
+  `DefaultPollInterval` (1 s). `PostgresSource.Fetch`
+  (`internal/outbox/source.go:85-130`) reads the complete
+  `reservations`, `stay`, `rooms`, `rates`, `billing`, `guests`, and
+  `admin` outbox logs ordered by `occurred_at` and `id`; it never reads
+  another module's business tables and never mutates another schema's
+  `dispatched_at`, because the in-memory read model rebuilds from the
+  full log after a restart. With no `DATABASE_URL` the read routes boot
+  empty exactly as before, so unit tests and local runs are unchanged.
+- **Rows are normalized to the consumer's event shapes.** `Normalize`
+  (`internal/outbox/normalize.go`) maps each schema's `event_type` to
+  the Reporting event name (`reservation.created` incl. modified,
+  `stay.checked-in`/`checked-out`, `room.*`, `folio.*`, ...), takes the
+  stay check-in/check-out date from the row's `occurred_at` UTC day
+  when the payload omits it, pairs each stay with its reservation
+  reference from Reservations' `checked-in` row (`{reservationRef,
+  stayId}`), defaults a new room's state to `vacant-inspected` and
+  infers `occupied` for AssignRoom's `state-changed` row (which carries
+  `stayLink` but no `newState`), and keeps non-projected rows
+  (room-type metadata, unknown future types) recorded-seen so `asOf`
+  advances without refusing the rebuild. Legacy billing rows written
+  before the payload fields below existed are recorded-seen instead of
+  blocking the first live rebuild.
+- **Billing revenue events carry the reporting fields.** `FolioWriter`
+  (`services/billing/src/main/java/com/hotel/billing/service/FolioWriter.java:57-107`, helpers `:136-144`)
+  appends `businessDate` (UTC day, same boundary as day-close), `kind`
+  (`room` for `nightly-room-charge`, `extra` for `charge-item`), and
+  `amountMinor` (line amount plus tax and fee for charges, payment
+  amount for payments) to `folio.charge-posted` /
+  `folio.payment-recorded` after the existing `folioId`/`lineId` or
+  `paymentId` keys. Without those fields `RevenueSummary` could only
+  ever read zero.
+- **Publication and failure stay all-or-nothing.** `Syncer.Sync`
+  (`internal/outbox/sync.go:33-44`) calls `Store.Rebuild` with the
+  normalized slice, so the one-swap publication and last-good retention
+  of section 9 still hold; a fetch or rebuild failure is logged (only
+  when the error changes) and the loop retries without touching the
+  published set. The event id is `<schema>:<outbox row id>`, so repeated
+  polls and duplicate delivery are idempotent.
+- **Tests cover the live path.** `internal/outbox/outbox_test.go` builds
+  the owning-module outbox row shapes the Desk loop emits, runs the
+  syncer, and reads all four routes over HTTP: DailySheet returns real
+  arrivals/departures/in-house/open balances with a non-zero `asOf`,
+  OccupancyReport returns the occupied night rows, RevenueSummary has
+  real room/extra totals, and HousekeepingReport lists real dirty/clean
+  rooms. A second sync is
+  proven idempotent; a failed fetch keeps the last good set; legacy
+  billing rows stay non-blocking. `services/billing`'s
+  `BillingServiceTest.revenueOutboxPayloadsCarryReportingFields` pins
+  the Billing payload fields.
+- **Known limitations kept visible.** `rate.availability-set` still has
+  no emitter in Rates (`docs/architecture/event-flow.md` section 2 gap
+  2), so `OccupancyReport` fills `occupied` from reservations but keeps
+  `available` at 0 until that event is emitted; `config.changed` still
+  reaches consumers synchronously through `GetHotelConfig` (gap 1); and
+  the migrated read-model tables remain out of scope for this wiring
+  (section 9).
+
+<!-- ao-role: dev -->
+Role: dev · AO session hotel-mgmt-1410

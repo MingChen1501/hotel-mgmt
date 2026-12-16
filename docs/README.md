@@ -105,7 +105,7 @@ Development table, which use a `../` prefix.
 | Candidate architectures | `architecture/candidate-architectures.md` | active | `architect` | candidate structures, customisation, strategies, trade-offs, recommendation (Closes #67) |
 | Contract readiness | `architecture/contract-readiness.md` | active | `architect` | walking-skeleton contract/file checklist with traces, stub boundary, CI gate, open questions (Closes #108) |
 | C4 containers | `architecture/c4-containers.md` | active | `architect` | container + component diagrams with per-edge sources (Closes #193) |
-| Event flow | `architecture/event-flow.md` | active | `architect` | outbox-to-reporting data flow with flagged gaps (Closes #193) |
+| Event flow | `architecture/event-flow.md` | active | `architect` | outbox-to-reporting data flow with flagged gaps (Closes #193; live syncer Refs #825) |
 
 ### Service design (as-built, per service)
 
@@ -117,7 +117,7 @@ Development table, which use a `../` prefix.
 | Rates design | `architecture/services/rates.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 7 bounds Refs #630; sections 3-4 fail-closed input Refs #633; sections 4/6 plan-write failure Refs #767) |
 | Guests design | `architecture/services/guests.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 7 bounds Refs #630; sections 4/6/8 identity ambiguity and payload bounds Refs #640; section 9 planned delta Refs #643) |
 | Billing design | `architecture/services/billing.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 8 planned delta Refs #601; section 9 planned delta Refs #634; section 7 bounds Refs #630; section 10 planned delta Refs #635; section 11 planned delta Refs #643) |
-| Reporting design | `architecture/services/reporting.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 7 bounds Refs #630; sections 4/6/8 range-cap refusal Refs #641; sections 3/4/9 build-aside and swap Refs #642) |
+| Reporting design | `architecture/services/reporting.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 7 bounds Refs #630; sections 4/6/8 range-cap refusal Refs #641; sections 3/4/9 build-aside and swap Refs #642; section 10 live outbox wiring Refs #825) |
 | Admin design | `architecture/services/admin.md` | active | `architect` | as-built pattern/layers, verified flowcharts, deps, error mapping, operations (Closes #181; section 7 bounds Refs #630; sections 2/4/6 auth-before-parse and config shape refusal Refs #639; section 8 planned delta Refs #643; section 7 boot secrets Refs #638) |
 
 ## Technical

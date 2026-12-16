@@ -18,20 +18,35 @@ flowchart LR
         ROOMS[(rooms.outbox<br/>aggregates room, room-type:<br/>room-upserted, state-changed,<br/>blocked, block-released<br/>pgstore.ts:169,307,588,634<br/>helper :56-64)]
         RATES[(rates.outbox<br/>aggregates rate-plan,<br/>restriction, discount:<br/>rate-plan-changed,<br/>restriction-changed,<br/>discount-changed<br/>postgres.go:110,144,175,201<br/>helper :70-75)]
         GUESTS[(guests outbox, in-memory push<br/>aggregate guest:<br/>guest-upserted, stay-linked<br/>store.ts:216,257-261<br/>pgstore has no outbox writer yet;<br/>the guests.outbox table exists)]
-        BILL[(billing outbox<br/>aggregates folio, day-close:<br/>charge-posted, payment-recorded,<br/>day-close-completed,<br/>approval-recorded<br/>BillingService.java:162,188,201,277)]
+        BILL[(billing outbox<br/>aggregates folio, day-close:<br/>charge-posted, payment-recorded,<br/>day-close-completed,<br/>approval-recorded<br/>services/billing/src/main/java/com/hotel/billing/service/FolioWriter.java:83,104,130; BillingService.java:232)]
     end
-    DISP[Dispatcher — event dispatcher<br/>relays outbox rows per-aggregate order<br/>reporting store.go:37<br/>system-architecture.md section 1: no Kafka]
+    DISP[Outbox syncer — full outbox poll every 1 s<br/>services/reporting/internal/outbox/source.go:85-130<br/>services/reporting/internal/outbox/normalize.go<br/>services/reporting/internal/outbox/sync.go:33-44<br/>services/reporting/cmd/server/main.go:34-43<br/>system-architecture.md section 1: no Kafka]
     subgraph RPT[Reporting read model — services/reporting]
         APPLY[Apply — folds one event,<br/>idempotent by event id,<br/>advances per-subscription offset<br/>store.go:218-248]
         REBUILD[Rebuild — full outbox replay<br/>into a private candidate,<br/>swapped in only when every event projects<br/>store.go:262-273]
-        PROJ[(Projections<br/>known types only:<br/>reservation.created / cancelled / no-show :281,305<br/>stay.checked-in / checked-out :313,337<br/>rate.availability-set :369<br/>folio.charge-posted :383<br/>folio.payment-recorded :411<br/>config.changed :421<br/>main.go:4-7 in-memory, Postgres later)]
+        PROJ[(Projections<br/>known types only:<br/>reservation.created / cancelled / no-show :281,305<br/>stay.checked-in / checked-out :313,337<br/>rate.availability-set :369<br/>folio.charge-posted :383<br/>folio.payment-recorded :411<br/>config.changed :421<br/>room.room-upserted / state-changed / blocked / block-released :425,435,449,463<br/>main.go:4-10 in-memory, Postgres later)]
     end
-    EMIT -->|at-least-once, per-aggregate order<br/>integration.md section 7| DISP
+    EMIT -->|full log read, per-aggregate order<br/>integration.md section 7| DISP
     DISP --> APPLY
     DISP -->|full-slice replay| REBUILD
     APPLY --> PROJ
     REBUILD --> PROJ
 ```
+
+The live wiring landed in #825 (`services/reporting/internal/outbox/`).
+Every poll reads the complete outbox log of each emitting schema
+(`reservations`, `stay`, `rooms`, `rates`, `billing`, `guests`,
+`admin`) and rebuilds the in-memory read model through `Store.Rebuild`;
+it never reads another module's business tables and never mutates
+`dispatched_at`, because the in-memory store rebuilds from the full log
+after a restart. `normalize.go` maps each outbox `event_type` to the
+consumer event name and fills fields the emitters leave implicit: stay
+check-in/out dates from `occurred_at`, the stay-to-reservation link
+from Reservations' `checked-in` event, default/inferred room states,
+and Billing's revenue payload (now carrying `businessDate`, `kind`, and
+`amountMinor` from `FolioWriter`). Legacy billing rows without those
+fields, room-type metadata, and unknown future types stay recorded-seen
+so they neither block the rebuild nor hide their `asOf` advance.
 
 Unknown future event types are recorded as seen (offset advances,
 payload otherwise ignored) — the seen/offset/`asOf` advance at
@@ -55,6 +70,9 @@ names below as proof of an emitter:
 2. `rate.availability-set` (`store.go:331`): the rates outbox writer
    (`postgres.go:70-75`) emits only `rate-plan-changed`,
    `restriction-changed`, and `discount-changed` (:110,144,175,201).
+   The #825 syncer keeps reading `rates.outbox` for `asOf` freshness,
+   but no `availability-set` row is emitted, so `OccupancyReport`
+   `available` stays 0 until a Rates emitter lands.
 3. Schema inventory: `contracts/events/` holds 5 schemas
    (`config-changed`, `rate`, `reservation`, `room-state`, `stay`);
    `integration.md` [section 7](../technical/integration.md) names 7 families (Guest and Folio files are

@@ -2,12 +2,16 @@
 // ReportingService read operations (LLD section 7, FR-RPT-1..4) plus
 // the health endpoint.
 //
-// Row storage is in-memory and rebuilt from owning-module outbox
-// events; Postgres persistence of the read model hardens in a later
-// slice with identical rebuild semantics.
+// The read model is in memory and rebuilt from owning-module outbox
+// events by the outbox poller when DATABASE_URL is set; without it
+// (unit tests and local runs) the service boots with an empty read
+// model and serves the same read routes. Postgres persistence of the
+// read model hardens in a later slice with identical rebuild
+// semantics.
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -16,6 +20,7 @@ import (
 	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/envelope"
 	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/handler"
 	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/health"
+	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/outbox"
 	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/service"
 	"github.com/MingChen1501/hotel-mgmt/services/reporting/internal/store"
 )
@@ -26,15 +31,32 @@ func main() {
 		port = "8083"
 	}
 	st := store.New()
-	mux := http.NewServeMux()
-	mux.Handle("GET /healthz", health.Handler("reporting"))
-	reads := handler.NewMux(service.New(st))
-	mux.Handle("POST /v1/reporting/", reads)
+	if url := os.Getenv("DATABASE_URL"); url != "" {
+		db, err := outbox.OpenPostgres(url)
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer db.Close()
+		syncer := outbox.NewSyncer(outbox.NewPostgresSource(db), st, log.Default())
+		go syncer.Run(context.Background(), outbox.DefaultPollInterval)
+		log.Print("reporting rebuilding its read model from owning-module outbox events")
+	}
+	mux := newMux(st)
 	addr := ":" + port
 	log.Printf("reporting listening on %s", addr)
 	if err := newServer(addr, newHandler(mux)).ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// newMux mounts the health endpoint and the ReportingService read
+// routes over the shared store.
+func newMux(st *store.Store) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.Handle("GET /healthz", health.Handler("reporting"))
+	reads := handler.NewMux(service.New(st))
+	mux.Handle("POST /v1/reporting/", reads)
+	return mux
 }
 
 // newServer builds the HTTP server with the four finite bounds the
