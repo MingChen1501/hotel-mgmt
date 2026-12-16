@@ -83,9 +83,20 @@ catalogue key, and moves no MVP row.
   `services/rooms/migrations/`, no `CHECK`, column, index, or stored
   value changes. The rule is module logic, which is where the existing
   housekeeping order already lives.
-- `features` stays unbounded (its own decision, #774): the 65 536-byte
-  body ceiling (#630) remains its only bound. No guard may assert a
-  `features` bound.
+- `features` was left unbounded by this #637 slice, and this slice still
+  adds no `features` guard: the 65 536-byte body ceiling (#630) is
+  unchanged here. That earlier "no guard may assert a `features` bound"
+  instruction is **superseded** by #774, whose own decision bounds a
+  present `features`: `BR-73`
+  ([the business rules](../requirements/business-rules.md)) and
+  `FR-FEA-1`..`FR-FEA-4`
+  ([requirements section 43](../requirements/mvp-requirements.md#43-room-and-room-type-features-carry-a-declared-object-bound-refs-774)),
+  refused by name under `AC-FEA-1`..`AC-FEA-3`
+  ([acceptance criteria section 35](../product/acceptance-criteria.md#35-room-and-room-type-features-carry-a-declared-object-bound-refs-774)),
+  with the guards `G-FEA-1`..`G-FEA-12` in
+  [features-bounds-test-traceability.md](features-bounds-test-traceability.md)
+  (LLD section 42, D-47). No `CAP*` guard may assert a `features` bound,
+  and no `features` obligation belongs to this slice.
 - The release path and the transition table are untouched:
   `ReleaseRoom`'s explicit `toState`, `vacant-inspected` as a release
   target, and `ALLOWED_TRANSITIONS` keep their meaning, and the
