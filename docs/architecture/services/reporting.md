@@ -287,12 +287,13 @@ As built by #825:
   (`internal/outbox/source.go:55` `OpenPostgres`) and starts `outbox.Syncer`
   (`internal/outbox/sync.go:49`), which runs immediately and then every
   `DefaultPollInterval` (1 s). `PostgresSource.Fetch`
-  (`internal/outbox/source.go:93-140`) reads each of the complete
+  (`internal/outbox/source.go:94-144`) reads each of the complete
   `reservations`, `stay`, `rooms`, `rates`, `billing`, `guests`, and
   `admin` outbox logs ordered by `occurred_at` and `id`, then globally
-  sorts the combined rows by `occurred_at` with schema order and ID as
-  deterministic tie-breakers (`internal/outbox/source.go:136-138`, via
-  `rowLess` at `internal/outbox/normalize.go:82-90`), consistent with
+  sorts the combined rows by `occurred_at` with schema table order and
+  ID as deterministic tie-breakers via `rowLessWithSchemaOrder`
+  (`internal/outbox/source.go:141-143`,
+  `internal/outbox/normalize.go:86-94`), consistent with
   `Normalize`; it never reads another module's business tables and
   never mutates another schema's `dispatched_at`, because the in-memory
   read model rebuilds from the full log after a restart. With no

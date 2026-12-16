@@ -86,8 +86,9 @@ func NewPostgresSource(db *sql.DB) *PostgresSource {
 
 // Fetch reads the complete outbox slice ordered by occurred_at and
 // id inside each schema, then returns the rows sorted globally by
-// occurred_at with schema order as the deterministic tie-breaker.
-// Reading all rows (not only dispatched_at IS NULL) is deliberate:
+// occurred_at with schema table order and then id as deterministic
+// tie-breakers, consistent with Normalize. Reading all rows (not only
+// dispatched_at IS NULL) is deliberate:
 // the read model is in memory and rebuilds from the full log after a
 // restart, while this job never mutates another schema's outbox.
 func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
@@ -133,8 +134,12 @@ func (s *PostgresSource) Fetch(ctx context.Context) ([]Row, error) {
 			return nil, fmt.Errorf("close %s.outbox: %w", schema, err)
 		}
 	}
+	ranks := make(map[string]int, len(tables))
+	for index, schema := range tables {
+		ranks[schema] = index
+	}
 	sort.SliceStable(rows, func(i, j int) bool {
-		return rowLess(rows[i], rows[j])
+		return rowLessWithSchemaOrder(rows[i], rows[j], ranks)
 	})
 	return rows, nil
 }

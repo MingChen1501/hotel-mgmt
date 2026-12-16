@@ -80,11 +80,15 @@ func utcDay(moment time.Time) string {
 }
 
 func rowLess(left, right Row) bool {
+	return rowLessWithSchemaOrder(left, right, schemaOrder)
+}
+
+func rowLessWithSchemaOrder(left, right Row, order map[string]int) bool {
 	if !left.OccurredAt.Equal(right.OccurredAt) {
 		return left.OccurredAt.Before(right.OccurredAt)
 	}
-	if schemaOrder[left.Schema] != schemaOrder[right.Schema] {
-		return schemaOrder[left.Schema] < schemaOrder[right.Schema]
+	if order[left.Schema] != order[right.Schema] {
+		return order[left.Schema] < order[right.Schema]
 	}
 	return left.ID < right.ID
 }

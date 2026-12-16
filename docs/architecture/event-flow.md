@@ -20,7 +20,7 @@ flowchart LR
         GUESTS[(guests outbox, in-memory push<br/>aggregate guest:<br/>guest-upserted, stay-linked<br/>store.ts:216,257-261<br/>pgstore has no outbox writer yet;<br/>the guests.outbox table exists)]
         BILL[(billing outbox<br/>aggregates folio, day-close:<br/>charge-posted, payment-recorded,<br/>day-close-completed,<br/>approval-recorded<br/>services/billing/src/main/java/com/hotel/billing/service/FolioWriter.java:83,104,130; BillingService.java:232)]
     end
-    DISP[Outbox syncer — full outbox poll every 1 s<br/>services/reporting/internal/outbox/source.go:93-140<br/>services/reporting/internal/outbox/normalize.go<br/>services/reporting/internal/outbox/sync.go:33-44<br/>services/reporting/cmd/server/main.go:34-43<br/>system-architecture.md section 1: no Kafka]
+    DISP[Outbox syncer — full outbox poll every 1 s<br/>services/reporting/internal/outbox/source.go:94-144<br/>services/reporting/internal/outbox/normalize.go<br/>services/reporting/internal/outbox/sync.go:33-44<br/>services/reporting/cmd/server/main.go:34-43<br/>system-architecture.md section 1: no Kafka]
     subgraph RPT[Reporting read model — services/reporting]
         APPLY[Apply — folds one event,<br/>idempotent by event id,<br/>advances per-subscription offset<br/>store.go:218-248]
         REBUILD[Rebuild — full outbox replay<br/>into a private candidate,<br/>swapped in only when every event projects<br/>store.go:262-273]
