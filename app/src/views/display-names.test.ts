@@ -149,7 +149,8 @@ describe('display names instead of IDs (issue #370)', () => {
     expect(inHouse).toContain('Unknown guest');
     expect(inHouse).not.toMatch(UUID_PATTERN);
     // Attention rows name the number with the resolved type name.
-    const cleanup = wrapper.find('[data-testid="desk-cleanup-list"]').text();
+    // Refs #830/D-48 (G-MN-1): dirty rooms list under their own card.
+    const cleanup = wrapper.find('[data-testid="desk-dirty-list"]').text();
     expect(cleanup).toContain('101');
     expect(cleanup).toContain('Deluxe');
     expect(cleanup).not.toMatch(UUID_PATTERN);

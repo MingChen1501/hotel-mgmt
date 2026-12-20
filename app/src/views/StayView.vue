@@ -88,6 +88,7 @@
             {{ t('desk.stay.checking_in', {}, 'Checking the guest in…') }}
           </p>
           <p
+            v-if="checkinStatus !== ''"
             role="status"
             data-testid="stay-checkin-status"
           >

@@ -61,6 +61,26 @@ describe('R7 Onboarding design values (Refs #542)', () => {
     expect(deskTokens.spacing.contentMaxPx).toBe(1200);
   });
 
+  it('pins the onboarding setup header tokens and styles to the board', () => {
+    // Refs #830/D-48 (G-OB-1; `docs/design/Onboarding.dc.html:3`):
+    // the slim setup header reuses the 60px teal bar with 24px side
+    // padding and carries the 18px/700 setup label instead of the
+    // brand/tabs; the locale pill and account disclosure stay.
+    const header = ruleBody('#shell .shell-nav');
+    expect(header).toContain('background: #0F4C47');
+    expect(header).toContain('padding: 0 24px');
+    expect(header).toContain('height: 60px');
+    const label = ruleBody('#shell .shell-setup-label');
+    expect(label).toContain('font-size: 18px');
+    expect(label).toContain('font-weight: 700');
+    expect(label).toContain('color: #FFFFFF');
+    expect(appSource).toContain('desk.shell.setup_header');
+    expect(appSource).toContain("'shell-setup-header'");
+    expect(appSource).toContain('data-testid="shell-setup-header-label"');
+    expect(appSource).toContain('class="shell-setup-label"');
+    expect(appSource).toContain("route.name === 'onboarding'");
+  });
+
   it('keeps every Onboarding behaviour hook the parity suite relies on', () => {
     for (const hook of [
       'data-testid="onboarding-view"',

@@ -123,25 +123,42 @@
       (Refs #338, FR-DSP-1). Each item routes to its existing path;
       the active route shows the design's white pill (Refs #458). -->
     <div v-else>
-      <nav
-        data-testid="shell-nav"
+      <!-- Route-scoped onboarding setup header (Refs #830, D-48;
+        G-OB-1, `docs/design/Onboarding.dc.html:3`): on `/onboarding`
+        the signed-in shell renders the board's slim setup header
+        (`Thiết lập khách sạn` / `Hotel setup`) instead of the
+        nine-tab nav, while the locale pill and account disclosure
+        stay at the right end. Every other route keeps the shared
+        nine-tab nav below. -->
+      <component
+        :is="route.name === 'onboarding' ? 'div' : 'nav'"
+        :data-testid="route.name === 'onboarding' ? 'shell-setup-header' : 'shell-nav'"
         class="shell-nav"
-        :aria-label="t('desk.shell.nav_label', {}, 'Desk screens')"
+        :class="{ 'shell-setup-header': route.name === 'onboarding' }"
+        :aria-label="route.name === 'onboarding' ? undefined : t('desk.shell.nav_label', {}, 'Desk screens')"
       >
         <span
+          v-if="route.name === 'onboarding'"
+          data-testid="shell-setup-header-label"
+          class="shell-setup-label"
+        >{{ t('desk.shell.setup_header', {}, 'Hotel setup') }}</span>
+        <span
+          v-else
           data-testid="shell-brand"
           class="shell-brand"
         >{{ hotelName || t('desk.shell.brand', {}, 'Hotel Management') }}</span>
-        <RouterLink
-          v-for="item in navItems"
-          :key="item.name"
-          :to="item.to"
-          :data-testid="`shell-nav-${item.name}`"
-          class="shell-nav-item"
-          :class="{ 'shell-nav-active': route.name === item.name }"
-        >
-          {{ t(item.labelKey, {}, item.fallback) }}
-        </RouterLink>
+        <template v-if="route.name !== 'onboarding'">
+          <RouterLink
+            v-for="item in navItems"
+            :key="item.name"
+            :to="item.to"
+            :data-testid="`shell-nav-${item.name}`"
+            class="shell-nav-item"
+            :class="{ 'shell-nav-active': route.name === item.name }"
+          >
+            {{ t(item.labelKey, {}, item.fallback) }}
+          </RouterLink>
+        </template>
         <!-- Locale pill (Refs #339, #518, #564): the design's compact
           `VI | EN` control (every tabbed board line 2) instead of two
           full-word buttons, so the pill, the seven tabs, and the brand
@@ -220,7 +237,7 @@
             />
           </div>
         </div>
-      </nav>
+      </component>
       <div
         data-testid="shell-content"
         class="shell-column"
@@ -561,6 +578,17 @@ export default defineComponent({
     white-space: nowrap;
   }
 
+  /* Onboarding setup header label (Refs #830, D-48; G-OB-1): the
+     board's slim header carries the `18px/700` setup title in place
+     of the brand and tabs. */
+  #shell .shell-setup-label {
+    font-weight: 700;
+    font-size: 18px;
+    color: #FFFFFF;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   /* Nav tabs (every tabbed board line 2: `padding:10px 16px;
      border-radius:8px` on every tab; the base rule carries the
      design box so inactive tabs match the boards, not the old
@@ -742,41 +770,27 @@ export default defineComponent({
     color: #1B2B2A;
   }
 
-  /* Stay-table rows render the design two-cell rows (Refs #490):
-     guest-first 15px cells with `#EEF1F0` top dividers. The header
-     row carries no design counterpart (the board shows rows
-     only), so it renders quiet 14px muted labels while the
-     decided header sequences stay exact (design-facts gate). */
-  #shell .desk-cards .p-datatable .p-datatable-table {
+  /* Stay-card rows render the design headerless two-cell rows
+     (Refs #490, #830/D-48 G-MN-2): guest-first 15px cells with
+     `#EEF1F0` top dividers and no column-header row. */
+  #shell .desk-cards .desk-table {
     width: 100%;
+    border-collapse: collapse;
     font-size: 15px;
     color: #1B2B2A;
   }
 
-  #shell .desk-cards .p-datatable th {
-    font-size: 14px;
-    font-weight: 400;
-    color: #4B5D5B;
-    text-align: left;
-    padding: 10px 0;
-    border: 0;
-    background: transparent;
-  }
-
-  #shell .desk-cards .p-datatable td {
+  #shell .desk-cards .desk-table td {
     font-size: 15px;
     text-align: left;
     padding: 10px 0;
     border: 0;
     border-top: 1px solid #EEF1F0;
     background: transparent;
+    vertical-align: top;
   }
 
-  #shell .desk-cards .p-datatable tbody tr {
-    background: transparent;
-  }
-
-  #shell .desk-cards .p-datatable .p-datatable-emptymessage td {
+  #shell .desk-cards .desk-table .desk-empty-cell {
     padding: 18px 0;
     color: #4B5D5B;
     font-size: 15px;
@@ -2198,6 +2212,15 @@ export default defineComponent({
     flex-direction: column;
     gap: 16px;
     margin-top: 24px;
+  }
+
+  /* Board numbered section headings (Refs #830, D-48; G-MG-1,
+     `docs/design/RoomsRates.dc.md` section 4): shared 18px h2. */
+  #shell [data-testid="manage-view"] .manage-section-heading {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1B2B2A;
   }
 
   #shell [data-testid="manage-view"] .manage-grid-types {

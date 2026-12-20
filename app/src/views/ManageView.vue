@@ -51,6 +51,15 @@
       data-testid="manage-types"
       class="manage-section"
     >
+      <!-- Board numbered section heading (Refs #830, D-48; G-MG-1,
+        `docs/design/RoomsRates.dc.md` section 4): `1. Loại phòng` /
+        `1. Room types` as the shared 18px h2 above the card group. -->
+      <h2
+        class="manage-section-heading"
+        data-testid="manage-section-types-heading"
+      >
+        {{ t('desk.manage.section_types', {}, '1. Room types') }}
+      </h2>
       <div class="manage-grid-types">
         <Card data-testid="manage-types-card">
           <template #title>
@@ -211,6 +220,12 @@
       data-testid="manage-rooms"
       class="manage-section"
     >
+      <h2
+        class="manage-section-heading"
+        data-testid="manage-section-rooms-heading"
+      >
+        {{ t('desk.manage.section_rooms', {}, '2. Rooms and floors') }}
+      </h2>
       <Card data-testid="manage-add-room-card">
         <template #title>
           <h3>{{ t('desk.manage.rooms_add_heading', {}, 'Add a room') }}</h3>
@@ -421,6 +436,12 @@
       data-testid="manage-rates"
       class="manage-section"
     >
+      <h2
+        class="manage-section-heading"
+        data-testid="manage-section-rates-heading"
+      >
+        {{ t('desk.manage.section_rates', {}, '3. Nightly prices') }}
+      </h2>
       <Card data-testid="manage-rates-card">
         <template #title>
           <h3>{{ t('desk.manage.rates_heading', {}, 'Nightly prices') }}</h3>

@@ -224,6 +224,14 @@ describe('rooms view', () => {
     expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).toContain('(3)');
     expect(wrapper.find('[data-testid="rooms-chip-occupied"]').text()).toContain('(2)');
     expect(wrapper.find('[data-testid="rooms-chip-out-of-service"]').text()).toContain('(3)');
+    // Refs #830/D-48 (G-RM-1): the shared chip labels are the
+    // board's bare labels, not the earlier qualified vocabulary.
+    expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).toContain('Ready');
+    expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).not.toContain('(inspected)');
+    expect(wrapper.find('[data-testid="rooms-chip-occupied"]').text()).toContain('Occupied');
+    expect(wrapper.find('[data-testid="rooms-chip-needs-cleaning"]').text()).toContain('Needs cleaning');
+    expect(wrapper.find('[data-testid="rooms-chip-awaiting-inspection"]').text()).toContain('Awaiting inspection');
+    expect(wrapper.find('[data-testid="rooms-chip-out-of-service"]').text()).toContain('Out of service');
   });
 
   // D6 card half: every card shows its status chip, room type, and
@@ -242,13 +250,13 @@ describe('rooms view', () => {
     // Occupied with no joined checkout date renders the guest only.
     expect(wrapper.find('[data-testid="rooms-card-note-104"]').text()).toBe('Guest Four');
     // Out-of-service with a covering block names reason plus date.
-    expect(wrapper.find('[data-testid="rooms-card-chip-102"]').text()).toBe('Out of order');
+    expect(wrapper.find('[data-testid="rooms-card-chip-102"]').text()).toBe('Out of service');
     expect(wrapper.find('[data-testid="rooms-card-note-102"]').text()).toBe('AC repair · 2026-10-28–2026-10-29');
     // Out-of-service with no covering block renders the catalogue
     // unknown-reason line, never blank.
     expect(wrapper.find('[data-testid="rooms-card-note-105"]').text()).toContain('Reason not recorded');
     // Ready with a linked arrival names the guest plus arrival date.
-    expect(wrapper.find('[data-testid="rooms-card-chip-103"]').text()).toBe('Ready (inspected)');
+    expect(wrapper.find('[data-testid="rooms-card-chip-103"]').text()).toBe('Ready');
     expect(wrapper.find('[data-testid="rooms-card-note-103"]').text()).toBe(`Guest One · Arriving ${localBusinessDate()}`);
     // Ready with no linked arrival still carries a note line.
     expect(wrapper.find('[data-testid="rooms-card-note-301"]').text()).toBe('Ready for check-in.');
@@ -616,6 +624,12 @@ describe('rooms view', () => {
     // plus the live counts headline in the active locale.
     expect(wrapper.find('[data-testid="rooms-view"] h1').text()).toContain('Sơ đồ phòng');
     expect(wrapper.find('[data-testid="rooms-view"] .rooms-headline').text()).toBe('10 phòng, 2 phòng có khách');
-    expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).toContain('Sẵn sàng (đã kiểm tra)');
+    // Refs #830/D-48 (G-RM-1): bare board chip labels in VI.
+    expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).toContain('Sẵn sàng');
+    expect(wrapper.find('[data-testid="rooms-chip-ready"]').text()).not.toContain('đã kiểm tra');
+    expect(wrapper.find('[data-testid="rooms-chip-occupied"]').text()).toContain('Có khách');
+    expect(wrapper.find('[data-testid="rooms-chip-needs-cleaning"]').text()).toContain('Cần dọn');
+    expect(wrapper.find('[data-testid="rooms-chip-awaiting-inspection"]').text()).toContain('Chờ kiểm tra');
+    expect(wrapper.find('[data-testid="rooms-chip-out-of-service"]').text()).toContain('Ngừng sử dụng');
   });
 });

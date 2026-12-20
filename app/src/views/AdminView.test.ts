@@ -38,6 +38,7 @@ interface StubState {
   audit: Array<{ at: string; actor: string; action: string; entity: string; detail?: string }>;
   listUsersStatus: number;
   listUsersBody: unknown;
+  config?: { schemaVersion: number; values: Record<string, unknown> };
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -132,7 +133,12 @@ function stubBackend(fetchMock: ReturnType<typeof vi.fn>, state: StubState): voi
     }
     if (url === '/v1/admin/GetHotelConfig') {
       return Promise.resolve(
-        jsonResponse({ schemaVersion: 3, values: { timezone: 'Asia/Ho_Chi_Minh', maxStayNights: 30 } }),
+        jsonResponse(
+          state.config ?? {
+            schemaVersion: 3,
+            values: { timezone: 'Asia/Ho_Chi_Minh', maxStayNights: 30 },
+          },
+        ),
       );
     }
     if (url === '/v1/admin/QueryAuditLog') {
@@ -251,16 +257,54 @@ describe('admin view', () => {
     expect(wrapper.find('[data-testid="admin-role-save-cara"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="admin-role-save-owner"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="admin-unlock-owner"]').exists()).toBe(false);
-    // Read-only config display over GetHotelConfig.
+    // Read-only config display over GetHotelConfig (Refs #830/D-48,
+    // G-AD-2): the curated three-row summary in board order with
+    // the plain missing placeholder `—` for absent times, and no
+    // extra live entry, raw camelCase key, or JSON value.
     expect(wrapper.find('[data-testid="admin-config-version"]').text()).toContain('3');
-    expect(wrapper.find('[data-testid="admin-config-list"]').text()).toContain('timezone');
-    expect(wrapper.find('[data-testid="admin-config-list"]').text()).toContain('Asia/Ho_Chi_Minh');
+    expect(wrapper.find('[data-testid="admin-config-checkin"]').text()).toContain('Check-in time');
+    expect(wrapper.find('[data-testid="admin-config-checkin"]').text()).toContain('—');
+    expect(wrapper.find('[data-testid="admin-config-checkout"]').text()).toContain('Check-out time');
+    expect(wrapper.find('[data-testid="admin-config-checkout"]').text()).toContain('—');
+    const configText = wrapper.find('[data-testid="admin-config-list"]').text();
+    expect(configText).not.toContain('timezone');
+    expect(configText).not.toContain('Asia/Ho_Chi_Minh');
+    expect(configText).not.toContain('maxStayNights');
     // Audit view: newest first, with catalogue wording (Refs #569)
     // — no raw dotted action or detail text in the default row.
     const auditRows = wrapper.findAll('[data-testid="admin-audit-row"]');
     expect(auditRows[0]?.text()).toContain('owner · created user cara');
     expect(auditRows[0]?.text()).not.toContain('user.created');
     expect(auditRows[0]?.text()).not.toContain('role=front-desk');
+  });
+
+  it('renders only the curated three config rows with live time values and no raw keys', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const state = freshState();
+    state.config = {
+      schemaVersion: 4,
+      values: {
+        name: 'Hoa Mai',
+        timezone: 'Asia/Ho_Chi_Minh',
+        standardCheckinTime: '14:00',
+        standardCheckoutTime: '12:00',
+        requiredGuestFields: ['fullName'],
+        retentionFloorDays: 365,
+      },
+    };
+    const wrapper = await signIn(fetchMock, state);
+    const rows = wrapper.findAll('[data-testid="admin-config-list"] .admin-row');
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.text())).toEqual([
+      'Config version4',
+      'Check-in time14:00',
+      'Check-out time12:00',
+    ]);
+    const configText = wrapper.find('[data-testid="admin-config-list"]').text();
+    for (const raw of ['name', 'Hoa Mai', 'timezone', 'Asia/Ho_Chi_Minh', 'requiredGuestFields', 'retentionFloorDays', '["fullName"]']) {
+      expect(configText).not.toContain(raw);
+    }
   });
 
   it('humanises audit summaries and times, keeping raw values behind the reference disclosure', async () => {

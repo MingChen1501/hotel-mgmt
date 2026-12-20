@@ -380,6 +380,9 @@ describe('stay view', () => {
       expect(wrapper.find(`[data-testid="${hook}"]`).exists()).toBe(false);
     }
     expect(wrapper.find('[data-testid="stay-move-card"]').exists()).toBe(true);
+    // Refs #830/D-48 (G-ST-2): the idle check-in card renders no
+    // empty status paragraph or blank strip under the button.
+    expect(wrapper.find('[data-testid="stay-checkin-status"]').exists()).toBe(false);
   });
 
   it('loads the panel data with bearer auth under the shell session', async () => {
@@ -437,7 +440,11 @@ describe('stay view', () => {
     // and the pick alone loads the candidates: no click first.
     await wrapper.find('[data-testid="stay-checkin-arrival"]').setValue('RSV-1');
     await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="stay-checkin-status"]').text()).toContain('Booked: Standard');
+      // Refs #830/D-48 (G-ST-2): the populated line keeps its live
+      // region role, test id, and catalogue wording.
+      const status = wrapper.find('[data-testid="stay-checkin-status"]');
+      expect(status.attributes('role')).toBe('status');
+      expect(status.text()).toContain('Booked: Standard');
     });
     expect(readyRoomReads()).toBe(panelReads + 1);
     const options = wrapper.findAll('[data-testid="stay-checkin-room"] option');
@@ -896,6 +903,9 @@ describe('stay view', () => {
         ['Choose a room...'],
       );
     });
+    // Refs #830/D-48 (G-ST-2): the cleared panel renders no empty
+    // status paragraph at all.
+    expect(wrapper.find('[data-testid="stay-checkin-status"]').exists()).toBe(false);
   });
 
   // Refs #349: live stay rows never carry booking references, so
@@ -2508,8 +2518,8 @@ describe('stay view', () => {
     expect((arrival.element as HTMLSelectElement).value).toBe('');
     expect(wrapper.find('[data-testid="stay-checking-in"]').exists()).toBe(false);
 
-    // The late read resolves after the reset: it paints no
-    // candidate, no status, and no error into the cleared panel and
+    // The late read resolves after the reset: it paints no candidate,
+    // no stale booking status, and no error into the cleared panel and
     // never re-locks the panel.
     gates.late?.();
     await new Promise((resolve) => setTimeout(resolve, 0));

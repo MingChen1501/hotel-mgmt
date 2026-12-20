@@ -76,9 +76,10 @@
             (`8px 14px`, `14px`) with a `12px` status dot at
             radius `3px`; the v2 board carries no section heading,
             so the `Rooms by status` h2 is gone (zero extras). The
-            app keeps its qualified chip wording (the R3 REPORTED
-            item #499 stays reported) and the live counts — hooks
-            and copy unchanged). -->
+            shared chip labels are the board's bare labels (Refs
+            #830/D-48, G-RM-1: `Sẵn sàng`, `Có khách`, `Cần dọn`,
+            `Chờ kiểm tra`, `Ngừng sử dụng`) with the live counts —
+            hooks and copy unchanged). -->
           <ul class="rooms-chips">
             <li
               v-for="chip in chips"
@@ -365,15 +366,15 @@ export default defineComponent({
     function chipLabel(status: DisplayStatus): string {
       switch (status) {
         case 'ready':
-          return t('desk.rooms.chip_ready', {}, 'Ready (inspected)');
+          return t('desk.rooms.chip_ready', {}, 'Ready');
         case 'occupied':
           return t('desk.rooms.chip_occupied', {}, 'Occupied');
         case 'needs-cleaning':
-          return t('desk.rooms.chip_needs_cleaning', {}, 'Dirty');
+          return t('desk.rooms.chip_needs_cleaning', {}, 'Needs cleaning');
         case 'awaiting-inspection':
-          return t('desk.rooms.chip_awaiting_inspection', {}, 'Clean, awaiting inspection');
+          return t('desk.rooms.chip_awaiting_inspection', {}, 'Awaiting inspection');
         case 'out-of-service':
-          return t('desk.rooms.chip_out_of_service', {}, 'Out of order');
+          return t('desk.rooms.chip_out_of_service', {}, 'Out of service');
       }
     }
 

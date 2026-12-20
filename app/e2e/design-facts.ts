@@ -175,21 +175,21 @@ export interface DecidedScreenContent {
 
 export const DECIDED_CONTENT: readonly DecidedScreenContent[] = [
   {
-    // Main (Refs #479, #489, #540): the desk screen pins its static
-    // heading prefix — dashboard cards, the five-lane board, then the
-    // embedded room-map section heads — while the data-driven tail
-    // (floor sections from room payloads, room-number links per
+    // Main (Refs #479, #489, #540, #830/D-48): the desk screen pins its
+    // static heading prefix — dashboard cards, the five-lane board,
+    // then the embedded room-map section heads — while the data-driven
+    // tail (floor sections from room payloads, room-number links per
     // room) follows the same structural rule as Rooms. Seed rooms
     // 101 and 102 anchor the required labels. Refs #489 removed the
     // legacy backup-report h2 (no design counterpart; the report
     // belongs to the owner/manager via the admin audit surface) and
     // records the deliberately kept extras here so their return is
-    // a gate failure: the h1 plus intro (screen title), the unified
-    // clean-up list (Refs #540: one mixed list holding the design's
-    // dirty plus awaiting-inspection rows with per-row buttons — the
-    // old split h3 subsections are gone), the cross-check line, the
-    // #371 five-lane board, and the #479 room map (alignment owned
-    // by #491).
+    // a gate failure: the h1 plus intro (screen title), the cross-check
+    // line, the #371 five-lane board, and the #479 room map (alignment
+    // owned by #491). Refs #830/D-48 (G-MN-1, G-MN-3) supersede the
+    // #540 merged clean-up list: the second card row carries three
+    // separate cards — `Phòng cần dọn`, `Chờ kiểm tra`, and
+    // `Phòng ngừng sử dụng` — and the refresh action reads `Làm mới`.
     screen: 'Main',
     headings: [],
     headingPrefix: [
@@ -198,7 +198,8 @@ export const DECIDED_CONTENT: readonly DecidedScreenContent[] = [
       { level: 2, text: 'Đang lưu trú' },
       { level: 2, text: 'Khách đi hôm nay' },
       { level: 2, text: 'Phòng cần dọn' },
-      { level: 2, text: 'Ngưng bán' },
+      { level: 2, text: 'Chờ kiểm tra' },
+      { level: 2, text: 'Phòng ngừng sử dụng' },
       { level: 2, text: 'Bảng trạng thái phòng' },
       { level: 3, text: 'Đang có khách' },
       { level: 3, text: 'Sẵn sàng (đã kiểm tra)' },
@@ -209,46 +210,50 @@ export const DECIDED_CONTENT: readonly DecidedScreenContent[] = [
       { level: 2, text: 'Phòng theo trạng thái' },
     ],
     requiredRoomLabels: ['101', '102'],
-    buttons: ['Tải lại'],
+    buttons: ['Làm mới'],
     inputs: [],
-    // Refs #490: the three stay tables pin their two-column header
-    // order plus the empty-state wording (vi gate locale), matching
-    // the two-cell card rows in docs/design/Main.dc.html.
+    // Refs #490, #830/D-48 (G-MN-2): the three stay tables are
+    // headerless two-cell rows (no column-header row) plus the
+    // empty-state wording (vi gate locale), matching the two-cell
+    // card rows in docs/design/Main.dc.html.
     tables: [
       {
         testId: 'desk-arrivals-table',
-        headers: ['Khách', 'Hạng phòng'],
+        headers: [],
+        cells: 2,
         empty: 'Hôm nay không có khách đến. Đặt phòng mới sẽ hiện ở đây.',
         design: 'docs/design/Main.dc.html:3',
         emptyDesign: 'messages/vi.json:desk.today.empty_arrivals',
       },
       {
         testId: 'desk-inhouse-table',
-        headers: ['Khách', 'Trả phòng'],
+        headers: [],
+        cells: 2,
         empty: 'Hiện không có khách đang lưu trú.',
         design: 'docs/design/Main.dc.html:3',
         emptyDesign: 'messages/vi.json:desk.today.empty_inhouse',
       },
       {
         testId: 'desk-departures-table',
-        headers: ['Khách', 'Hạng phòng'],
+        headers: [],
+        cells: 2,
         empty: 'Hôm nay chưa có khách trả phòng.',
         design: 'docs/design/Main.dc.html:3',
         emptyDesign: 'docs/design/Main.dc.html:3',
       },
     ],
-    // Refs #491: the room-map chips pin the five catalogue labels
-    // in status order; counts, floor groups, and card internals are
-    // asserted structurally by `diffRoomMapFacts` (counts equal
-    // cards, every floor is a floor title, every card carries
-    // number, chip, type, and note).
+    // Refs #491, #830/D-48 (G-RM-1): the room-map chips pin the five
+    // shared bare board labels in status order; counts, floor groups,
+    // and card internals are asserted structurally by
+    // `diffRoomMapFacts` (counts equal cards, every floor is a floor
+    // title, every card carries number, chip, type, and note).
     roomMap: {
       chips: [
-        'Sẵn sàng (đã kiểm tra)',
-        'Đang có khách',
-        'Phòng bẩn',
-        'Sạch, chờ kiểm tra',
-        'Ngưng bán',
+        'Sẵn sàng',
+        'Có khách',
+        'Cần dọn',
+        'Chờ kiểm tra',
+        'Ngừng sử dụng',
       ],
       design: 'docs/design/Rooms.dc.html:3',
     },
@@ -452,6 +457,10 @@ export const DECIDED_CONTENT: readonly DecidedScreenContent[] = [
 export interface DecidedTable {
   testId: string;
   headers: string[];
+  // Refs #830/D-48 (G-MN-2): the headerless two-cell row shape, so
+  // even with `headers: []` every data row must carry exactly two
+  // cells (and the empty sentence stays a lone cell).
+  cells: number;
   empty: string;
   design: string;
   emptyDesign: string;
@@ -461,10 +470,8 @@ export interface DecidedTable {
 // five status chips with counts, floor groups, and one card per
 // room carrying its number, status chip, type line, and live note
 // line. Chips pin the catalogue wording in the gate locale (vi):
-// the design illustration carries bare labels (`Sẵn sàng`,
-// `Có khách`, ...) while the app shares the qualified /rooms
-// vocabulary (`Sẵn sàng (đã kiểm tra)`, `Đang có khách`, ...) —
-// same precedent as the #490 table empty states. Counts stay
+// since #830/D-48 (G-RM-1) the shared chip labels are the board's
+// bare labels (`Sẵn sàng`, `Có khách`, ...). Counts stay
 // structural (each chip count equals its card count) because counts
 // are dynamic data out of schema scope; card type/note bodies stay
 // structural for the same reason (occupant names, dates, and block
@@ -773,6 +780,10 @@ export function collectAppFacts(viewHook: string): AppFactSnapshot {
     );
   };
 
+  // Refs #830/D-48 (G-OB-1): on /onboarding the shell renders the
+  // slim setup header instead of the nine-tab nav; the header token
+  // is still computed from the teal header element.
+  const headerRoot = navRoot ?? document.querySelector('[data-testid="shell-setup-header"]');
   const shell = document.querySelector('#shell');
   const firstButton = view.querySelector('button');
   return {
@@ -781,7 +792,7 @@ export function collectAppFacts(viewHook: string): AppFactSnapshot {
     buttons,
     inputs,
     tokens: {
-      header: computed(navRoot, 'background-color'),
+      header: computed(headerRoot, 'background-color'),
       primary: computed(firstButton, 'background-color'),
       page: computed(shell, 'background-color'),
       ink: computed(shell, 'color'),
@@ -789,14 +800,15 @@ export function collectAppFacts(viewHook: string): AppFactSnapshot {
   };
 }
 
-// Browser-side table extraction (Refs #490). This function is
-// serialised into the page by `page.evaluate`, so it must stay
-// self-contained: no imports, no closure references, DOM APIs only.
-// Reads the PrimeVue DataTable header sequence plus one cell-text
-// array per body row; a lone single-cell body row is the `#empty`
-// message (data rows always carry one cell per header), reported as
-// `empty` with no data rows. A multi-cell row that matches neither
-// shape fails loudly instead of silently passing.
+// Browser-side table extraction (Refs #490, #830/D-48 G-MN-2).
+// This function is serialised into the page by `page.evaluate`, so it
+// must stay self-contained: no imports, no closure references, DOM
+// APIs only. Reads the table header sequence (empty for the
+// headerless two-cell stay rows) plus one cell-text array per body
+// row; a lone single-cell body row is the `#empty` message (data rows
+// carry two cells, or one cell per header when a header row exists),
+// reported as `empty` with no data rows. A multi-cell row that
+// matches neither shape fails loudly instead of silently passing.
 export function collectTableFacts(tableTestId: string): {
   headers: string[];
   rows: string[][];
@@ -812,18 +824,21 @@ export function collectTableFacts(tableTestId: string): {
   table.querySelectorAll('thead th').forEach((cell) => {
     headers.push(norm(cell.textContent ?? ''));
   });
+  const expectedCells = headers.length > 0 ? headers.length : 2;
   const rows: string[][] = [];
   let empty: string | null = null;
   table.querySelectorAll('tbody tr').forEach((row) => {
     const cells = [...row.querySelectorAll('td')].map((cell) => norm(cell.textContent ?? ''));
     if (cells.length === 0) return;
-    if (headers.length > 0 && cells.length === headers.length) {
+    if (cells.length === expectedCells) {
       rows.push(cells);
     } else if (cells.length === 1) {
       empty = cells[0];
     } else {
       throw new Error(
-        `design-facts: table [data-testid="${tableTestId}"] has a ${cells.length}-cell row against ${headers.length} headers`,
+        headers.length > 0
+          ? `design-facts: table [data-testid="${tableTestId}"] has a ${cells.length}-cell row against ${headers.length} headers`
+          : `design-facts: table [data-testid="${tableTestId}"] has a ${cells.length}-cell row against 2-cell headerless rows`,
       );
     }
   });

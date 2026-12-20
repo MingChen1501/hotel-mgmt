@@ -50,23 +50,32 @@
             <h2>{{ t('desk.today.arrivals', {}, 'Arriving today') }}</h2>
           </template>
           <template #content>
-            <DataTable
+            <!-- Headerless two-cell rows (Refs #830, D-48; G-MN-2,
+              `docs/design/Main.dc.html:3`): the board draws plain
+              two-cell rows with no column-header row. -->
+            <table
               id="desk-arrivals-table"
-              :value="arrivals"
+              class="desk-table"
               data-testid="desk-arrivals-table"
             >
-              <Column
-                field="primary"
-                :header="t('desk.today.th_guest', {}, 'Guest')"
-              />
-              <Column
-                field="secondary"
-                :header="t('desk.today.th_room_type', {}, 'Room type')"
-              />
-              <template #empty>
-                <span v-if="!loading">{{ t('desk.today.empty_arrivals', {}, 'No arrivals today. New bookings appear here.') }}</span>
-              </template>
-            </DataTable>
+              <tbody>
+                <tr
+                  v-for="row in arrivals"
+                  :key="row.key"
+                >
+                  <td>{{ row.primary }}</td>
+                  <td>{{ row.secondary }}</td>
+                </tr>
+                <tr v-if="!loading && arrivals.length === 0">
+                  <td
+                    colspan="2"
+                    class="desk-empty-cell"
+                  >
+                    {{ t('desk.today.empty_arrivals', {}, 'No arrivals today. New bookings appear here.') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </template>
         </Card>
 
@@ -75,23 +84,29 @@
             <h2>{{ t('desk.today.in_house', {}, 'In house') }}</h2>
           </template>
           <template #content>
-            <DataTable
+            <table
               id="desk-inhouse-table"
-              :value="inHouse"
+              class="desk-table"
               data-testid="desk-inhouse-table"
             >
-              <Column
-                field="primary"
-                :header="t('desk.today.th_guest', {}, 'Guest')"
-              />
-              <Column
-                field="secondary"
-                :header="t('desk.today.th_checkout', {}, 'Checkout')"
-              />
-              <template #empty>
-                <span v-if="!loading">{{ t('desk.today.empty_inhouse', {}, 'No guests in house right now.') }}</span>
-              </template>
-            </DataTable>
+              <tbody>
+                <tr
+                  v-for="row in inHouse"
+                  :key="row.key"
+                >
+                  <td>{{ row.primary }}</td>
+                  <td>{{ row.secondary }}</td>
+                </tr>
+                <tr v-if="!loading && inHouse.length === 0">
+                  <td
+                    colspan="2"
+                    class="desk-empty-cell"
+                  >
+                    {{ t('desk.today.empty_inhouse', {}, 'No guests in house right now.') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </template>
         </Card>
 
@@ -100,23 +115,29 @@
             <h2>{{ t('desk.today.departures', {}, 'Leaving today') }}</h2>
           </template>
           <template #content>
-            <DataTable
+            <table
               id="desk-departures-table"
-              :value="departures"
+              class="desk-table"
               data-testid="desk-departures-table"
             >
-              <Column
-                field="primary"
-                :header="t('desk.today.th_guest', {}, 'Guest')"
-              />
-              <Column
-                field="secondary"
-                :header="t('desk.today.th_room_type', {}, 'Room type')"
-              />
-              <template #empty>
-                <span v-if="!loading">{{ t('desk.today.empty_departures', {}, 'No check-outs today.') }}</span>
-              </template>
-            </DataTable>
+              <tbody>
+                <tr
+                  v-for="row in departures"
+                  :key="row.key"
+                >
+                  <td>{{ row.primary }}</td>
+                  <td>{{ row.secondary }}</td>
+                </tr>
+                <tr v-if="!loading && departures.length === 0">
+                  <td
+                    colspan="2"
+                    class="desk-empty-cell"
+                  >
+                    {{ t('desk.today.empty_departures', {}, 'No check-outs today.') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </template>
         </Card>
 
@@ -133,14 +154,12 @@
             >
               {{ housekeepingError }}
             </Message>
-            <!-- Unified clean-up list (Refs #540, `docs/design/Main.dc.html`):
-              one mixed list of dirty plus awaiting-inspection rooms
-              with per-row action buttons; the old split h3 subsections
-              are gone. Dirty rows ride first with the mark-cleaned
-              button, awaiting-inspection rows follow with the
-              mark-inspected button; one empty line covers both groups
-              being empty. -->
-            <ul data-testid="desk-cleanup-list">
+            <!-- Separate housekeeping cards (Refs #830, D-48; G-MN-1,
+              `docs/design/Main.dc.html:3`): the dirty card owns its
+              list, mark-cleaned action, and empty line; the
+              awaiting-inspection card owns its own list, mark-inspected
+              action, and empty line. No merged clean-up list remains. -->
+            <ul data-testid="desk-dirty-list">
               <li
                 v-for="room in dirty"
                 :key="`dirty-${room.number}`"
@@ -157,6 +176,19 @@
                   @click="onMarkCleaned(room)"
                 />
               </li>
+              <li v-if="!loading && dirty.length === 0">
+                {{ t('desk.today.empty_dirty', {}, 'No dirty rooms right now. Rooms needing cleaning appear here.') }}
+              </li>
+            </ul>
+          </template>
+        </Card>
+
+        <Card data-testid="desk-awaiting-inspection-card">
+          <template #title>
+            <h2>{{ t('desk.today.awaiting_inspection', {}, 'Awaiting inspection') }}</h2>
+          </template>
+          <template #content>
+            <ul data-testid="desk-uninspected-list">
               <li
                 v-for="room in uninspected"
                 :key="`inspect-${room.number}`"
@@ -173,8 +205,8 @@
                   @click="onMarkInspected(room)"
                 />
               </li>
-              <li v-if="!loading && dirty.length === 0 && uninspected.length === 0">
-                {{ t('desk.today.empty_dirty', {}, 'No dirty rooms right now. Rooms needing cleaning appear here.') }}
+              <li v-if="!loading && uninspected.length === 0">
+                {{ t('desk.today.empty_awaiting_inspection', {}, 'No rooms awaiting inspection right now. Cleaned rooms appear here.') }}
               </li>
             </ul>
           </template>
@@ -182,7 +214,7 @@
 
         <Card data-testid="desk-outofservice-card">
           <template #title>
-            <h2>{{ t('desk.today.out_of_order', {}, 'Out of order') }}</h2>
+            <h2>{{ t('desk.today.out_of_order', {}, 'Rooms out of service') }}</h2>
           </template>
           <template #content>
             <ul data-testid="desk-outoforder-list">
@@ -195,7 +227,7 @@
                 <span :data-testid="`desk-outoforder-note-${room.number}`">{{ outOfServiceNote(room) }}</span>
               </li>
               <li v-if="!loading && outOfOrder.length === 0">
-                {{ t('desk.today.empty_outoforder', {}, 'No rooms out of order right now.') }}
+                {{ t('desk.today.empty_outoforder', {}, 'No rooms out of service right now.') }}
               </li>
             </ul>
           </template>
@@ -391,8 +423,6 @@
 import { computed, defineComponent, onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
-import Column from 'primevue/column';
-import DataTable from 'primevue/datatable';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
 import { RouterLink } from 'vue-router';
@@ -417,32 +447,29 @@ import { useSessionStore } from '../stores/session';
 // owner/manager, and the admin audit surface already lists backup
 // reports, so the reception board is not its surface. Deliberately
 // kept with justification: the h1 plus intro (screen title,
-// accessibility, consistent with every screen); the unified clean-up
-// list on the need-cleaning card (Refs #540: one mixed list holding
-// the design's dirty plus awaiting-inspection rows with the same two
-// per-row buttons; the old split h3 subsections are gone); the
-// DailySheet cross-check line (its open-balances
-// count exists nowhere else on the desk screen); the five-lane
-// room-status board (owner-requested in #371); and the room-map
-// section (owner-requested in #479, alignment owned by #491).
-// The #420 restyle groups the morning lists into the five design
+// accessibility, consistent with every screen); the DailySheet
+// cross-check line (its open-balances count exists nowhere else on
+// the desk screen); the five-lane room-status board
+// (owner-requested in #371, keeping its own `desk.board.lane_*`
+// labels); and the room-map section (owner-requested in #479,
+// alignment owned by #491).
+// The #420 restyle groups the morning lists into the six design
 // cards (arrivals, in-house, departures-or-empty, need-cleaning,
-// out-of-service) and adds the two housekeeping action buttons on
-// the need-cleaning card: clean advances dirty-to-clean and inspect
-// advances clean-to-inspected through the existing
-// `UpdateRoomState` transitions only (LLD section 13.2, FR-RMS-2,
-// NFR-AUD-1 hold) — no transition logic changes here.
-// The #490 alignment shapes the three stay-table internals
-// node by node against the `Main.dc.html` card rows: each table
-// renders two cells guest-first (arrivals pair the guest with the
-// booking code from the calendar join and the booked room type;
-// in-house pairs the guest with the room number and the planned
-// checkout date in design DD/MM form; departures extend the same
-// pattern with the freeing room and its type — the design card is
-// empty-state-only, so no departure row shape exists to copy), and
-// the departures empty state repeats the design wording. A stay
-// with no joined code or date still renders guest plus catalogue
-// wording, never a raw UUID.
+// awaiting-inspection, out-of-service) and adds the two housekeeping
+// action buttons: clean advances dirty-to-clean and inspect advances
+// clean-to-inspected through the existing `UpdateRoomState`
+// transitions only (LLD section 13.2, FR-RMS-2, NFR-AUD-1 hold) — no
+// transition logic changes here.
+// The #490 alignment shapes the three stay-card internals node by
+// node against the `Main.dc.html` card rows: each card renders two
+// cells guest-first (arrivals pair the guest with the booking code
+// from the calendar join and the booked room type; in-house pairs
+// the guest with the room number and the planned checkout date in
+// design DD/MM form; departures extend the same pattern with the
+// freeing room and its type — the design card is empty-state-only,
+// so no departure row shape exists to copy), and the departures empty
+// state repeats the design wording. A stay with no joined code or
+// date still renders guest plus catalogue wording, never a raw UUID.
 // The #479 room-map section reuses the same five state reads: the
 // lane lists above are retagged into the /rooms display vocabulary
 // (floor groups, status chips with counts) with PrimeVue Tag
@@ -464,12 +491,12 @@ import { useSessionStore } from '../stores/session';
 // owned by #523, map alignment by #491).
 //
 // The #540 unification (bundle 07-11, `docs/design/Main.dc.html`)
-// turns the need-cleaning card's two split h3 subsections into one
-// mixed clean-up list: dirty rows first with the mark-cleaned button,
-// awaiting-inspection rows next with the mark-inspected button, one
-// empty line when both groups are empty. Reads, transitions, buttons,
-// and catalogue keys above hold unchanged — only the list markup and
-// the three orphaned split keys move.
+// turned the need-cleaning card's two split h3 subsections into one
+// mixed clean-up list; #830/D-48 (G-MN-1, G-MN-2, G-MN-3) restores
+// the owner board's separate `Phòng cần dọn` / `Chờ kiểm tra` /
+// `Phòng ngừng sử dụng` cards, headerless two-cell stay rows, and
+// the board copy (`Làm mới`, `Phòng ngừng sử dụng`) while reads,
+// transitions, and hooks above hold unchanged.
 //
 // Shared-migration contracts, same as the shell:
 // - Bearer auth comes only from the Pinia session store via the
@@ -562,7 +589,7 @@ function isSignedOut(err: unknown): boolean {
 export default defineComponent({
   name: 'DeskView',
   // eslint-disable-next-line vue/no-reserved-component-names -- PrimeVue registers Button/Dialog under these canonical names (Refs #338 component mapping).
-  components: { Button, Card, Column, DataTable, Message, RouterLink, Tag },
+  components: { Button, Card, Message, RouterLink, Tag },
   setup() {
     const session = useSessionStore();
     const businessDate = ref(localBusinessDate());
@@ -978,15 +1005,15 @@ export default defineComponent({
     function mapChipLabel(status: MapDisplayStatus): string {
       switch (status) {
         case 'ready':
-          return t('desk.rooms.chip_ready', {}, 'Ready (inspected)');
+          return t('desk.rooms.chip_ready', {}, 'Ready');
         case 'occupied':
           return t('desk.rooms.chip_occupied', {}, 'Occupied');
         case 'needs-cleaning':
-          return t('desk.rooms.chip_needs_cleaning', {}, 'Dirty');
+          return t('desk.rooms.chip_needs_cleaning', {}, 'Needs cleaning');
         case 'awaiting-inspection':
-          return t('desk.rooms.chip_awaiting_inspection', {}, 'Clean, awaiting inspection');
+          return t('desk.rooms.chip_awaiting_inspection', {}, 'Awaiting inspection');
         case 'out-of-service':
-          return t('desk.rooms.chip_out_of_service', {}, 'Out of order');
+          return t('desk.rooms.chip_out_of_service', {}, 'Out of service');
       }
     }
 

@@ -173,5 +173,11 @@ export async function signInThroughGate(page: Page, identity?: string, secret?: 
   await page.getByTestId('shell-signin-identity').fill(identity ?? ADMIN_IDENTITY);
   await page.getByTestId('shell-signin-secret').locator('input').fill(secret ?? requireSecret());
   await page.getByTestId('shell-signin-submit').click();
-  await expect(page.getByTestId('shell-nav')).toBeVisible();
+  // Refs #830/D-48 (G-OB-1): an unconfigured desk auto-launches the
+  // wizard on /onboarding, whose header is the slim setup header
+  // (no nine-tab shell-nav); every other signed-in route renders the
+  // shared shell-nav.
+  await expect(
+    page.locator('[data-testid="shell-nav"], [data-testid="shell-setup-header"]').first(),
+  ).toBeVisible();
 }

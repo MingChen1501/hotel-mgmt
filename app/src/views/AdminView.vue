@@ -218,13 +218,13 @@
             >
               {{ configError }}
             </Message>
-            <!-- Board config rows (Refs #546,
-              `docs/design/Admin.dc.html:3`): the version row
-              first, then the check-in/check-out rows, then
-              every remaining live entry — one `15px`
-              space-between label-plus-value row each. The
-              board's three example rows are illustration only;
-              the live config set renders in the board shape. -->
+            <!-- Board config rows (Refs #546, #830/D-48; G-AD-2,
+              `docs/design/Admin.dc.html:3`): the curated three-row
+              summary in board order — Config version, Check-in time,
+              Check-out time — as one `15px` space-between
+              label-plus-value row each. A missing time renders the
+              plain missing placeholder `—`; no other live entry,
+              raw camelCase key, or JSON value renders. -->
             <div
               v-else
               data-testid="admin-config-list"
@@ -237,23 +237,16 @@
                 <span>{{ t('desk.admin.config_version_label', {}, 'Config version') }}</span><strong>{{ configSchemaVersion }}</strong>
               </div>
               <div
-                v-if="checkinEntry !== null"
+                data-testid="admin-config-checkin"
                 class="admin-row"
               >
-                <span>{{ t('desk.admin.config_checkin_label', {}, 'Check-in time') }}</span><strong>{{ checkinEntry.text }}</strong>
+                <span>{{ t('desk.admin.config_checkin_label', {}, 'Check-in time') }}</span><strong>{{ checkinEntry?.text ?? '—' }}</strong>
               </div>
               <div
-                v-if="checkoutEntry !== null"
+                data-testid="admin-config-checkout"
                 class="admin-row"
               >
-                <span>{{ t('desk.admin.config_checkout_label', {}, 'Check-out time') }}</span><strong>{{ checkoutEntry.text }}</strong>
-              </div>
-              <div
-                v-for="entry in otherConfigEntries"
-                :key="entry.key"
-                class="admin-row"
-              >
-                <span>{{ entry.key }}</span><strong>{{ entry.text }}</strong>
+                <span>{{ t('desk.admin.config_checkout_label', {}, 'Check-out time') }}</span><strong>{{ checkoutEntry?.text ?? '—' }}</strong>
               </div>
               <p
                 v-if="configEntries.length === 0"
@@ -497,17 +490,15 @@ export default defineComponent({
       return roleOptions.value.find((candidate) => candidate.value === role)?.label ?? role;
     }
 
-    // Board config rows (Refs #546): the version row first, then
-    // the check-in/check-out rows, then every remaining live
-    // entry under its raw key.
+    // Board config rows (Refs #546, #830/D-48; G-AD-2): the curated
+    // three-row summary in board order — Config version, then the
+    // check-in and check-out time lookups. No other live entry
+    // renders in the card.
     const checkinEntry = computed<ConfigEntry | null>(
       () => configEntries.value.find((entry) => entry.key === CHECKIN_KEY) ?? null,
     );
     const checkoutEntry = computed<ConfigEntry | null>(
       () => configEntries.value.find((entry) => entry.key === CHECKOUT_KEY) ?? null,
-    );
-    const otherConfigEntries = computed<ConfigEntry[]>(() =>
-      configEntries.value.filter((entry) => entry.key !== CHECKIN_KEY && entry.key !== CHECKOUT_KEY),
     );
 
     // Board audit rows (Refs #546, #569): the API's dotted action
@@ -752,7 +743,6 @@ export default defineComponent({
       configEntries,
       checkinEntry,
       checkoutEntry,
-      otherConfigEntries,
       configError,
       auditEntries,
       auditError,

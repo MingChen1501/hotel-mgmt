@@ -99,6 +99,9 @@ test('check-in, unpaid refusal, approval, dialog check-out, and room release', a
   // styling pass). #586: the pick alone loads the booking and the
   // booked-type ready rooms into the picker; picking a room and
   // clicking Check in once commits the check-in.
+  // Refs #830/D-48 (G-ST-2): the idle check-in card renders no
+  // empty status paragraph or blank strip under the button.
+  await expect(page.getByTestId('stay-checkin-status')).toHaveCount(0);
   await page.getByTestId('stay-checkin-arrival').selectOption(reservationRef);
   await expect(page.getByTestId('stay-checkin-status')).toContainText(`Booked: ${ctx.roomTypeName}.`);
   await page.getByTestId('stay-checkin-room').selectOption({ label: ctx.roomNumbers[0] });
@@ -187,7 +190,7 @@ test('check-in, unpaid refusal, approval, dialog check-out, and room release', a
     page.getByTestId('desk-board-lane-occupied').getByTestId(`desk-board-cell-${ctx.roomNumbers[0]}`),
   ).toHaveCount(0);
   await page.goto('/app/rooms');
-  await expect(page.getByTestId(`rooms-card-chip-${ctx.roomNumbers[0]}`)).toContainText('Dirty');
+  await expect(page.getByTestId(`rooms-card-chip-${ctx.roomNumbers[0]}`)).toContainText('Needs cleaning');
 });
 
 // Refs #647 (`RR11`, `AC-REA-1`): switching the room after the
@@ -290,7 +293,7 @@ test('switch after a committed check-in releases the vacated room', async ({ pag
   ).toHaveCount(0);
   await page.goto('/app/rooms');
   await expect(page.getByTestId(`rooms-card-chip-${second}`)).toContainText('Occupied');
-  await expect(page.getByTestId(`rooms-card-chip-${first}`)).toContainText('Dirty');
+  await expect(page.getByTestId(`rooms-card-chip-${first}`)).toContainText('Needs cleaning');
 });
 
 // The already-closed refusal (STATE_ILLEGAL naming the closed stay)

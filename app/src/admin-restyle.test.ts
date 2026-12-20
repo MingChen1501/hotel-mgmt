@@ -104,12 +104,14 @@ describe('Admin v2 design values (Refs #546)', () => {
       'roleLabel',
       'checkinEntry',
       'checkoutEntry',
-      'otherConfigEntries',
       'draftRole',
       'Card',
     ]) {
       expect(adminViewSource, `missing logic ${logic}`).toContain(logic);
     }
+    // Refs #830/D-48 (G-AD-2): the curated three-row config summary
+    // drops the raw-key loop and its computed.
+    expect(adminViewSource).not.toContain('otherConfigEntries');
   });
 
   it('keeps the retired v1 chrome absent (zero extras vs the board)', () => {
