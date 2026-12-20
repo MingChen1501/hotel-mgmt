@@ -318,3 +318,37 @@ means.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-981
+
+## 9. Layout robustness boundary (Refs #831)
+
+The heavy-data layout robustness contract (D-49, issue #831,
+`docs/architecture/lld.md` section 44) is a separate presentation
+contract checked by its own 1200px Playwright guard and audit evidence
+record under `docs/testing/evidence/831/`; it does not extend this
+DOM-vs-design fact schema. Layout geometry and dynamic values remain out
+of scope for the schema (section 2), and dynamic values must never enter
+a fact record (section 5 determinism) — long guest, room-type, rate-plan,
+charge, config, and audit text is exactly the data the heavy-data guard
+exercises, not fact content.
+
+Consequences, all binding on #831:
+
+- No field, record shape, provenance rule, text/colour normalisation,
+  determinism rule, size budget, consumer selector rule, or nav-tab
+  allowance in this document changes; `schemaVersion` stays `1`.
+- Long-text wrapping, zero-minimum grid/flex children, non-shrinking
+  controls, bounded selects, preserved board proportions, and the
+  1200px no-overflow/no-clipping/no-overlap checks are owned by the
+  layout-rule contract in LLD section 44 and verified by the heavy-data
+  guard, not by design-facts or DOM-diff assertions.
+- The design-facts and DOM-diff gates stay in place and green with no
+  assertion deleted or weakened and no allowlist entry widened (section
+  8's allowance list and the `docs/testing/dom-diff-allowlist.md` rows
+  stand as written); any structural pin update is a re-pin to the
+  as-built layout.
+- Zero-binary-artifact rules (section 6) still govern fact records and
+  diffs; the #831 audit screenshots are evidence under
+  `docs/testing/evidence/831/`, never fact records.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1439

@@ -1676,3 +1676,74 @@ undo.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1427
+
+## 35. Desk UI heavy-data layout robustness (Refs #831) — presentation only
+
+Owner directive D-49 (2026-12-20, issue #831; owner directive after the
+refreshed #563 audit, issue comment 6722330389) is the robustness half
+of the same directive whose board-parity half was D-48 (#830): every
+desk surface — shell/nav, Main, Stay, Onboarding, Rooms, Book, Folio,
+Admin, Manage, and Bookings, with Print checked for shared-rule leakage
+— must stay smooth, readable, and unbroken at 1200px content width under
+the realistic and heavy data profile (about 50 rooms across floors in
+all five display states, 60+ guests with long names including a long
+unbroken token, long room-type and rate-plan names, at least 30 folio
+lines, at least 39 audit entries, 60+ default-range bookings, 25+ staff
+accounts, long lists and selects), seeded through the public contract
+only into an isolated `hotel-lab-*` compose lab and torn down with
+`down -v` after capture. Tier T2 (reader-visible layout/CSS robustness
+only; no new subsystem, boundary, contract, schema, lifecycle,
+operation, route, request or response field, status set, error code,
+event, token, copy, or print rule — hence no new ADR). D-49 supersedes
+no part of D-48 and no recorded divergence: every #830 parity closure
+(`AC-PAR-1`..`AC-PAR-10`) and every recorded owner-requested/decided
+divergence and app-required extra stands. The owner files under
+`docs/design/*` stay read-only and byte-identical.
+
+No new subsystem, no boundary change, no contract change:
+
+- **Presentation only.** Screen-scoped layout CSS, a 1200px heavy-data
+  Playwright guard, audit evidence under `docs/testing/evidence/831/`,
+  and refreshed affected #563 living-record entries and images change.
+  Every operation, route, request and response field, status set,
+  refusal condition, state transition, event, audit row, idempotency
+  key, persistence path, and print output stays exactly as today.
+- **One screen-scoped stylesheet authority.** All desk screen layout
+  CSS stays inside the single `@media screen` block in `app/src/App.vue`;
+  the only view-scoped style blocks stay the `@media print` isolation
+  rules in `BookView.vue` and `PrintView.vue`. Fixes are layout rules on
+  existing components — zero-minimum grid/flex children, long-token
+  wrapping inside cards/cells/rows/selects, non-shrinking 44px controls,
+  bounded form controls, preserved column counts and board proportions —
+  with no new component family, token, or visual redesign.
+- **No service, schema, or technical-contract change.** No file under
+  `services/` or `contracts/` changes; `docs/technical/api-spec.md`,
+  `docs/technical/schema.md`, and the desk UI fact schema
+  (`schemaVersion: 1`, with its layout-robustness boundary note) keep
+  their contracts; no migration, stored value, lifecycle state, or token
+  moves.
+
+The normative layout-rule contract, the per-surface containment map and
+preserved proportions, the render-under-heavy-data happy-path and
+failure/rollback diagrams, the explicit no-change boundary, supersede
+pointers, and the verification plan live in `docs/architecture/lld.md`
+[section 44](lld.md#44-desk-ui-heavy-data-layout-robustness-refs-831);
+product scope, data profile, UI contract delta, and guard/evidence
+requirements are
+`docs/product/desk-ui-heavy-data-robustness.md`;
+done-conditions are `AC-ROB-1`..`AC-ROB-6` in
+`docs/product/acceptance-criteria.md`
+[section 37](../product/acceptance-criteria.md#37-desk-ui-heavy-data-layout-robustness-refs-831);
+FR/NFR wording is `FR-ROB-1`..`FR-ROB-6` and `NFR-ROB-1` in
+`docs/requirements/mvp-requirements.md`
+[section 45](../requirements/mvp-requirements.md);
+the decision is D-49 in `docs/project/decision-log.md`; guard mapping
+and the evidence record are the `qa-lead` handoff.
+
+Rollback: revert the single implementation PR; the previous layout CSS
+returns together with the heavy-data guard, evidence record, refreshed
+#563 images, and re-pinned guards. No schema, stored data, migration,
+API compatibility surface, or print output exists to undo.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1439

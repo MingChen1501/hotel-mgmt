@@ -306,6 +306,22 @@ deployment set `Lab 1433 Hotel` / `LAB1433-001`, `vi` gate locale):
 - No new exemption was added: Onboarding and Admin stay on
   `EMPTY_ALLOWLIST`; Rooms DD-17..DD-20 paths are unchanged.
 
+### Heavy-data layout robustness update (Refs #831, D-49)
+
+The #831 heavy-data layout fixes are screen-scoped layout CSS only and
+do not change the DOM structure, static copy, or dynamic-node paths
+the gates compare. No new dynamic-data exemption is added here, no
+existing `skipPaths` entry is widened or blanket-exempted, and the
+`docs/technical/desk-ui-fact-schema.md` section 9 boundary keeps
+layout geometry and dynamic values out of the fact schema
+(`schemaVersion` stays `1`). The implementation PR re-runs
+`design-facts.spec.ts` and `dom-diff.spec.ts` on a fresh isolated lab,
+records the observed counts in `docs/testing/evidence/831/README.md`,
+and re-pins any structural pin to the as-built layout only if observed
+output requires it. The `G-ROB-5`/`G-ROB-6` obligations and `ROB-E1`
+evidence rule are in
+`docs/testing/desk-ui-heavy-data-robustness-test-traceability.md`.
+
 ## 4. Eligible categories
 
 These categories may be proposed as entries; none is exempt until
@@ -362,3 +378,7 @@ failures.
   `docs/product/acceptance-criteria.md` section 36;
   `docs/testing/desk-ui-parity-test-traceability.md` (`G-PAR-1`–
   `G-PAR-10`, `PAR-E1`).
+- Heavy-data layout robustness done-conditions and guard map (Refs
+  #831, D-49): `docs/product/acceptance-criteria.md` section 37;
+  `docs/testing/desk-ui-heavy-data-robustness-test-traceability.md`
+  (`G-ROB-1`–`G-ROB-7`, `ROB-E1`; no allowlist widening).

@@ -620,6 +620,107 @@ owner board edit re-tiers the change per
 `../architecture/lld.md` section 43.6: the spec set is re-authored and
 the rollback note moves into that implementation PR.
 
+### 5.10 Desk UI heavy-data layout robustness (Refs #831)
+
+**Decision.** Roll back if the change moves anything beyond
+layout/CSS robustness on the existing desk surfaces — a product
+behaviour, API, backend, data-model, refusal, copy, catalogue key,
+token, route, feature, or print-output change — or if any desk surface
+fails the 1200px heavy-data check (`AC-ROB-1`..`AC-ROB-6`): a
+`hotel-lab-*` lab seeded with the recorded profile shows horizontal
+page overflow, off-viewport or clipped content, text/control overlap,
+or a broken card/table; long guest, room-type, rate-plan, hotel,
+charge, config, or audit text expands the layout, is ellipsized away,
+or overlaps another element; row action buttons, selects, tabs, chips,
+the locale pill, or the account disclosure shrink, clip, or fall below
+the `44px` target; preserved board proportions change (Main's
+three-card grid / five-lane board / six-column room map, Rooms'
+six-column grid, Folio's equal two-column layout, Stay's two-panel
+grid, Book's grids, Onboarding's `560px` column, Admin/Manage/Bookings
+grids); a heavy read shows a visible layout jump, material CLS, or
+long-task regression against the same screen's master baseline; long
+lists add a nested scroll trap or block page scroll; print rules or
+printed output change; or any evidence count claims more than the seed
+recorded. Also roll back if any #830 board-parity closure
+(`AC-PAR-1`..`AC-PAR-10`, D-48) or recorded owner-requested/decided
+divergence or app-required extra regresses, if a design-facts or
+DOM-diff assertion or allowlist entry is deleted, skipped, relaxed, or
+widened, if `docs/design/*` changes, or if any gate named in
+`../release/release-notes.md` section 2.10 is red. The change is
+`risk-low` (issue #831 labels `test`, `risk-low`); it rolls back on the
+normal merge gate, without owner approval. D-49 and the
+`SPEC-GATE PASS` are conditions of the forward change, never of the
+revert.
+
+**Mechanics.** Revert the single implementation PR and redeploy the
+bundle per `../devops/deployment.md` section 4. No schema migration and
+no data backfill exist on this path, in either direction: no table,
+column, migration, contract, operation, route, request/response field,
+status set, error code, token, catalogue key, stored value, lifecycle
+state, event, or print rule changes
+(`../architecture/lld.md` section 44), so the revert keeps the
+database as it is and no restore is needed; a data restore is the
+bundle-failure path in `../devops/deployment.md` section 6, not this
+one. The revert restores the previous screen-scoped layout CSS inside
+the single `@media screen` block, and removes the heavy-data Playwright
+guard, the `../testing/evidence/831/` evidence record and screenshots,
+the refreshed #563 living-record entries and images, and any
+content-verified re-pinned guards together with the code; the
+`@media print` blocks in `BookView.vue` and `PrintView.vue` stay
+byte-identical either way. No configuration value arrives with the
+change and no bundle-level service address or dependency is added, so
+the hotel's per-hotel configuration set is re-applied unchanged and no
+operator step is removed. What comes back is the pre-fix heavy-data
+state: long unbroken guest/room-type/rate-plan names and long lists
+overflow or squeeze the Main two-cell stay tables and room board,
+Rooms six-column grid, Folio equal columns, Admin/Manage row actions,
+Bookings row grid, and bounded selects — the defect that forced the
+audit — and no stored data, booking, room, folio, or audit row is
+touched. Every #830 parity decision, preserved divergence, and
+app-required extra is unchanged in both directions, and
+`docs/design/*` stays byte-identical.
+
+**Verification.** After the revert, on the restored bundle: bring up an
+isolated `hotel-lab-*` compose lab (guard-checked, isolated project and
+volumes, shared `hotel-mgmt` untouched) with the recorded heavy seed,
+open every desk surface — shell/nav, Main, Stay, Onboarding, Rooms,
+Book, Folio, Admin, Manage, and Bookings — at 1200px in VI and
+locale-sensitive EN, and confirm the previous pre-fix layout returns
+(long names and long lists expand or squeeze the grids as recorded),
+confirming the expected regression that identifies the revert; exercise
+the regression only on the lab or QA installation, never against the
+hotel's own data, and tear the lab down with `down -v`. Confirm the
+#830 board-parity closures and the preserved decisions and extras still
+render (G-ST-1 role select, G-BK-1 DatePicker, D-29 narrow nav spacing,
+D-28 booking register, sign-in gate/account disclosure/offline banner,
+app-only Manage/Bookings tabs, DailySheet line, Move room card,
+app-only five-lane board and room map, unknown-floor group, Rooms
+housekeeping buttons, wizard steps 2–4, recorded flow states), and that
+print output and `docs/design/*` are unchanged. Run the app
+unit/component suites, lint, and build; re-run the Playwright
+design-facts and DOM-diff suites on the fresh isolated lab and confirm
+no guard was deleted or weakened; run
+`script/catalogue-coverage-check.sh`,
+`script/shell-served-check.sh`, `script/doc-pin-check.sh`,
+`script/markdown-link-check.sh`, and
+`script/harness-conventions-check.sh`; run the health check and the
+end-to-end reservation check from `../devops/deployment.md` sections 3
+and 4. The change carries no runbook step and no data repair either
+way.
+
+**Record.** Add the rollback outcome here — date, commit range, the
+symptom or failed surface that forced the revert, the revert
+reference, the verification result, and which heavy-data break or
+preserved guard triggered it — and file the defect issue for whatever
+forced the revert. Because this note assumes no migration, no
+behaviour/API/backend change, no copy/token/print change, and no design
+edit, a rework that needs behaviour, API, backend, data-model, refusal,
+copy/catalogue, token, route, feature, or print-output change, a new
+screen or tab, a new subsystem or contract, or any guard weakening or
+allowlist widening re-tiers the change per
+`../architecture/lld.md` section 44.7: the spec set is re-authored and
+the rollback note moves into that implementation PR.
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -645,3 +746,6 @@ Role: release-manager · AO session hotel-mgmt-1388
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1429
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1441

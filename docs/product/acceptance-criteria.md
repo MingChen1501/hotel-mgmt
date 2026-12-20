@@ -5366,6 +5366,142 @@ recorded divergences and app-required extras remain, and the #563
 living record and evidence are refreshed with `docs/design/*`
 untouched.
 
+## 37. Desk UI heavy-data layout robustness (Refs #831)
+
+Product-owner scope decision and done-conditions for issue #831, the
+follow-up robustness audit under the owner directive of 2026-12-20
+("Nearly identical is not acceptable; it must be 100% identical, and
+the interface must stay smooth when data flows in without breaking.");
+the board-parity half of that directive is D-48 and `AC-PAR-1`..`AC-PAR-10`
+(section 36), which stand unchanged. This half (D-49) requires every
+desk screen to stay smooth, readable, and unbroken at 1200px under a
+realistic and heavy data load: about 50 rooms, long guest/room-type/
+rate-plan names, 30+ folio lines, 39+ audit entries, and long lists.
+The full data profile, screen coverage, reader-visible layout rules
+(UI contract delta), preserved parity/divergences, guard/evidence
+requirements, and handoffs live in
+`docs/product/desk-ui-heavy-data-robustness.md` (active); the decision
+is D-49 in `docs/project/decision-log.md`.
+
+Tier T2: layout/CSS robustness only. No product behaviour, API,
+backend, data-model, refusal, copy, catalogue key, token, route,
+feature, or print-output change; any break needing one is filed as a
+follow-up. No new MVP story or FR is added or reworded. FR/NFR wording
+is the `business-analyst` handoff, the per-flow/LLD delta is the
+`architect` handoff, guard traceability and the DOM-diff allowlist are
+`qa-lead`'s, the release/rollback note is `release-manager`'s, and the
+gate verdict is `spec-reviewer`'s.
+
+- AC-ROB-1 — Given the desk UI heavy-data audit, when the lab evidence
+  is produced, then an isolated `hotel-lab-*` compose lab (guard-checked,
+  isolated project and volumes) is seeded through the public contract
+  only — never direct SQL or seed-file injection — with the section 2
+  profile of `docs/product/desk-ui-heavy-data-robustness.md`: about 50
+  rooms across multiple floors in all five display states, long guest
+  names including Vietnamese diacritics and a long unbroken token, long
+  room-type and rate-plan names, at least 30 folio lines on one folio,
+  at least 39 audit entries, and long lists/selects; every seeded
+  read/write is verified through the public contract, the observed seed
+  counts are recorded, and every lab is torn down with `down -v` after
+  capture without touching the shared `hotel-mgmt` project. Traces to:
+  US-FDK-5, US-RMS-4, US-ADM-2, US-RES-5; FR-FDK-5, FR-RMS-4, FR-ADM-3,
+  FR-RES-5, NFR-DSP-4 (Refs #831; audit/evidence only, no MVP capability
+  added, no FR wording changed).
+- AC-ROB-2 — Given the heavy seed, when every desk surface is audited
+  at 1200px content width, then the shell/nav, Main, Stay, Onboarding,
+  Rooms, Book, Folio, Admin, Manage, and Bookings are each captured and
+  inspected in VI (and in EN where layout is locale-sensitive), and the
+  result for each surface is recorded in an evidence record under
+  `docs/testing/evidence/831/` with screenshots, measurements, the seed
+  summary, and any layout break found. Traces to: US-FDK-1, US-FDK-2,
+  US-FDK-5, US-RMS-1, US-RMS-2, US-RMS-4, US-RES-5, US-BIL-1, US-BIL-2,
+  US-ADM-1, US-ADM-3, US-ADM-4; FR-FDK-1, FR-FDK-2, FR-FDK-5,
+  FR-RMS-1, FR-RMS-2, FR-RMS-4, FR-RES-5, FR-BIL-1, FR-BIL-2,
+  FR-ADM-1, FR-ADM-3, FR-ADM-4, NFR-I18N-1 (Refs #831; audit/evidence
+  only, no MVP capability added, no FR wording changed).
+- AC-ROB-3 — Given heavy and long data renders on any of the ten desk
+  surfaces at 1200px, when staff read and operate the screen, then the
+  page/body has no horizontal overflow and no content sits outside the
+  1200px content width; no text is clipped by `overflow: hidden`/`clip`
+  or a fixed width and no text or control overlaps another; long guest,
+  room-type, rate-plan, hotel, charge-item, config, and audit text
+  wraps inside its card, cell, row, or select while keeping the
+  identifying value readable rather than expanding the layout or
+  ellipsizing it away; row action buttons, tabs, selects, and the
+  locale pill stay fully visible, non-shrinking, legible, and operable
+  at their existing `44px` target size. Traces to: US-FDK-1, US-FDK-2,
+  US-FDK-5, US-RMS-1, US-RMS-2, US-RMS-4, US-RES-5, US-BIL-1, US-BIL-2,
+  US-ADM-1, US-ADM-3, US-ADM-4, US-DSP-4; FR-FDK-1, FR-FDK-2, FR-FDK-5,
+  FR-RMS-1, FR-RMS-2, FR-RMS-4, FR-RES-5, FR-BIL-1, FR-BIL-2,
+  FR-ADM-1, FR-ADM-3, FR-ADM-4, NFR-DSP-3, NFR-DSP-4, NFR-I18N-1
+  (Refs #831; layout only, no MVP capability added, no FR wording
+  changed; confirms `AC-PAR-1`..`AC-PAR-10` under heavy data).
+- AC-ROB-4 — Given heavy reads load into any desk surface at 1200px,
+  when the screen settles, then the owner-board structure and column
+  proportions hold — Main's shared five-lane room board and six-column
+  room map, Rooms' six-column room-card grid, Folio's equal two-column
+  charges/payments layout, the Onboarding `560px` column, and the
+  Admin/Manage/Bookings card and row grids — no visible layout jump or
+  material cumulative layout shift occurs on load, no long-task
+  regression is introduced against the same screen's master baseline,
+  and the page scrolls vertically as normal under long lists with no
+  nested scroll trap or blocked scroll. Traces to: US-FDK-5, US-RMS-1,
+  US-RMS-2, US-RES-5, US-ADM-1, US-ADM-3, US-DSP-4; FR-FDK-5,
+  FR-RMS-1, FR-RMS-2, FR-RES-5, FR-ADM-1, FR-ADM-3, NFR-DSP-4
+  (Refs #831; layout only, no MVP capability added, no FR wording
+  changed).
+- AC-ROB-5 — Given the heavy-data layout fixes ship, when they are
+  verified, then the change is layout/CSS robustness only: no product
+  behaviour, API, backend, data-model, refusal, copy, catalogue key,
+  token, route, feature, or print-output change lands; fixes are
+  screen-scoped CSS that does not alter print rules; `docs/design/*`
+  stays read-only and byte-identical; every #830 parity decision
+  (`AC-PAR-1`..`AC-PAR-10`, D-48) and every recorded divergence and
+  app-required extra remains unchanged (G-ST-1 #567, G-BK-1 #581,
+  G-SH-4/D-29, G-BM-1/D-28, G-SH-5, sign-in gate and account
+  disclosure, offline banner, app-only Manage/Bookings tabs, DailySheet
+  line, Move room card, app-only five-lane room board and Main room-map
+  section, unknown-floor group, Rooms housekeeping buttons, wizard
+  steps 2–4, recorded flow states); and any layout break that cannot be
+  fixed within layout scope is filed as a follow-up. Traces to:
+  US-FDK-1, US-FDK-2, US-FDK-5, US-RMS-1, US-RMS-2, US-RMS-4, US-RES-5,
+  US-ADM-1, US-ADM-3, US-ADM-4, US-DSP-4; FR-FDK-1, FR-FDK-2, FR-FDK-5,
+  FR-RMS-1, FR-RMS-2, FR-RMS-4, FR-RES-5, FR-ADM-1, FR-ADM-3, FR-ADM-4,
+  NFR-DSP-4, NFR-I18N-1 (Refs #831; layout only, no MVP capability
+  added, no FR wording changed; parity conditions stand unchanged).
+- AC-ROB-6 — Given an implementation PR for #831 is reviewed, when
+  verification runs, then every fixed surface is covered by a 1200px
+  heavy-data Playwright guard or screenshot evidence, and the guard (at
+  minimum Main, Rooms, Folio, Admin, Manage, Bookings, and Print when
+  shared rules touch it, extended to Stay, Book, and shell where
+  practical) asserts no document/body horizontal overflow, no
+  off-viewport or clipped element, no overlap, stable layout with no
+  material layout-shift/long-task regression, and operable controls
+  under the recorded heavy fixture; the design-facts and DOM-diff gates
+  remain in place and green with no assertion deleted or weakened and
+  no allowlist entry widened; the affected #563 living record and
+  evidence images are refreshed in the same change; the evidence record's
+  observed counts match the seed; the T2 spec delta and a
+  `spec-reviewer` `SPEC-GATE PASS` verdict exist before the PR merges;
+  and rollback is a single revert with no schema, migration, stored
+  data, API, or deployment change. Traces to: US-FDK-5, US-RMS-1,
+  US-RMS-4, US-RES-5, US-ADM-3, US-DSP-4; FR-FDK-5, FR-RMS-1, FR-RMS-4,
+  FR-RES-5, FR-ADM-3, NFR-DSP-4, NFR-I18N-1 (Refs #831; evidence and
+  gate condition, no behaviour change).
+
+Pointers: no existing condition is re-baselined or reworded;
+`AC-PAR-1`..`AC-PAR-10` (section 36) stand unchanged and are confirmed
+under heavy data by `AC-ROB-2`..`AC-ROB-4`.
+
+Done when: every desk screen renders and stays operable at 1200px under
+the recorded heavy-data profile with no overflow, clipped/overlapping
+text, broken cards/tables, layout jumps, or unusable scroll; all lab
+evidence and guards are recorded and green; layout fixes are CSS-only
+with no behaviour, API, copy, token, print, or design-file change; all
+#830 parity results, recorded decisions, and app-required extras
+remain; and the T2 spec set plus `spec-reviewer` PASS exist before the
+implementation PR merges.
+
 ## Traceability summary
 
 43 done-conditions cover all 9 MVP slices from the roadmap
@@ -6127,3 +6263,43 @@ the domain code for this family.
 
 <!-- ao-role: product-owner -->
 Role: product-owner · AO session hotel-mgmt-1425
+
+Heavy-data-robustness addendum (Refs #831): six further conditions
+(`AC-ROB-1`..`AC-ROB-6`, section 37) cover the robustness half of the
+same owner directive of 2026-12-20 (D-49), after the #830 board-parity
+half (D-48): every desk screen — shell/nav, Main, Stay, Onboarding,
+Rooms, Book, Folio, Admin, Manage, and Bookings — must stay smooth,
+readable, and unbroken at 1200px under a realistic and heavy data load
+(about 50 rooms, long guest/room-type/rate-plan names including long
+unbroken tokens and Vietnamese diacritics, 30+ folio lines, 39+ audit
+entries, and long lists/selects): no horizontal overflow, no clipped or
+overlapping text, no broken cards or tables, no layout jumps on load,
+no long-task regression, and usable vertical scroll, with long text
+wrapped inside its card/cell/row/select and controls non-shrinking and
+operable. The evidence is an isolated `hotel-lab-*` compose lab seeded
+through the public contract and torn down with `down -v` after capture,
+1200px VI (and locale-sensitive EN) screenshots and measurements, and a
+1200px heavy-data Playwright guard; the fixes are layout/CSS only, no
+product behaviour, API, backend, data-model, refusal, copy, token,
+route, feature, or print-output change is introduced, `docs/design/*`
+stays read-only and byte-identical, and every #830 parity result
+(`AC-PAR-1`..`AC-PAR-10`) plus every recorded decision and app-required
+extra remains. They trace to the existing stories and FRs
+(`US-FDK-1`, `US-FDK-2`, `US-FDK-5`, `US-RMS-1`, `US-RMS-2`, `US-RMS-4`,
+`US-RES-5`, `US-BIL-1`, `US-BIL-2`, `US-ADM-1`, `US-ADM-3`, `US-ADM-4`,
+`US-DSP-4`; `FR-FDK-1`, `FR-FDK-2`, `FR-FDK-5`, `FR-RMS-1`,
+`FR-RMS-2`, `FR-RMS-4`, `FR-RES-5`, `FR-BIL-1`, `FR-BIL-2`, `FR-ADM-1`,
+`FR-ADM-3`, `FR-ADM-4`, `NFR-DSP-3`, `NFR-DSP-4`, `NFR-I18N-1`); no
+story, FR, or business rule is added or reworded here — the
+requirements-side delta is the `business-analyst` handoff, the
+per-flow/LLD delta is the `architect` handoff, the guard mapping and
+DOM-diff allowlist are `qa-lead`'s, the release/rollback note is
+`release-manager`'s, and the full scope, data profile, UI contract
+delta, preserved list, and evidence rules live in
+`docs/product/desk-ui-heavy-data-robustness.md`. No `AC-PAR-*`
+condition is re-baselined or reworded; the 43-condition MVP count above
+stands unchanged and the sections 1–36 done-conditions keep their
+behaviour. `ROB` is the domain code for this family.
+
+<!-- ao-role: product-owner -->
+Role: product-owner · AO session hotel-mgmt-1437
