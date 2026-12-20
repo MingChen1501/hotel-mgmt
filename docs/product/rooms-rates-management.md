@@ -113,6 +113,13 @@ Out:
   row, a per-night grid, and a range-entry row. Cards, rows, buttons,
   inputs, selects, and status chips follow the existing token set — the
   screen adds none.
+- **Section headings.** Since #830 (D-48; rollout spec section 6.23,
+  `AC-PAR-1`) each card group sits under the board's numbered `h2`
+  heading at the shared `18px` h2 value: `1. Loại phòng` /
+  `1. Room types` (section A), `2. Phòng và tầng` / `2. Rooms and
+  floors` (section B), and `3. Giá theo ngày` / `3. Nightly prices`
+  (section C). The card `h3` headings stay; the headings add no new
+  token or behaviour.
 
 ## 4. Section A — room types
 
@@ -409,3 +416,6 @@ parity, and the evidence of the read-back its section performs.
 
 <!-- ao-role: product-owner -->
 Role: product-owner · AO session hotel-mgmt-886
+
+<!-- ao-role: product-owner -->
+Role: product-owner · AO session hotel-mgmt-1425
