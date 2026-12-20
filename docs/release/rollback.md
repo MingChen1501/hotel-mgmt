@@ -537,6 +537,89 @@ or read-time re-validation, allows nested objects or arrays, raises the
 `../architecture/lld.md` section 42.6: the decision record is
 re-authored and the rollback note moves into that implementation PR.
 
+### 5.9 Desk UI 100% board parity (Closes #830)
+
+**Decision.** Roll back if the change moves anything beyond the eight
+owner-board parity gaps — a product behaviour, API, contract, status,
+error, schema, stored value, token, route, or print change — or if any
+of `AC-PAR-1`..`AC-PAR-10` fails to render at 1200px: Manage missing
+the three numbered `h2` headings, Main still merging the clean-up list
+or still drawing table headers or `Tải lại` / `Ngưng bán` copy,
+Onboarding still showing the nine-tab shell instead of the `Thiết lập
+khách sạn` / `Hotel setup` setup header, Rooms still showing the
+qualified chip labels, Stay still reserving the blank status strip,
+Admin still rendering extra live config rows or raw camelCase keys/JSON
+values, or a missing Admin time not reading `—`. Also roll back if a
+preserved decision or app-required extra regresses (the G-ST-1
+reviewer role select, the G-BK-1 DatePicker, the D-29 narrow nav
+spacing, the D-28 booking register, the sign-in gate/account
+disclosure/offline banner, the app-only Manage/Bookings tabs, the
+DailySheet line, the Move room card, the five-lane room board, the
+unknown-floor group, the Rooms housekeeping buttons, wizard steps 2–4,
+or a recorded flow state); if any design-facts or DOM-diff assertion
+or allowlist entry is deleted, skipped, relaxed, or widened; if
+`docs/design/*` changes; or if a catalogue key or runtime mirror drifts
+from `messages/en.json`. The change is `risk-low` (issue #830 labels
+`fix`, `risk-low`); it rolls back on the normal merge gate, without
+owner approval. The D-48 decision and the `SPEC-GATE PASS` are
+conditions of the forward change, never of the revert.
+
+**Mechanics.** Revert the single implementation PR and redeploy the
+bundle per `../devops/deployment.md` section 4. No schema migration and
+no data backfill exist on this path, in either direction: no table,
+column, migration, contract, operation, route, request/response field,
+status set, error code, token, or print surface changes
+(`../architecture/lld.md` section 43), so the revert keeps the
+database as it is and no restore is needed; a data restore is the
+bundle-failure path in `../devops/deployment.md` section 6, not this
+one. The revert restores the previous markup on the six affected
+screens, the previous catalogue strings and the eight runtime mirrors,
+the earlier unit/component/browser pins, the design-facts and DOM-diff
+decided content and notes, and the #563 living audit comment and
+evidence images with the previous assertions — the record returns to
+its refreshed #563 baseline at master `1195b9b` (`b1718bd`), where the
+eight gaps are recorded divergences. No configuration value arrives
+with the change, so the hotel's per-hotel configuration set is
+re-applied unchanged. What comes back is the pre-D-48 state: the
+accepted divergences recorded in #563 (merged clean-up list, table
+headers, `Tải lại` / `Ngưng bán`, qualified chip labels, nine-tab
+Onboarding shell, blank stay status strip, extra raw config rows, and
+the Manage headings absent) — the defect that forced the rework — and
+no stored data, booking, room, folio, or audit row is touched. The
+preserved decisions and app-required extras remain unchanged in both
+directions, and `docs/design/*` stays byte-identical.
+
+**Verification.** After the revert, on the restored bundle: open each
+affected screen at 1200px in VI and the affected EN copy — Manage shows
+the card `h3` groups without the numbered `h2` headings, Main shows
+the merged clean-up list, table headers, and `Tải lại` / `Ngưng bán`,
+Onboarding shows the nine-tab shell, Rooms shows the qualified chip
+labels, Stay shows the empty status strip, and Admin shows the extra
+live config rows with raw keys/JSON values — confirming the expected
+regression that identifies the revert; confirm the preserved decisions
+and extras still render (G-ST-1 role select, G-BK-1 DatePicker, D-29
+narrow band, sign-in gate/account disclosure/offline banner, app-only
+Manage/Bookings tabs, DailySheet line, Move room card, unknown-floor
+group, Rooms housekeeping buttons, wizard steps 2–4); run the app
+unit/component suites, lint, and build, and re-run the Playwright
+`browser-e2e`, design-facts, and DOM-diff suites against the reverted
+tree; run `script/catalogue-coverage-check.sh` and
+`script/markdown-link-check.sh`; run the health check and the
+end-to-end reservation check from `../devops/deployment.md` sections 3
+and 4. The change carries no runbook step and no data repair either
+way.
+
+**Record.** Add the rollback outcome here — date, commit range, the
+symptom that forced it, the revert reference, the verification result,
+and which of the eight gaps or preserved guards triggered it — and file
+the defect issue for whatever forced the revert. Because this note
+assumes no migration, no behaviour/API change, and no design-file
+edit, a rework that adds a new screen or route, a behaviour or contract
+change, a schema or migration, a new token or component family, or an
+owner board edit re-tiers the change per
+`../architecture/lld.md` section 43.6: the spec set is re-authored and
+the rollback note moves into that implementation PR.
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -559,3 +642,6 @@ Role: release-manager · AO session hotel-mgmt-1281
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1388
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1429

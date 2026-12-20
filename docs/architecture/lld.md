@@ -11484,3 +11484,422 @@ or rate-plan change; or a stale pin.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1379
+
+## 43. Desk UI 100% board parity (Refs #830)
+
+Tier **T2 confirmed**: reader-visible UI, copy, and layout parity only —
+no new subsystem, boundary, contract, schema, lifecycle, route,
+operation, request or response field, status set, error code, event,
+token, or print rule. Owner directive D-48 (2026-12-20) closes the eight
+app-vs-board gaps the refreshed #563 audit recorded at master `1195b9b`
+and supersedes the accepted-divergence dispositions recorded there for
+those eight gaps only: G-MG-1 (Manage numbered section `h2` headings),
+G-MN-1 (Main separate `Chờ kiểm tra` card), G-MN-2 (Main headerless
+two-cell stay rows), G-MN-3 (Main board copy `Làm mới` / `Phòng ngừng
+sử dụng`), G-OB-1 (Onboarding slim setup header `Thiết lập khách sạn`),
+G-RM-1 (Rooms bare chip labels), G-ST-2 (Stay conditional check-in
+status paragraph), and G-AD-2 (Admin curated three-row config summary).
+Every other recorded decision and app-required extra stands (D-48;
+product list in section 6.23). Product scope, catalogue table, UI
+contract delta, and guard/evidence requirements are
+`docs/product/desk-ui-design-rollout.md`
+[section 6.23](../product/desk-ui-design-rollout.md); done-conditions are
+`AC-PAR-1`..`AC-PAR-10` in
+`docs/product/acceptance-criteria.md` [section 36](../product/acceptance-criteria.md);
+the decision is D-48 in `docs/project/decision-log.md`; FR/NFR wording is
+`FR-PAR-1`..`FR-PAR-10` in
+`docs/requirements/mvp-requirements.md` [section 44](../requirements/mvp-requirements.md);
+guard mapping and the DOM-diff allowlist are the `qa-lead` handoff, the
+gate verdict is the `spec-reviewer`, and implementation is the `dev`
+handoff. This section records only the architect-owned delta: the
+intended tree deltas, the explicit technical no-change boundary, the
+two per-flow implementation diagrams with happy path and
+failure/rollback path (43.1–43.3), the supersede pointers and preserved
+decisions (43.4), the verification plan (43.5), and the maintain-with-code
+rule and re-tier trigger (43.6).
+
+Intended tree deltas (implementation PR; edge traces below cite the
+pre-change head, refreshed by the implementation per 43.6):
+
+```text
+app/src/App.vue              route-scoped slim setup header for /onboarding:
+                             reuse the shared teal bar styles, replace the
+                             shell-nav/tab row on that route with the setup label,
+                             keep the locale pill and account disclosure
+app/src/views/ManageView.vue three numbered h2 section headings above the card groups
+app/src/views/DeskView.vue   split Phòng cần dọn / Chờ kiểm tra cards, headerless
+                             two-cell stay rows, Main board copy
+app/src/views/RoomsView.vue  board-ready chip labels through shared desk.rooms.chip_* keys
+app/src/views/StayView.vue   render stay-checkin-status only when checkinStatus has text
+app/src/views/AdminView.vue  curated three-row config summary; drop otherConfigEntries
+messages/vi.json             changed/new keys from the PO 6.23 table, VI
+messages/en.json             same keys in EN, placeholder parity
+services/*/.../messages      runtime mirrors stay byte-identical to messages/en.json
+app/src/**/*.test.ts         updated component/restyle/shell guards
+app/e2e/design-facts.ts      updated decided content and Onboarding header/token handling
+app/e2e/design-facts.spec.ts updated assertions
+app/e2e/dom-diff.ts          updated Main/Rooms/Onboarding/Admin allowlist entries/notes
+docs/testing/dom-diff-allowlist.md  affected entries and evidence notes (qa-lead)
+docs/testing/evidence/563/   refreshed 1200px VI side-by-sides (EN where affected) + README
+#563 audit comment           refreshed living record and gap dispositions
+docs/architecture/hld.md, docs/architecture/lld.md, docs/README.md  this spec delta
+```
+
+Explicit no-change statements for this change. All of these are
+confirmed unchanged; the implementation PR must keep them unchanged:
+
+- **Operation surface.** No operation is added, removed, renamed, or
+  re-contracted. Every desk screen keeps its current reads and writes
+  in call order: Manage keeps its room-type/room/price reads and writes,
+  Main keeps `ListArrivalsDepartures`, `ListRoomsByState`, and the
+  housekeeping `UpdateRoomState` transitions, Rooms keeps its reads and
+  housekeeping actions, Stay keeps check-in/arrival-pick/move-room/
+  check-out/approval/refusal paths, and Admin keeps `GetHotelConfig`,
+  `UpdateHotelConfig`, user, and audit calls.
+- **Routes and navigation.** No route is added or removed; the router
+  table stays as today. No nav tab is added or removed: the nine-tab
+  list stays for every non-onboarding signed-in route and the D-29
+  narrow-band rule holds there. The Onboarding setup header is one
+  route-scoped presentation branch inside the existing signed-in shell
+  on the existing `/onboarding` route; the sign-in gate, session expiry
+  path, and offline banner are unchanged.
+- **Request and response fields, status set, errors.** No request or
+  response field, parameter, status code, error code, envelope token,
+  validation rule, refusal condition, or audit entry changes.
+- **Schema, migrations, data, lifecycle, events.** No entity, field,
+  table, column, index, migration, backfill, stored value, state
+  transition, or event changes; `docs/technical/schema.md` and
+  `docs/architecture/state-machine.md` are untouched.
+- **Services and contracts.** No file under `services/` or `contracts/`
+  changes; no per-service design note in `docs/architecture/services/`
+  changes; `docs/technical/api-spec.md` is untouched.
+- **Technical UI-fact contract.** `docs/technical/desk-ui-fact-schema.md`
+  stays `schemaVersion: 1` and untouched. Onboarding remains the
+  tab-less screen with the empty `nav` shape (no tabs in the design
+  board and no tab row rendered there); the setup header carries the
+  same `#0f4c47` header token the contract already records. The
+  consumer-side selector/hook updates (Onboarding header token source,
+  Main headerless two-cell rows, Rooms bare chip labels, Admin config
+  summary, Stay conditional status line) land in
+  `app/e2e/design-facts.ts` / `design-facts.spec.ts` and the DOM-diff
+  allowlist entries, not as a schema-field change.
+- **Tokens, component families, print.** Zero new tokens;
+  `app/src/theme/tokens.ts` is untouched. The `18px` `h2` value, teal
+  header, primary, ink, muted, card, border, radius, and 44px targets
+  come from the existing token set. No print route, template, or
+  document changes and print isolation holds.
+- **Data-load robustness.** Loading/empty/error/refusal states and the
+  existing retry paths keep their plain-word catalogue sentences and
+  behaviour; no read count, poll cadence, timeout, or error path
+  changes. The separate data-load robustness audit (#831) is out of
+  scope.
+
+### 43.1 Onboarding setup-header route branch (happy path)
+
+As-built at the spec head (pre-change): the signed-in shell renders one
+shared top bar for every route — `<nav data-testid="shell-nav">`
+(decided from `NAV_ITEMS`) with brand, the nine tab links, the locale
+pill, and the account disclosure
+(`app/src/App.vue:127` <!-- pin: shell-nav -->), then the `RouterView`
+content column (`app/src/App.vue:228` <!-- pin: RouterView -->). On
+`/onboarding` that shows the nine-tab bar; the owner board draws the
+slim setup header with the `Thiết lập khách sạn` label and no tabs
+(`docs/design/Onboarding.dc.html:3`, decoded board body line; the
+extractor reads no tab bar on this board). The wizard launch already
+recognises the route (`app/src/App.vue:348` <!-- pin: onboarding -->).
+
+The change adds one route-scoped template branch: when
+`route.name === 'onboarding'` the signed-in shell renders the slim setup
+header bar — `60px` teal `#0F4C47`, `padding: 0 24px`, `18px/700` label
+`Thiết lập khách sạn` / `Hotel setup` from the new catalogue key
+`desk.shell.setup_header` — and no `shell-nav` or tab row; the
+app-required locale pill and account disclosure stay at the right end of
+that bar so the signed-in owner can switch locale and sign out. Every
+other signed-in route keeps the nine-tab bar and the D-29 narrow-band
+spacing rule
+(`app/src/App.vue:2742-2751` <!-- pin: max-width: 1279px -->). The
+wizard document title, `560px` centered column, steps 1–4, progress
+formatting, validation, persistence, and step-1 copy are unchanged.
+
+```mermaid
+flowchart TD
+    A[Signed-in route renders in the shell  app/src/App.vue:125-229] --> B{Route name is onboarding?}
+    B -->|no: every other signed-in route| C[Shared nine-tab bar: brand, tabs, locale pill, account disclosure  app/src/App.vue:127-223]
+    B -->|yes: /onboarding| D[Slim setup header: 60px teal #0F4C47, padding 0 24px, 18px/700 desk.shell.setup_header label  app/src/App.vue:534-546]
+    D --> E[No shell-nav or tab row renders on /onboarding]
+    C --> F[Locale pill and account disclosure stay available at the right  app/src/App.vue:151-222]
+    E --> F
+    F --> G[RouterView renders the route view unchanged  app/src/App.vue:228]
+    G --> H[Onboarding wizard: 560px column, steps 1-4, validation, persistence unchanged  app/src/views/OnboardingView.vue:17]
+```
+
+Edge trace (every edge cites code):
+
+- A–B: the signed-in template branch is the `v-else` block
+  (`app/src/App.vue:125` <!-- pin: v-else -->); the route name is the
+  existing `useRoute()` value used by the nav and wizard launch
+  (`app/src/App.vue:348` <!-- pin: onboarding -->).
+- B–C: every non-onboarding route keeps the shared nav template
+  (`app/src/App.vue:127` <!-- pin: shell-nav -->) with the unchanged
+  nine-tab `NAV_ITEMS`
+  (`app/src/App.vue:266-276` <!-- pin: NAV_ITEMS -->) and the D-29
+  narrow-band spacing rule
+  (`app/src/App.vue:2742-2751` <!-- pin: max-width: 1279px -->).
+- B–D/E: the setup header reuses the shared teal bar values
+  (`app/src/App.vue:534-546` <!-- pin: #shell .shell-nav -->), with the
+  `#0F4C47` background
+  (`app/src/App.vue:539` <!-- pin: #0F4C47 -->), the `padding: 0 24px`
+  (`app/src/App.vue:542` <!-- pin: padding: 0 24px -->), and the
+  `height: 60px`
+  (`app/src/App.vue:543` <!-- pin: height: 60px -->). The branch
+  replaces the nav element on `/onboarding` with the setup label from
+  `desk.shell.setup_header`; the `shell-nav` element does not render, so
+  the design-facts and DOM-diff consumers see the tab-less shape the
+  contract already defines for Onboarding. The board's slim setup
+  header is `docs/design/Onboarding.dc.html:3`.
+- D–F / C–F: the locale pill `data-testid="locale-switcher"`
+  (`app/src/App.vue:153` <!-- pin: locale-switcher -->) and the account
+  disclosure (`.shell-session` at
+  `app/src/App.vue:188` <!-- pin: shell-session -->, trigger at
+  `app/src/App.vue:200` <!-- pin: shell-session-trigger -->, sign-out
+  handler at `app/src/App.vue:219` <!-- pin: onSignOut -->) render on
+  both header branches; no control, state, or behaviour is added.
+- F–G–H: the content column renders `RouterView`
+  (`app/src/App.vue:228` <!-- pin: RouterView -->); the wizard root is
+  the existing `onboarding-view`
+  (`app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view -->),
+  with the `560px` column rule at
+  `app/src/App.vue:1836` <!-- pin: onboarding-view -->. Steps 2–4 and
+  all wizard flows stay as specified in section 13.4.
+
+### 43.2 Admin curated three-row configuration summary (happy path)
+
+As-built at the spec head (pre-change): the configuration card renders
+the version row, a check-in row only when the entry is found, a
+check-out row only when the entry is found, and then one row per
+remaining live config entry under its raw key
+(`app/src/views/AdminView.vue:234` <!-- pin: admin-config-version -->,
+`app/src/views/AdminView.vue:240` <!-- pin: checkinEntry -->,
+`app/src/views/AdminView.vue:246` <!-- pin: checkoutEntry -->,
+`app/src/views/AdminView.vue:252` <!-- pin: otherConfigEntries -->).
+The rows come from the existing `GetHotelConfig` read
+(`app/src/views/AdminView.vue:586` <!-- pin: /v1/admin/GetHotelConfig -->),
+which stores `schemaVersion` and the formatted values map
+(`app/src/views/AdminView.vue:589` <!-- pin: configSchemaVersion -->,
+`app/src/views/AdminView.vue:590` <!-- pin: configEntries -->); the
+check-in/check-out entries are looked up from that map
+(`app/src/views/AdminView.vue:503` <!-- pin: checkinEntry -->,
+`app/src/views/AdminView.vue:506` <!-- pin: checkoutEntry -->) and the
+rest come from `otherConfigEntries`
+(`app/src/views/AdminView.vue:509` <!-- pin: otherConfigEntries -->).
+
+The change restores the board's curated summary and nothing else: the
+three rows render in board order — Config version (`schemaVersion`),
+Check-in time (`standardCheckinTime`), Check-out time
+(`standardCheckoutTime`) — through the existing
+`desk.admin.config_version_label`, `desk.admin.config_checkin_label`,
+and `desk.admin.config_checkout_label` keys, with no new key. A missing
+time value renders the plain missing placeholder `—` (never a raw key or
+an invented time). The raw-key loop and `otherConfigEntries` are
+removed, so no other live config entry and no raw camelCase key or JSON
+value renders in the card. The card heading, users/create/audit cards,
+role gate, loading/error states, and config reads/writes are unchanged.
+
+```mermaid
+flowchart TD
+    A[Admin signed in as owner or manager] --> B[refreshConfig posts GetHotelConfig with an empty body  app/src/views/AdminView.vue:583-588]
+    B -->|200 schemaVersion + values| C[Store schemaVersion and format the values map  app/src/views/AdminView.vue:589-593]
+    C --> D[Config card renders only the curated three rows in board order  app/src/views/AdminView.vue:228-264]
+    D --> E1[Config version: schemaVersion via desk.admin.config_version_label  app/src/views/AdminView.vue:234-237]
+    D --> E2[Check-in time: standardCheckinTime via desk.admin.config_checkin_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:240-243]
+    D --> E3[Check-out time: standardCheckoutTime via desk.admin.config_checkout_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:246-249]
+    E1 --> F[No other live config entry, raw camelCase key, or JSON value renders; other cards unchanged]
+    E2 --> F
+    E3 --> F
+```
+
+Edge trace (every edge cites code):
+
+- A–B: `refreshConfig`
+  (`app/src/views/AdminView.vue:583` <!-- pin: refreshConfig -->) posts
+  the existing `GetHotelConfig` read
+  (`app/src/views/AdminView.vue:586` <!-- pin: /v1/admin/GetHotelConfig -->)
+  with an empty body; the role gate and session path are unchanged.
+- B–C: a successful read stores `schemaVersion`
+  (`app/src/views/AdminView.vue:589` <!-- pin: configSchemaVersion -->)
+  and maps the `values` entries
+  (`app/src/views/AdminView.vue:590` <!-- pin: configEntries -->); no new
+  field, call, or write is added.
+- C–D: the config list container is `data-testid="admin-config-list"`
+  (`app/src/views/AdminView.vue:230` <!-- pin: admin-config-list -->);
+  the target keeps only the three curated rows inside it.
+- D–E1/E2/E3: the existing version row hook
+  (`app/src/views/AdminView.vue:234` <!-- pin: admin-config-version -->)
+  and label call
+  (`app/src/views/AdminView.vue:237` <!-- pin: config_version_label -->),
+  the check-in lookup
+  (`app/src/views/AdminView.vue:503` <!-- pin: checkinEntry -->) and
+  label call
+  (`app/src/views/AdminView.vue:243` <!-- pin: config_checkin_label -->),
+  and the check-out lookup
+  (`app/src/views/AdminView.vue:506` <!-- pin: checkoutEntry -->) and
+  label call
+  (`app/src/views/AdminView.vue:249` <!-- pin: config_checkout_label -->)
+  carry the three rows. The target renders all three rows in board order
+  and substitutes the plain missing placeholder `—` when a time is
+  absent rather than omitting the row or rendering a raw key.
+- D–F: the raw-key loop over `otherConfigEntries`
+  (`app/src/views/AdminView.vue:252` <!-- pin: otherConfigEntries -->)
+  and its support computed
+  (`app/src/views/AdminView.vue:509` <!-- pin: otherConfigEntries -->)
+  are removed, so no other config entry, raw camelCase key, or JSON
+  value renders. The card heading
+  (`app/src/views/AdminView.vue:210` <!-- pin: config_heading -->), the
+  users/create/audit cards, role gate, and loading/error states stay
+  unchanged.
+
+### 43.3 Failure and rollback paths
+
+```mermaid
+flowchart TD
+    F1[Onboarding: signed-out visitor on any route] --> G1[Existing sign-in gate renders unchanged; no setup header or tab row before sign-in  app/src/App.vue:30]
+    F2[Any screen: a read fails or an action is refused] --> G2[Existing plain-word loading, empty, error, or refusal state renders; retry path unchanged; no write queued]
+    F3[Admin: GetHotelConfig fails or session expires] --> G3[401 or signed-out session expires to the gate; other failures keep admin-config-error with the existing plain sentence  app/src/views/AdminView.vue:217, :596, :600]
+    F4[Admin: GetHotelConfig returns no check-in or check-out time] --> G4[Curated row stays in board order and shows the plain missing placeholder —; no raw key or JSON value]
+    R1[Rollback: revert the single implementation PR] --> R2[Shared nine-tab nav returns on /onboarding; previous Manage, Main, Rooms, Stay, and Admin markup and copy return]
+    R2 --> R3[Updated catalogue keys, tests, design-facts/DOM-diff pins, #563 record, and 1200px evidence revert together]
+    R3 --> R4[No schema, stored data, migration, API compatibility surface, or print output to undo]
+    G1 --> OK[Failure paths keep the parity-only change invisible to behaviour]
+    G2 --> OK
+    G3 --> OK
+    G4 --> OK
+```
+
+Edge trace (every edge cites code):
+
+- F1–G1: the single shell-owned sign-in gate renders on any signed-out
+  route (`app/src/App.vue:30` <!-- pin: !session.isSignedIn -->); the
+  setup header and nav live in the signed-in branch
+  (`app/src/App.vue:125` <!-- pin: v-else -->), so no pre-sign-in
+  surface changes.
+- F2–G2: the existing plain-word loading/empty/error/refusal flow states
+  keep their sentences and retry paths (LLD sections 11–13; BA 44.2 and
+  44.4); the parity change adds no read, poll, timeout, or error path
+  (data-load robustness is #831).
+- F3–G3: the config card error region is
+  `data-testid="admin-config-error"`
+  (`app/src/views/AdminView.vue:217` <!-- pin: admin-config-error -->);
+  the signed-out branch tests `isSignedOut`
+  (`app/src/views/AdminView.vue:596` <!-- pin: isSignedOut -->) and
+  expires to the gate; other failures set `configError` from
+  `errorMessage()`
+  (`app/src/views/AdminView.vue:600` <!-- pin: errorMessage -->). The
+  target curated rows never invent a value or render a raw key on
+  failure.
+- F4–G4: an absent check-in or check-out time renders the plain missing
+  placeholder `—` (PO 6.23 / `AC-PAR-8`); no other config entry renders.
+- R1–R4: reverting the single implementation PR returns the previous
+  markup and copy and reverts the catalogue keys, tests,
+  design-facts/DOM-diff assertions and allowlist entries, #563 record,
+  and evidence images together; no schema, stored data, migration, API
+  compatibility surface, or print output exists to undo. A red
+  design-facts or DOM-diff gate is not an accepted state: assertions and
+  allowlist entries are updated to pin the closed gaps, never deleted or
+  widened (`AC-PAR-10`, `FR-PAR-10`).
+
+### 43.4 Supersede pointers, preserved decisions, and technical contracts unchanged
+
+Supersede pointers:
+
+- `docs/product/desk-ui-design-rollout.md` section 6.23 and
+  `docs/product/acceptance-criteria.md` section 36 (`AC-PAR-1`..
+  `AC-PAR-10`) own scope, UI contract delta, and done-conditions;
+  `docs/requirements/mvp-requirements.md` section 44 (`FR-PAR-1`..
+  `FR-PAR-10`, no-change statements 44.2 and 44.4, diagram 44.5) owns
+  FR/NFR wording; D-48 in `docs/project/decision-log.md` records the
+  owner directive and supersedes the #563 accepted-divergence
+  dispositions for the eight gaps only. The earlier desk sections in
+  this document (sections 12–15, 19, 24) keep their historical records;
+  where an earlier #563 disposition or accepted extra conflicts with one
+  of the eight closed gaps, D-48 and PO 6.23 govern and this section is
+  the architect-side delta.
+- Preserved by the same change: G-ST-1 reviewer role select (#567),
+  G-BK-1 app-localized Book DatePicker (#581), G-SH-4/D-29 narrow nav
+  spacing (#648), G-BM-1/D-28 booking decisions (#648), G-SH-5 with
+  `docs/design/*` read-only and untouched, the sign-in gate and account
+  disclosure, the offline banner, the app-only Manage/Bookings tabs, the
+  DailySheet line, the Move room card (#647/D-27), the app-only
+  five-lane room board (its own `desk.board.lane_*` labels), the Main
+  room-map section, the unknown-floor group and Rooms housekeeping
+  buttons, wizard steps 2–4, and the recorded flow states.
+
+| Surface | Change | Evidence / owner |
+|---|---|---|
+| Operations, routes, nav tabs | None added, removed, or changed; `/onboarding` stays the same route with a route-scoped presentation branch | `app/src/router.ts` and `NAV_ITEMS` untouched; PO 6.23, `AC-PAR-9` |
+| Request/response fields, status set, error envelope | None | `contracts/**` and `docs/technical/api-spec.md` untouched |
+| Schema, migrations, stored data, lifecycle, events | None | `docs/technical/schema.md` and `docs/architecture/state-machine.md` untouched |
+| Services and per-service design notes | None | no file under `services/` or `docs/architecture/services/` changes |
+| Desk UI fact contract (`schemaVersion: 1`) | None; Onboarding stays the tab-less screen with the same header token | `docs/technical/desk-ui-fact-schema.md` untouched; consumer hooks/assertions live in `app/e2e/design-facts.ts`, `design-facts.spec.ts`, and `dom-diff.ts` |
+| Design tokens, component families, print | None; zero new tokens, print isolation holds | `app/src/theme/tokens.ts` untouched |
+| Owner design files | Read-only, byte-identical | `docs/design/*` untouched (G-SH-5) |
+
+### 43.5 Verification plan
+
+- **App unit/component/lint/build:**
+  `cd app && npm ci && npm run build && npm run lint && npm test` —
+  guards updated to pin Manage's numbered `h2` headings, Main's split
+  cards, headerless two-cell rows and board copy, Onboarding's setup
+  header, Rooms' bare chip labels, Stay's conditional status line,
+  Admin's three-row config summary, and every preserved decision/extra
+  (`AC-PAR-1`..`AC-PAR-9`, `FR-PAR-9`, `FR-PAR-10`).
+- **Design-facts and DOM-diff gates:**
+  `node tests/design-facts/extract-design-facts.mjs --out /tmp/design-facts`,
+  then the Playwright suites in `app/e2e/design-facts.spec.ts` and
+  `app/e2e/dom-diff.spec.ts` (the CI `design-facts` and `dom-diff` jobs
+  run them against the lab stack) — both gates stay in place and green,
+  assertions/allowlist entries updated to pin the closed gaps, no guard
+  deleted or weakened, and no screenshot/binary artifact introduced
+  (`AC-PAR-10`, `FR-PAR-10`).
+- **Catalogue and docs gates:** `script/catalogue-coverage-check.sh`
+  (EN/VI parity plus the eight runtime mirrors byte-identical to
+  `messages/en.json`), `script/markdown-link-check.sh` on the touched
+  docs, `script/doc-pin-check.sh` over the touched docs with
+  content-verified pins (every new pin annotated with its symbol keyword
+  and verified on disk), and `git diff --check`.
+- **Diff gates:** `docs/design/*` byte-identical; no diff under
+  `services/`, `contracts/`, `app/src/theme/tokens.ts`,
+  `app/src/router.ts`, `app/src/api/client.ts`,
+  `docs/technical/api-spec.md`, `docs/technical/schema.md`, or
+  `docs/technical/desk-ui-fact-schema.md`.
+- **Evidence refresh:** the affected `1200px` VI side-by-sides for Main,
+  Stay, Onboarding, Rooms, Admin, and app-only Manage are replaced in
+  the same PR (with EN captures where the changed copy is affected),
+  `docs/testing/evidence/563/README.md` is updated, and the #563 living
+  audit record and gap disposition table are refreshed (`AC-PAR-10`,
+  `FR-PAR-10`).
+
+### 43.6 Maintain-with-code and re-tier trigger
+
+The implementation PR refreshes every as-built `file:line` pin in this
+section and HLD section 34, and the matching `docs/README.md` rows, to
+the merged tree; `qa-lead` re-pins traceability rows and updates the
+DOM-diff allowlist entries under its own evidence rule. `dev-peer-review`
+treats these as findings like any drifted spec: a stale pin; any
+operation, route, nav-tab, request/response field, status set, schema
+table, lifecycle state, event, token, or print change; any service or
+contract change; editing `docs/design/*`; a guard deleted, skipped, or
+weakened; an allowlist entry widened or blanket-exempted; raw config
+keys or JSON values still rendered in Admin; a `shell-nav`/tab row still
+rendered on `/onboarding`; the setup header missing the locale pill or
+account disclosure; a missing time value hidden or invented instead of
+`—`; or an empty `stay-checkin-status` paragraph rendered in the idle
+check-in card.
+
+Re-tier trigger: adding or removing a route or nav tab, changing an
+operation, request/response field, status set, schema table, lifecycle
+state, token, or print output, or closing any #563 gap other than the
+eight listed is a new decision and spec delta, not this parity change.
+The data-load robustness audit (#831) is a separate issue.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1427
