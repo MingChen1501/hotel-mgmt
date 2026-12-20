@@ -1,0 +1,958 @@
+{
+  "capturedAt": "2026-12-20T10:23:08.874Z",
+  "baseUrl": "http://127.0.0.1:18085",
+  "seed": {
+    "hotelNameLength": 94,
+    "hotelName": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh",
+    "users": 25,
+    "auditEntries": 39,
+    "roomTypes": 6,
+    "roomTypeNameMax": 97,
+    "totalRooms": 50,
+    "roomStates": {
+      "occupied": 24,
+      "vacant-dirty": 10,
+      "vacant-clean": 5,
+      "vacant-inspected": 8,
+      "out-of-order": 3
+    },
+    "arrivals": 27,
+    "inHouse": 24,
+    "departures": 3,
+    "queryInHouse": 24,
+    "queryClosed": 3,
+    "defaultRangeBookings": 60,
+    "futureRangeBookings": 12,
+    "heavyFolio": {
+      "stayId": "e854e768-23a8-47ba-8374-87883e8995c1",
+      "guestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+      "guestId": "72b1029b-c5b9-4a50-8ddb-575276edbff9",
+      "roomNumber": "101",
+      "roomTypeName": "Standard Double",
+      "folioId": "1eb55541-cee5-4bfc-8d4d-7d51b3618a45",
+      "chargeLines": 38,
+      "paymentLines": 12,
+      "balanceMinor": 7785000
+    },
+    "today": "2026-12-20",
+    "ids": {
+      "heavyStayId": "e854e768-23a8-47ba-8374-87883e8995c1",
+      "heavyGuestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+      "longestInHouseGuestId": "22d53651-8545-43c7-924c-66679ba20637",
+      "longestInHouseGuestName": "Khách 01 Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dương Phạm Thanh Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dư",
+      "longestInHouseGuestLength": 190,
+      "standardRoomTypeId": "00000000-0000-0000-0000-000000000101",
+      "longRoomTypeId": "bc0e6f5a-c0f7-4880-b172-e06975848ad6",
+      "longRoomTypeName": "Phòng Deluxe Hướng Sông & Ban Công Riêng Kèm Bữa Sáng Buffet Cho Hai Người Lớn Và Trẻ Em",
+      "longPlanNames": [
+        "Giá Linh Hoạt Mùa Cao Điểm Cuối Tuần Có Bữa Sáng",
+        "Giá Đặt Sớm Tiết Kiệm Miễn Phí Huỷ Phòng",
+        "Corporate Negotiated Rate With Breakfast and Airport Shuttle",
+        "Gói Nghỉ Dưỡng Gia Đình Trọn Gói Cuối Tuần"
+      ],
+      "longStaffIdentity": "lab1435.staff.01.xxxxxxxxxxxxxxxxxxxxxxxx",
+      "longStaffSecret": "lab1435-staff-secret-01"
+    }
+  },
+  "locales": {
+    "vi": {
+      "locale": "vi",
+      "screens": {
+        "shell-nav": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 20053,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2217,
+          "layoutShifts": [
+            {
+              "value": 0.007590479340277777,
+              "startTime": 196
+            },
+            {
+              "value": 0.20545333333333332,
+              "startTime": 311
+            },
+            {
+              "value": 0.008684088888888889,
+              "startTime": 470
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 143,
+              "startTime": 35
+            }
+          ],
+          "navigationDurationMs": 195,
+          "domContentLoadedMs": 177
+        },
+        "main": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 20053,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2217,
+          "layoutShifts": [
+            {
+              "value": 0.007590479340277777,
+              "startTime": 196
+            },
+            {
+              "value": 0.20545333333333332,
+              "startTime": 311
+            },
+            {
+              "value": 0.008684088888888889,
+              "startTime": 470
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 143,
+              "startTime": 35
+            }
+          ],
+          "navigationDurationMs": 195,
+          "domContentLoadedMs": 177
+        },
+        "stay": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1030,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 71,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.013,
+          "layoutShifts": [
+            {
+              "value": 0.009078533333333333,
+              "startTime": 240
+            },
+            {
+              "value": 0.0010562729166666666,
+              "startTime": 252
+            },
+            {
+              "value": 0.0009969953125000001,
+              "startTime": 268
+            },
+            {
+              "value": 0.0009658711805555554,
+              "startTime": 285
+            },
+            {
+              "value": 0.0009135333333333333,
+              "startTime": 302
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 68,
+              "startTime": 20
+            }
+          ],
+          "navigationDurationMs": 90,
+          "domContentLoadedMs": 85
+        },
+        "rooms": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 4356,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0001,
+          "layoutShifts": [
+            {
+              "value": 0.00009166666666666667,
+              "startTime": 410
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 84,
+              "startTime": 13
+            }
+          ],
+          "navigationDurationMs": 99,
+          "domContentLoadedMs": 96
+        },
+        "book": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 94,
+              "startTime": 25
+            }
+          ],
+          "navigationDurationMs": 120,
+          "domContentLoadedMs": 116
+        },
+        "folio": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 2491,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 77,
+              "startTime": 14
+            }
+          ],
+          "navigationDurationMs": 93,
+          "domContentLoadedMs": 88
+        },
+        "admin": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 4484,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 71,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2357,
+          "layoutShifts": [
+            {
+              "value": 0.23572,
+              "startTime": 385
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 270,
+              "startTime": 47
+            }
+          ],
+          "navigationDurationMs": 321,
+          "domContentLoadedMs": 308
+        },
+        "manage": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 6073,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 72,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.084,
+          "layoutShifts": [
+            {
+              "value": 0.021792069444444444,
+              "startTime": 271
+            },
+            {
+              "value": 0.03218841701388889,
+              "startTime": 355
+            },
+            {
+              "value": 0.030047199999999996,
+              "startTime": 511
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 217,
+              "startTime": 29
+            },
+            {
+              "duration": 99,
+              "startTime": 393
+            }
+          ],
+          "navigationDurationMs": 259,
+          "domContentLoadedMs": 239
+        },
+        "bookings": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 10666,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 71,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0226,
+          "layoutShifts": [
+            {
+              "value": 0.003699395833333333,
+              "startTime": 197
+            },
+            {
+              "value": 0.000287328125,
+              "startTime": 220
+            },
+            {
+              "value": 0.0002714024305555555,
+              "startTime": 225
+            },
+            {
+              "value": 0.00025931024305555556,
+              "startTime": 234
+            },
+            {
+              "value": 0.0005131475694444445,
+              "startTime": 269
+            },
+            {
+              "value": 0.017568555555555556,
+              "startTime": 369
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 139,
+              "startTime": 30
+            }
+          ],
+          "navigationDurationMs": 174,
+          "domContentLoadedMs": 166
+        },
+        "print": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 5968,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 74,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 129,
+              "startTime": 45
+            },
+            {
+              "duration": 161,
+              "startTime": 423
+            }
+          ],
+          "navigationDurationMs": 177,
+          "domContentLoadedMs": 170
+        },
+        "onboarding": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 95,
+              "startTime": 75
+            }
+          ],
+          "navigationDurationMs": 171,
+          "domContentLoadedMs": 169,
+          "configReads": 3
+        },
+        "onboarding-step2": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 95,
+              "startTime": 75
+            }
+          ],
+          "navigationDurationMs": 171,
+          "domContentLoadedMs": 169
+        }
+      },
+      "errors": []
+    },
+    "en": {
+      "locale": "en",
+      "screens": {
+        "shell-nav": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 20010,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2226,
+          "layoutShifts": [
+            {
+              "value": 0.006781116319444444,
+              "startTime": 156
+            },
+            {
+              "value": 0.0016743107638888888,
+              "startTime": 174
+            },
+            {
+              "value": 0.20545333333333332,
+              "startTime": 276
+            },
+            {
+              "value": 0.008684088888888889,
+              "startTime": 480
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 112,
+              "startTime": 25
+            },
+            {
+              "duration": 64,
+              "startTime": 408
+            }
+          ],
+          "navigationDurationMs": 155,
+          "domContentLoadedMs": 136
+        },
+        "main": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 20010,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2226,
+          "layoutShifts": [
+            {
+              "value": 0.006781116319444444,
+              "startTime": 156
+            },
+            {
+              "value": 0.0016743107638888888,
+              "startTime": 174
+            },
+            {
+              "value": 0.20545333333333332,
+              "startTime": 276
+            },
+            {
+              "value": 0.008684088888888889,
+              "startTime": 480
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 112,
+              "startTime": 25
+            },
+            {
+              "duration": 64,
+              "startTime": 408
+            }
+          ],
+          "navigationDurationMs": 155,
+          "domContentLoadedMs": 136
+        },
+        "stay": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0074,
+          "layoutShifts": [
+            {
+              "value": 0.0016636912760416666,
+              "startTime": 94
+            },
+            {
+              "value": 0.0018412666666666666,
+              "startTime": 245
+            },
+            {
+              "value": 0.0010467569444444443,
+              "startTime": 254
+            },
+            {
+              "value": 0.0010065359375000002,
+              "startTime": 268
+            },
+            {
+              "value": 0.0009515972222222222,
+              "startTime": 285
+            },
+            {
+              "value": 0.0009230493055555555,
+              "startTime": 302
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 68,
+              "startTime": 23
+            }
+          ],
+          "navigationDurationMs": 93,
+          "domContentLoadedMs": 88
+        },
+        "rooms": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 4486,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0018,
+          "layoutShifts": [
+            {
+              "value": 0.001677447482638889,
+              "startTime": 107
+            },
+            {
+              "value": 0.00008580000000000001,
+              "startTime": 434
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 81,
+              "startTime": 15
+            },
+            {
+              "duration": 51,
+              "startTime": 373
+            }
+          ],
+          "navigationDurationMs": 98,
+          "domContentLoadedMs": 95
+        },
+        "book": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0053,
+          "layoutShifts": [
+            {
+              "value": 0.005285621158854167,
+              "startTime": 127
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 87,
+              "startTime": 19
+            }
+          ],
+          "navigationDurationMs": 108,
+          "domContentLoadedMs": 102
+        },
+        "folio": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 2491,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 249,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0017,
+          "layoutShifts": [
+            {
+              "value": 0.0016701284722222222,
+              "startTime": 89
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 72,
+              "startTime": 11
+            }
+          ],
+          "navigationDurationMs": 87,
+          "domContentLoadedMs": 80
+        },
+        "admin": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 4484,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 248,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.2374,
+          "layoutShifts": [
+            {
+              "value": 0.0016568807291666666,
+              "startTime": 93
+            },
+            {
+              "value": 0.23572,
+              "startTime": 127
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 76,
+              "startTime": 13
+            }
+          ],
+          "navigationDurationMs": 91,
+          "domContentLoadedMs": 87
+        },
+        "manage": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 6073,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 248,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0669,
+          "layoutShifts": [
+            {
+              "value": 0.010119127083333334,
+              "startTime": 105
+            },
+            {
+              "value": 0.001653221223958333,
+              "startTime": 109
+            },
+            {
+              "value": 0.03441015,
+              "startTime": 133
+            },
+            {
+              "value": 0.02068806875,
+              "startTime": 255
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 85,
+              "startTime": 14
+            },
+            {
+              "duration": 76,
+              "startTime": 150
+            }
+          ],
+          "navigationDurationMs": 102,
+          "domContentLoadedMs": 95
+        },
+        "bookings": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 10666,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 247,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0283,
+          "layoutShifts": [
+            {
+              "value": 0.008680850694444445,
+              "startTime": 179
+            },
+            {
+              "value": 0.0009142359374999999,
+              "startTime": 229
+            },
+            {
+              "value": 0.0186703375,
+              "startTime": 366
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 109,
+              "startTime": 44
+            }
+          ],
+          "navigationDurationMs": 158,
+          "domContentLoadedMs": 152
+        },
+        "print": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 5968,
+          "clipped": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 248,
+              "overflowX": "hidden"
+            }
+          ],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0.0016,
+          "layoutShifts": [
+            {
+              "value": 0.0016495416666666666,
+              "startTime": 115
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 79,
+              "startTime": 21
+            },
+            {
+              "duration": 100,
+              "startTime": 260
+            }
+          ],
+          "navigationDurationMs": 102,
+          "domContentLoadedMs": 98
+        },
+        "onboarding": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 98,
+              "startTime": 83
+            }
+          ],
+          "navigationDurationMs": 182,
+          "domContentLoadedMs": 180,
+          "configReads": 3
+        },
+        "onboarding-step2": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "clipped": [],
+          "overflowVisible": [],
+          "offscreen": [],
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 98,
+              "startTime": 83
+            }
+          ],
+          "navigationDurationMs": 182,
+          "domContentLoadedMs": 180
+        }
+      },
+      "errors": []
+    }
+  }
+}

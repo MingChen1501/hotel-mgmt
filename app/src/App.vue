@@ -528,6 +528,11 @@ export default defineComponent({
     color: #1B2B2A;
     background: #F4F6F5;
     min-height: 100vh;
+    /* Data-load robustness (#831): long guest, room-type, rate-plan,
+       and charge names (including unbroken tokens) must wrap inside
+       their cards/tables instead of widening a grid track or pushing
+       the page past the 1200px desk viewport. */
+    overflow-wrap: anywhere;
   }
 
   /* Keyboard focus is always visible (NFR-DSP-2): 2px teal
@@ -750,6 +755,7 @@ export default defineComponent({
     border-radius: 12px;
     background: #FFFFFF;
     box-shadow: none;
+    min-width: 0;
   }
 
   #shell .desk-cards .p-card-body {
@@ -757,6 +763,7 @@ export default defineComponent({
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
   }
 
   #shell .desk-cards .p-card-caption,
@@ -814,6 +821,8 @@ export default defineComponent({
     font-size: 15px;
     min-height: 44px;
     box-sizing: border-box;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell .desk-cards li:last-child {
@@ -831,6 +840,42 @@ export default defineComponent({
     background: #0F766E;
     color: #FFFFFF;
     font-weight: 600;
+    flex: 0 0 auto;
+  }
+
+  /* Main app-only five-lane room board and room-map (Refs #371, #479,
+     #491; heavy-data robustness #831): keep the five lanes side by side
+     and the floor cards in the same six-column shared grid as the Rooms
+     screen, with zero-minimum grid items so long room-type/guest names
+     wrap instead of stretching the page. */
+  #shell [data-testid="desk-board"] {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+
+  #shell [data-testid="desk-board"] section {
+    min-width: 0;
+  }
+
+  #shell [data-testid="desk-board"] li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #shell [data-testid="desk-roommap"] .rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+
+  #shell [data-testid="desk-roommap"] .p-card {
+    min-width: 0;
+  }
+
+  #shell [data-testid="desk-roommap"] .p-card-body {
+    min-width: 0;
   }
 
   /* Book screen (Refs #544; v2 board): pixel-faithful to
@@ -1186,6 +1231,10 @@ export default defineComponent({
     align-items: start;
   }
 
+  #shell .folio-layout > * {
+    min-width: 0;
+  }
+
   #shell [data-testid="folio-open-card"].p-card,
   #shell [data-testid="folio-charges-card"].p-card,
   #shell [data-testid="folio-payments-card"].p-card {
@@ -1244,10 +1293,18 @@ export default defineComponent({
     border-top: 1px solid #EEF1F0;
     font-size: 15px;
     color: #1B2B2A;
+    min-width: 0;
+  }
+
+  #shell [data-testid="folio-view"] .folio-line span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell [data-testid="folio-view"] .folio-line strong {
     font-weight: 700;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   #shell [data-testid="folio-view"] .folio-empty {
@@ -1348,6 +1405,31 @@ export default defineComponent({
     gap: 20px;
   }
 
+  /* Data-load robustness (#831): long hotel/audit strings wrap inside
+     the shell cards; the Print screen's open-stay select is bounded to
+     its column instead of expanding to the longest guest option. */
+  #shell [data-testid="print-view"] label {
+    display: block;
+    font-size: 14px;
+    color: #1B2B2A;
+  }
+
+  #shell [data-testid="print-view"] label input,
+  #shell [data-testid="print-view"] label select,
+  #shell [data-testid="print-view"] label .p-inputtext {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    box-sizing: border-box;
+    font: inherit;
+  }
+
+  #shell [data-testid="print-view"] table {
+    width: 100%;
+  }
+
   #shell .admin-grid-top {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
@@ -1426,6 +1508,25 @@ export default defineComponent({
     border-top: 1px solid #EEF1F0;
     font-size: 15px;
     color: #1B2B2A;
+    min-width: 0;
+  }
+
+  #shell [data-testid="admin-view"] .admin-row > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  #shell [data-testid="admin-view"] .admin-row > span:last-child {
+    flex: 0 0 auto;
+  }
+
+  #shell [data-testid="admin-view"] .admin-row select {
+    flex: 0 0 auto;
+  }
+
+  #shell [data-testid="admin-view"] .admin-row .p-button {
+    flex: 0 0 auto;
   }
 
   #shell [data-testid="admin-view"] .admin-row strong {
@@ -1703,6 +1804,10 @@ export default defineComponent({
     gap: 12px;
   }
 
+  #shell .rooms-grid > * {
+    min-width: 0;
+  }
+
   /* Room cards keep their PrimeVue Card hooks (logic carrier
      only): the tint carries the status, the stock fill, border,
      shadow, and padding are gone, and the body is the design
@@ -1741,6 +1846,7 @@ export default defineComponent({
     gap: 6px;
     min-height: 104px;
     box-sizing: border-box;
+    min-width: 0;
   }
 
   #shell [data-testid="rooms-view"] .room-card .p-card-caption,
@@ -1753,6 +1859,11 @@ export default defineComponent({
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    min-width: 0;
+  }
+
+  #shell [data-testid="rooms-view"] .room-card-head .p-tag {
+    flex: 0 0 auto;
   }
 
   #shell [data-testid="rooms-view"] .room-card-number {
@@ -1801,12 +1912,16 @@ export default defineComponent({
     font-size: 13px;
     color: #3B4A48;
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell [data-testid="rooms-view"] .room-card-note {
     font-size: 14px;
     color: #1B2B2A;
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   /* Onboarding wizard (Refs #542): pixel-faithful to the v2
@@ -2270,12 +2385,16 @@ export default defineComponent({
     border-top: 1px solid #EEF1F0;
     font-size: 15px;
     color: #1B2B2A;
+    min-width: 0;
   }
 
   #shell [data-testid="manage-view"] .manage-row-main {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell [data-testid="manage-view"] .manage-row-meta {
@@ -2287,6 +2406,15 @@ export default defineComponent({
     display: grid;
     grid-template-columns: minmax(120px, 1fr) 120px minmax(160px, 1fr) auto;
     justify-content: initial;
+  }
+
+  #shell [data-testid="manage-view"] .manage-room-row > * {
+    min-width: 0;
+  }
+
+  #shell [data-testid="manage-view"] .manage-room-row select,
+  #shell [data-testid="manage-view"] .manage-room-row .p-inputtext {
+    max-width: 100%;
   }
 
   #shell [data-testid="manage-view"] .manage-room-number {
@@ -2363,6 +2491,7 @@ export default defineComponent({
     background: #FFFFFF;
     color: #0F766E;
     font-weight: 600;
+    flex: 0 0 auto;
   }
 
   #shell [data-testid="manage-view"] .manage-hint,
@@ -2631,6 +2760,12 @@ export default defineComponent({
     border-top: 1px solid #EEF1F0;
     font-size: 15px;
     color: #1B2B2A;
+    min-width: 0;
+  }
+
+  #shell [data-testid="bookings-view"] .bookings-row > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell [data-testid="bookings-view"] .bookings-row-head {
@@ -2665,6 +2800,10 @@ export default defineComponent({
     font-weight: 600;
     text-align: left;
     cursor: pointer;
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   /* A cancelled or no-show row reads as inactive at a glance: its value
@@ -2737,6 +2876,8 @@ export default defineComponent({
 
   #shell [data-testid="bookings-view"] .bookings-detail-line dd {
     margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   #shell [data-testid="bookings-view"] .bookings-detail-error {

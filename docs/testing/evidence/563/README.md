@@ -183,6 +183,29 @@ do not drift.
   (29/29; observed counts in `docs/testing/dom-diff-allowlist.md`
   board-parity note) gates passed against isolated `hotel-lab-1433`;
   `docs/design/*` is byte-identical.
+- **2026-12-20 #831 heavy-data layout-robustness refresh.** The
+  data-load audit (#831) fixed layout breaks that appeared when long
+  guest/room-type/rate names and long lists rendered at 1200px: long
+  unbroken text now wraps inside cards/tables (no horizontal page
+  overflow), the Main room board and room map use their shared
+  five-lane/six-column grids, the Folio `1fr 1fr` columns stay equal
+  with long titles, the Admin and Manage row actions no longer shrink
+  or clip, and the Print stay select stays bounded to its column.
+  Affected #563 images were re-captured on isolated
+  `hotel-lab-1435-gates` (proxy host port 18086, guard-checked, example
+  seed through the public contract matching the #829/#830 discipline:
+  `Standard Double` / `Deluxe` / `Suite`, rooms
+  `101`/`102`/`201`/`202`/`203`/`301`/`302`, in-house `Lê Minh` in
+  `P.202` with `3.600.000 đ` charge / `1.800.000 đ` cash payment,
+  in-house `Nguyễn Văn An` in `P.201`, `Trần Thu Hà` checked out today
+  from `P.301`, `302` out of order with block note, rate plan
+  `Giá chuẩn`, manager account; `down -v` after capture) at 1200px in
+  `vi` and `en`: refreshed `side-by-side-Main-{vi,en}.png`,
+  `side-by-side-Rooms-{vi,en}.png`, `side-by-side-Folio-{vi,en}.png`,
+  `side-by-side-Admin-{vi,en}.png`, `manage-{vi,en}.png`, and
+  `bookings-vi.png`. The full heavy-data audit evidence lives in
+  `docs/testing/evidence/831/`; the design halves are the unchanged
+  owner boards and `docs/design/*` stays byte-identical.
 
 ## Images
 
@@ -190,24 +213,24 @@ do not drift.
 |---|---|---|---|
 | Shell/nav | [side-by-side-shell-nav-vi.png](side-by-side-shell-nav-vi.png) | 2420×60 | Design's 60px single row with seven tabs vs the current nine-tab app row (`Quản lý` after `Rooms`, `Sổ đặt phòng` after `Book`), compact `VI \| EN` pill, account disclosure, brand truncated to `Lab 1…` at 1200px under D-29; `G-SH-1`…`G-SH-5` |
 | Sign-in gate | [app-signin-gate-vi.png](app-signin-gate-vi.png) | 1200×1000 | App-only gate state; `G-SH-3` fixed (#571), re-captured 2026-12-20 unchanged |
-| Main | [side-by-side-Main-vi.png](side-by-side-Main-vi.png) | 2420×3610 | Refreshed 2026-12-20 (#830): separate `Phòng cần dọn` / `Chờ kiểm tra` / `Phòng ngừng sử dụng` cards, headerless two-cell stay rows, `Làm mới` copy, bare room-map chips, room board, room map, DailySheet line; `G-MN-1`…`G-MN-4` closed/preserved |
-| Main (EN) | [side-by-side-Main-en.png](side-by-side-Main-en.png) | 2420×3586 | 2026-12-20 #830 EN copy capture: `Refresh` / `Rooms out of service`, separate awaiting-inspection card, headerless rows, bare chips |
+| Main | [side-by-side-Main-vi.png](side-by-side-Main-vi.png) | 2420×2474 | Refreshed 2026-12-20 (#830, #831): separate `Phòng cần dọn` / `Chờ kiểm tra` / `Phòng ngừng sử dụng` cards, headerless two-cell stay rows, `Làm mới` copy, bare room-map chips, five-lane room board, six-column room map, DailySheet line; `G-MN-1`…`G-MN-4` closed/preserved |
+| Main (EN) | [side-by-side-Main-en.png](side-by-side-Main-en.png) | 2420×2465 | 2026-12-20 #830/#831 EN capture: `Refresh` / `Rooms out of service`, separate awaiting-inspection card, headerless rows, bare chips, five-lane board, six-column room map |
 | Stay | [side-by-side-Stay-vi.png](side-by-side-Stay-vi.png) | 2420×1032 | Refreshed 2026-12-20 (#830): no blank status strip under Check in (`G-ST-2` closed); two-panel check-in/check-out plus additive `Chuyển phòng` / `Move room` card (#647, D-27); reviewer role select `G-ST-1` preserved; current nine-tab shell |
 | Onboarding | [side-by-side-Onboarding-vi.png](side-by-side-Onboarding-vi.png) | 2420×1032 | Refreshed 2026-12-20 (#830): Step-1 setup wizard on the unconfigured state with the slim `Thiết lập khách sạn` setup header, locale pill, and account disclosure; `G-OB-1` closed |
 | Onboarding (EN) | [side-by-side-Onboarding-en.png](side-by-side-Onboarding-en.png) | 2420×1032 | 2026-12-20 #830 EN setup-header capture (`Hotel setup`) |
-| Rooms | [side-by-side-Rooms-vi.png](side-by-side-Rooms-vi.png) | 2420×1032 | Refreshed 2026-12-20 (#830): bare status chips (`Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng sử dụng`), floor groups, floorless group; `G-RM-1` closed, `G-RM-2` dynamic |
-| Rooms (EN) | [side-by-side-Rooms-en.png](side-by-side-Rooms-en.png) | 2420×1032 | 2026-12-20 #830 EN bare-chip capture (`Ready`, `Occupied`, `Needs cleaning`, `Awaiting inspection`, `Out of service`) |
+| Rooms | [side-by-side-Rooms-vi.png](side-by-side-Rooms-vi.png) | 2420×1016 | Refreshed 2026-12-20 (#830, #831): bare status chips (`Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng sử dụng`), floor groups, floorless group; `G-RM-1` closed, `G-RM-2` dynamic |
+| Rooms (EN) | [side-by-side-Rooms-en.png](side-by-side-Rooms-en.png) | 2420×1016 | 2026-12-20 #830/#831 EN bare-chip capture (`Ready`, `Occupied`, `Needs cleaning`, `Awaiting inspection`, `Out of service`) |
 | Book | [side-by-side-Book-vi.png](side-by-side-Book-vi.png) | 2420×1032 | Booking form with guest found and a two-night quote; app-localized PrimeVue DatePickers (`22/12/2026` / `24/12/2026`), VND quote rows, guest status line, current nine-tab shell; `G-BK-1`, `G-BK-2`, `G-BK-3` |
 | Book (EN) | [side-by-side-Book-en.png](side-by-side-Book-en.png) | 2420×1016 | Earlier #581 EN locale-pair evidence (not part of the 2026-12-20 VI refresh): pickers read `mm/dd/yyyy` under a `vi-VN` browser |
 | Book picker (VI) | [book-datepicker-vi.png](book-datepicker-vi.png) | 1200×1016 | Earlier #581 opened arrival calendar in VI under an `en-US` browser — `Tháng 12 2026`, `T2`…`CN` |
 | Book picker (EN) | [book-datepicker-en.png](book-datepicker-en.png) | 1200×1016 | Earlier #581 opened arrival calendar in EN under a `vi-VN` browser — `December 2026`, `S`…`S` |
-| Folio | [side-by-side-Folio-vi.png](side-by-side-Folio-vi.png) | 2420×1032 | Folio opened from the list-backed in-house stay select (`Lê Minh · P.202`), charges title `Khoản phí · Lê Minh · P.202`, `3.600.000 đ` charges / `1.800.000 đ` payment / `1.800.000 đ` balance; `G-FO-1`, `G-FO-2` |
-| Folio (EN) | [side-by-side-Folio-en.png](side-by-side-Folio-en.png) | 2420×1016 | Earlier #582 EN locale-pair evidence (not part of the 2026-12-20 VI refresh): list-backed stay select in EN |
-| Admin | [side-by-side-Admin-vi.png](side-by-side-Admin-vi.png) | 2420×1032 | Refreshed 2026-12-20 (#830): users, create form, curated three-row config summary (`Phiên bản cấu hình`, `Giờ nhận phòng`, `Giờ trả phòng`), catalogue-worded audit rows with short desk times; `G-AD-1` preserved, `G-AD-2` closed |
-| Admin (EN) | [side-by-side-Admin-en.png](side-by-side-Admin-en.png) | 2420×1032 | 2026-12-20 #830 EN three-row config summary (`Config version`, `Check-in time`, `Check-out time`) |
-| Manage | [manage-vi.png](manage-vi.png) | 1200×2275 | Refreshed 2026-12-20 (#830) app-only 1200px VI capture of the approved team-owned `RoomsRates.dc.md` screen (`/app/manage`): numbered `1. Loại phòng` / `2. Phòng và tầng` / `3. Giá theo ngày` h2 headings above the card groups, floor grouping with floorless room, nightly grid with stored prices and one `chưa có giá` cell; `G-MG-1` closed |
-| Manage (EN) | [manage-en.png](manage-en.png) | 1200×2275 | 2026-12-20 #830 EN capture with `1. Room types` / `2. Rooms and floors` / `3. Nightly prices` headings |
-| Bookings | [bookings-vi.png](bookings-vi.png) | 1200×1032 | App-only 1200px VI capture of the read-only booking register (`/app/bookings`, D-28 / #648): range filter, three booking rows, selected row read-back detail; no owner design board exists |
+| Folio | [side-by-side-Folio-vi.png](side-by-side-Folio-vi.png) | 2420×1016 | Refreshed 2026-12-20 (#831): Folio opened from the list-backed in-house stay select (`Lê Minh · P.202`), charges title `Khoản phí · Lê Minh · P.202`, `3.600.000 đ` charges / `1.800.000 đ` payment / `1.800.000 đ` balance; `G-FO-1`, `G-FO-2` |
+| Folio (EN) | [side-by-side-Folio-en.png](side-by-side-Folio-en.png) | 2420×1016 | Refreshed 2026-12-20 (#831): list-backed stay select and equal folio columns in EN |
+| Admin | [side-by-side-Admin-vi.png](side-by-side-Admin-vi.png) | 2420×1243 | Refreshed 2026-12-20 (#830, #831): users, create form, curated three-row config summary (`Phiên bản cấu hình`, `Giờ nhận phòng`, `Giờ trả phòng`), catalogue-worded audit rows with short desk times; `G-AD-1` preserved, `G-AD-2` closed |
+| Admin (EN) | [side-by-side-Admin-en.png](side-by-side-Admin-en.png) | 2420×1243 | 2026-12-20 #830/#831 EN three-row config summary (`Config version`, `Check-in time`, `Check-out time`) |
+| Manage | [manage-vi.png](manage-vi.png) | 1200×2118 | Refreshed 2026-12-20 (#830, #831) app-only 1200px VI capture of the approved team-owned `RoomsRates.dc.md` screen (`/app/manage`): numbered `1. Loại phòng` / `2. Phòng và tầng` / `3. Giá theo ngày` h2 headings above the card groups, floor grouping with floorless room; `G-MG-1` closed |
+| Manage (EN) | [manage-en.png](manage-en.png) | 1200×2118 | 2026-12-20 #830/#831 EN capture with `1. Room types` / `2. Rooms and floors` / `3. Nightly prices` headings |
+| Bookings | [bookings-vi.png](bookings-vi.png) | 1200×1024 | Refreshed 2026-12-20 (#831) app-only 1200px VI capture of the read-only booking register (`/app/bookings`, D-28 / #648): range filter, booking rows, selected row read-back detail; no owner design board exists |
 
 ## Living record
 
@@ -244,4 +267,4 @@ relaxation of the "audit issues carry no product code" rule in a
 the audit comment's change log carries the matching dated row.
 
 <!-- ao-role: dev -->
-Role: dev · AO session hotel-mgmt-1433
+Role: dev · AO session hotel-mgmt-1435
