@@ -113,13 +113,6 @@ Out:
   row, a per-night grid, and a range-entry row. Cards, rows, buttons,
   inputs, selects, and status chips follow the existing token set — the
   screen adds none.
-- **Section headings.** Since #830 (D-48; rollout spec section 6.23,
-  `AC-PAR-1`) each card group sits under the board's numbered `h2`
-  heading at the shared `18px` h2 value: `1. Loại phòng` /
-  `1. Room types` (section A), `2. Phòng và tầng` / `2. Rooms and
-  floors` (section B), and `3. Giá theo ngày` / `3. Nightly prices`
-  (section C). The card `h3` headings stay; the headings add no new
-  token or behaviour.
 
 ## 4. Section A — room types
 
@@ -286,6 +279,13 @@ state is implied and left unworded.
   destination, the sign-in gate, and the print surfaces keep their
   current behaviour. The shell's shrink rule still holds with eight
   tabs: the brand is the only shrinkable item.
+- **Section headings.** Since #830 (D-48; rollout spec section 6.23,
+  `AC-PAR-1`) each card group sits under the board's numbered `h2`
+  heading at the shared `18px` h2 value: `1. Loại phòng` /
+  `1. Room types` (section A), `2. Phòng và tầng` / `2. Rooms and
+  floors` (section B), and `3. Giá theo ngày` / `3. Nightly prices`
+  (section C). The card `h3` headings stay; the headings add no new
+  token or behaviour.
 - **Component mapping per pattern.** Cards, rows, buttons, inputs,
   selects, and status chips follow the existing token set and the
   standing PrimeVue-as-logic-carrier rule (a component keeps its
