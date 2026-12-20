@@ -210,8 +210,8 @@ docs and plans, not gated specs.
 | Pilot exit checklist | `operations/pilot-exit-checklist.md` | active | `release-manager` | per-sale runbook walkthrough record and pilot exit checklist (Closes #153) |
 | POC demo checklist | `operations/demo-poc-checklist.md` | active | `release-manager` | owner-runnable demo pass/fail checklist with sign-off (Closes #185; the three per-sale secrets the demo carries, Refs #638) |
 | Incident response | `operations/incident-response.md` | stub (not needed yet) | `release-manager` | incident roles, severity, and response flow |
-| Release notes | `release/release-notes.md` | active | `release-manager` | per-release change entries: staff-visible effect, install/upgrade delta, rollback pointer, evidence state (Refs #646, #647, #631, #632, #634, #638, #774, #830) |
-| Rollback | `release/rollback.md` | active | `release-manager` | per-change rollback notes and the decision/verification/record rules around them (Refs #646, #647, #631, #632, #634, #638, #774, #830) |
+| Release notes | `release/release-notes.md` | active | `release-manager` | per-release change entries: staff-visible effect, install/upgrade delta, rollback pointer, evidence state (Refs #646, #647, #631, #632, #634, #638, #774, #830, #831) |
+| Rollback | `release/rollback.md` | active | `release-manager` | per-change rollback notes and the decision/verification/record rules around them (Refs #646, #647, #631, #632, #634, #638, #774, #830, #831) |
 
 ## Project
 
