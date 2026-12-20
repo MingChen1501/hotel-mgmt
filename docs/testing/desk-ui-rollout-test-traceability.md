@@ -48,6 +48,16 @@ DOM-vs-design gate rules — including the Admin-board deferral —
 live in `docs/testing/dom-diff-allowlist.md` and
 `docs/testing/desk-restyle-test-traceability.md`, not here.
 
+Board-parity supersession note (Refs #830, D-48): the 2026-12-20
+owner directive closes the eight app-vs-board gaps recorded in the
+refreshed #563 audit (G-MG-1, G-MN-1, G-MN-2, G-MN-3, G-OB-1, G-RM-1,
+G-ST-2, G-AD-2) and supersedes the accepted-divergence dispositions
+recorded there for those eight surfaces only. The updated layout/copy
+guard obligations live in `desk-ui-parity-test-traceability.md`
+(`G-PAR-1`–`G-PAR-10`, `AC-PAR-1`..`AC-PAR-10`); every rollout
+condition below keeps its existing flow/behaviour meaning, and every
+preserved decision or app-required extra stands unchanged.
+
 ## 1. Scope and no-change statements
 
 - Presentation plus narrowly-scoped screen behaviour only. The

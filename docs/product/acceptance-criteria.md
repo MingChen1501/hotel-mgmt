@@ -823,7 +823,12 @@ only, and the quote/folio renders follow that display decision. The
 open folio's guest and room context in the charges-card title is
 likewise decided by AC-DSK-14 (#568, rollout spec section 6.9): the
 Folio restyle covers layout and tokens, and the title composition
-follows that decision.
+follows that decision. Board-parity refresh (Refs #830, D-48; rollout
+spec section 6.23): the eight app-vs-board gaps recorded in the
+refreshed #563 audit are closed by `AC-PAR-1`..`AC-PAR-10` in
+[section 36](acceptance-criteria.md), which re-baseline the related
+Main, Rooms, Onboarding, and Stay clauses below; the other recorded
+divergences and extras stand.
 
 - AC-RST-1 — Given staff are signed in on any desk surface, when
   they look at the shell, then the teal header shows the
@@ -836,9 +841,11 @@ follows that decision.
   `8px` gap and `10px 16px` tab padding hold from a `1280px` viewport
   and wider, and below `1280px` the decided narrow values (`4px` gap,
   `10px 12px` padding) hold with the label, height, `44px` target,
-  radius, and inversion unchanged. Traces to:
+  radius, and inversion unchanged. On the `/onboarding` route the
+  board's slim setup header replaces the tabbed nav per `AC-PAR-5`
+  (section 36). Traces to:
   US-FDK-5; FR-FDK-5 (no MVP story change; shell visuals only; Refs
-  #648).
+  #648, #830).
 - AC-RST-2 — Given today has arrivals, in-house stays, rooms
   needing cleaning, and an out-of-service room, when staff open
   the Main board, then the business-date row, the two card-grid
@@ -846,8 +853,11 @@ follows that decision.
   housekeeping action buttons render the design tokens and layout
   per the restyle spec, while desk reads, housekeeping state
   transitions with count refresh, and the weekday-long
-  business-date render behave exactly as today. Traces to:
-  US-FDK-5, US-RMS-2; FR-FDK-5, FR-RMS-2.
+  business-date render behave exactly as today. The second card row
+  carries the separate awaiting-inspection card, the stay cards carry
+  no column-header row, and the Main copy follows the board per
+  `AC-PAR-2`..`AC-PAR-4` (section 36). Traces to:
+  US-FDK-5, US-RMS-2; FR-FDK-5, FR-RMS-2 (Refs #830).
 - AC-RST-3 — Given a guest and sellable dates, when staff work
   the Book screen, then the title, the two-column grid, the stay
   field grid, labels, controls, quote rows, and helper copy render
@@ -867,9 +877,11 @@ follows that decision.
   leaves the `Pick a ready room first.` message behind, and move
   and times flows behave exactly as today while the check-out
   panel releases the departed room and re-checks the balance at
-  confirm per `AC-DSK-18`. Traces to: US-FDK-1, US-FDK-2;
-  FR-FDK-1, FR-FDK-2, FR-BIL-7 (Refs #586; behaviour re-baselined
-  to `AC-DSK-17`; Refs #588, re-baselined to `AC-DSK-18`).
+  confirm per `AC-DSK-18`; the idle check-in card carries no blank
+  status strip per `AC-PAR-7` (section 36). Traces to: US-FDK-1,
+  US-FDK-2; FR-FDK-1, FR-FDK-2, FR-BIL-7 (Refs #586; behaviour
+  re-baselined to `AC-DSK-17`; Refs #588, re-baselined to
+  `AC-DSK-18`; Refs #830).
 - AC-RST-5 — Given an in-house stay with charges and payments,
   when staff work the Folio screen, then the two-card grid, the
   balance-due accent size and colour, example lines, labels, and
@@ -885,17 +897,19 @@ follows that decision.
   render the design tokens and layout per the restyle spec, while
   live state rendering, the summary-counts-match-cards invariant,
   housekeeping buttons, and floor grouping behave exactly as
-  today with chip wording unchanged. Traces to: US-RMS-1,
-  US-RMS-2, US-RMS-3; FR-RMS-1, FR-RMS-2, FR-RMS-3.
+  today with the board chip labels per `AC-PAR-6` (section 36).
+  Traces to: US-RMS-1,
+  US-RMS-2, US-RMS-3; FR-RMS-1, FR-RMS-2, FR-RMS-3 (Refs #830).
 - AC-RST-7 — Given an empty database, when the app loads, then
-  the Onboarding wizard header, centred column, progress line and
-  bar, card, input, helper, and continue action render the design
-  tokens and layout per the restyle spec, while launch gating,
-  all four steps with progress and back/continue navigation,
+  the Onboarding setup header (`Thiết lập khách sạn` / `Hotel
+  setup`) per `AC-PAR-5` (section 36), centred column, progress
+  line and bar, card, input, helper, and continue action render
+  the design tokens and layout per the restyle spec, while launch
+  gating, all four steps with progress and back/continue navigation,
   per-step validation, hotel-name persistence and surfacing, and
   step wording behave exactly as today; given a seeded database,
   the wizard never launches. Traces to: US-ADM-1, US-ADM-3;
-  FR-ADM-1, FR-ADM-3.
+  FR-ADM-1, FR-ADM-3 (Refs #830).
 - AC-RST-8 — Given any of the seven surfaces in either locale,
   when its child implementation PR is reviewed, then the PR body
   carries side-by-side before/after screenshots matching the
@@ -943,8 +957,10 @@ FR/NFR wording is owned by `business-analyst` and guard mapping by
   listed with its name, guests, and bed type under a heading carrying
   the count, a missing value renders a muted placeholder rather than a
   guessed one, and an empty database shows the empty sentence with the
-  first action and no invented row. Traces to: US-ADM-3, US-RMS-4;
-  FR-ADM-3, FR-RMS-4.
+  first action and no invented row; the three card groups sit under
+  the board's numbered h2 section headings per `AC-PAR-1` (section 36).
+  Traces to: US-ADM-3, US-RMS-4;
+  FR-ADM-3, FR-RMS-4 (Refs #830).
 - AC-MANAGE-3 — Given the room-type form, when the manager saves a
   name with optional guests inside `1..20` and an optional bed type,
   then the type persists through `UpsertRoomType` with the actor and
@@ -5184,6 +5200,172 @@ stored object outside the rule keeps reading with no migration,
 backfill, or re-validation, and the #640 guest-payload shape guards
 keep their behaviour.
 
+## 36. Desk UI 100% board parity (Refs #830)
+
+Product-owner scope decision and done-conditions for the owner
+directive of 2026-12-20 after the refreshed #563 audit at master
+`1195b9b` (issue comment 6722330389): "Không chấp nhận gần như giống,
+cần giống 100% và giao diện mượt khi có dữ liệu đổ vào, không bị vỡ."
+(English: "Nearly identical is not acceptable; it must be 100%
+identical, and the interface must stay smooth when data flows in
+without breaking."). The directive supersedes the accepted-divergence
+dispositions recorded in #563 for the eight app-vs-board gaps and
+requires them closed in one change: G-MG-1 (Manage numbered `h2`
+section headings), G-MN-1 (Main's separate `Chờ kiểm tra` card), G-MN-2
+(Main table headers), G-MN-3 (Main wording `Làm mới` and `Phòng ngừng
+sử dụng`), G-OB-1 (Onboarding `Thiết lập khách sạn` setup header
+label), G-RM-1 (Rooms bare chip labels), G-ST-2 (Stay blank status
+strip), and G-AD-2 (Admin curated three-row config summary). The full
+per-screen spec, catalogue table, UI contract delta, guard/evidence
+requirements, and preserved list live in
+`docs/product/desk-ui-design-rollout.md` [section 6.23](desk-ui-design-rollout.md);
+the decision is D-48 in `docs/project/decision-log.md`.
+
+Tier T2: reader-visible UI/copy/layout parity only. No product
+behaviour, API, backend, data-model, refusal, or token change; no new
+MVP story or FR is added or reworded. The implementation PR updates
+catalogue strings, styles, templates, component/unit/browser tests,
+the design-facts and DOM-diff assertions/allowlist entries, and the
+#563 living record and evidence images in the same change;
+`docs/design/*` stays byte-identical. FR/NFR wording is the
+`business-analyst` handoff, the per-flow/LLD delta is the `architect`
+handoff, and guard mapping plus the DOM-diff allowlist are the
+`qa-lead` handoff.
+
+- AC-PAR-1 — Given a manager of any hotel role opens `/app/manage`
+  in either locale, when they read the screen, then each card group
+  renders under the approved `RoomsRates.dc.md` board's numbered
+  `h2` heading in setup order — `1. Loại phòng` / `1. Room types`,
+  `2. Phòng và tầng` / `2. Rooms and floors`, and `3. Giá theo ngày` /
+  `3. Nightly prices` — at the shared `18px` h2 value with the
+  existing tokens and spacing, while the card `h3` titles, every
+  list/form/grid control, every empty and no-price state, the refusal
+  path, and all operations behave exactly as today. Traces to:
+  US-ADM-3, US-RMS-4; FR-ADM-3, FR-RMS-4 (Refs #830; presentation
+  only, no MVP capability added, no FR wording changed).
+- AC-PAR-2 — Given the Main board has rooms in both the dirty and
+  awaiting-inspection states (or either list is empty), when staff
+  open the Main board, then the second card row renders three cards
+  in the board order — `Phòng cần dọn` (dirty rooms only),
+  `Chờ kiểm tra` / `Awaiting inspection` (awaiting-inspection rooms
+  only), and `Phòng ngừng sử dụng` (out-of-service rooms) — with each
+  housekeeping card owning its row list, its row action (`mark
+  cleaned` or `mark inspected`), and its own empty line, no merged
+  clean-up list remains, and the existing read calls, housekeeping
+  transitions, count refresh, busy state, and error line behave
+  exactly as today. Traces to: US-FDK-5, US-RMS-2; FR-FDK-5,
+  FR-RMS-2 (Refs #830; presentation only, no MVP capability added,
+  no FR wording changed).
+- AC-PAR-3 — Given arrivals, in-house stays, or departures render on
+  the Main board (or a card is empty), when staff read the three stay
+  cards, then no table/column-header row renders on any of them and
+  every populated row is the board's plain two-cell row with the same
+  primary and secondary cell values and order as today, while the
+  empty-state sentence still renders when a card has no rows, and
+  every read call, payload, and row value is unchanged. Traces to:
+  US-FDK-5; FR-FDK-5 (Refs #830; presentation only, no MVP capability
+  added, no FR wording changed).
+- AC-PAR-4 — Given staff read the Main board in either locale, when
+  the screen renders, then the refresh action reads `Làm mới` in VI
+  (`Refresh` in EN), the out-of-service card heading reads `Phòng
+  ngừng sử dụng` in VI (`Rooms out of service` in EN), its empty line
+  reads `Hiện không có phòng ngừng sử dụng.` in VI (`No rooms out of
+  service right now.` in EN), and the Main refresh-action instruction
+  sentences use `Làm mới` in VI, all through the catalogue; no other
+  screen's copy or control changes. Traces to: US-FDK-5; FR-FDK-5
+  (Refs #830; copy only, no MVP capability added, no FR wording
+  changed).
+- AC-PAR-5 — Given the owner/manager opens the `/onboarding` route in
+  either locale, when the wizard renders, then the shell shows the
+  owner board's slim setup header — a `60px` teal `#0F4C47` bar with
+  `padding: 0 24px` and the `18px/700` label `Thiết lập khách sạn` in
+  VI (`Hotel setup` in EN) — instead of the nine-tab nav, while the
+  app-required locale pill and account disclosure remain available at
+  the right of that bar so the signed-in owner can switch locale and
+  sign out; the document title, centred `560px` wizard column, steps
+  1–4, progress, validation, persistence, and every other route's
+  nine-tab shell behave exactly as today (the D-29 narrow nav rule
+  holds on every tabbed route). Traces to: US-ADM-1, US-ADM-3;
+  FR-ADM-1, FR-ADM-3 (Refs #830; chrome/copy parity only, no MVP
+  capability added, no FR wording changed).
+- AC-PAR-6 — Given rooms span the five display statuses, when staff
+  read the Rooms map (and the Main room-map section and card badges
+  that share the chip keys), then the chips render the owner board's
+  bare labels — `Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`,
+  `Ngừng sử dụng` in VI (`Ready`, `Occupied`, `Needs cleaning`,
+  `Awaiting inspection`, `Out of service` in EN) — while the summary
+  counts still equal the rendered cards, status accents/tints, room
+  type and live note lines, housekeeping buttons, floor grouping, and
+  the unknown-floor group behave exactly as today. Traces to:
+  US-RMS-1, US-RMS-2, US-RMS-3; FR-RMS-1, FR-RMS-2, FR-RMS-3 (Refs
+  #830; copy only, no MVP capability added, no FR wording changed).
+- AC-PAR-7 — Given the Stay check-in card is idle with no check-in
+  status text, when staff open Stay, then no empty status paragraph or
+  reserved blank strip renders under the check-in button; when a
+  check-in status is populated, then the existing status line renders
+  with its existing wording, test id, and live-region role, and the
+  check-in, arrival-pick, move-room, check-out, and refusal flows
+  behave exactly as today. Traces to: US-FDK-1, US-FDK-2; FR-FDK-1,
+  FR-FDK-2 (Refs #830; layout only, no MVP capability added, no FR
+  wording changed).
+- AC-PAR-8 — Given the signed-in owner/manager opens Admin, when the
+  hotel-configuration card renders, then it shows only the curated
+  three-row summary in board order — Config version / `Phiên bản cấu
+  hình`, Check-in time / `Giờ nhận phòng`, and Check-out time / `Giờ
+  trả phòng` — with the live values from `GetHotelConfig` and the
+  plain missing placeholder `—` when a time is absent; no other live
+  config key and no raw camelCase key or JSON value renders in the
+  card, while the card heading, users/create/audit cards, role gate,
+  loading/error states, and every config read and write behave exactly
+  as today. Traces to: US-ADM-1, US-ADM-4; FR-ADM-1, FR-ADM-4 (Refs
+  #830; presentation only, no MVP capability added, no FR wording
+  changed).
+- AC-PAR-9 — Given the change ships, when it is verified, then no
+  product behaviour, API, backend, data-model, refusal, or token
+  change is introduced, every changed or new visible string resolves
+  through the VI-primary catalogue in both locales with matching
+  placeholders and the coverage check green, and every preserved
+  owner-requested/decided divergence and app-required extra stays
+  unchanged: G-ST-1 reviewer role select (#567), G-BK-1 app-localized
+  Book DatePicker (#581), G-SH-4 narrow nav spacing (D-29 / #648),
+  G-BM-1 / D-28 booking decisions (#648), G-SH-5 with `docs/design/*`
+  read-only and untouched, the sign-in gate and account disclosure,
+  the offline banner, the app-only Manage/Bookings tabs, the
+  DailySheet line, the Move room card, the app-only five-lane room
+  board and Main room-map section, the unknown-floor group, wizard
+  steps 2–4, and the recorded flow states. Traces to: US-FDK-5,
+  US-RMS-1, US-RMS-2, US-RMS-4, US-ADM-1, US-ADM-3, US-ADM-4;
+  FR-FDK-5, FR-RMS-1, FR-RMS-2, FR-RMS-4, FR-ADM-1, FR-ADM-3,
+  FR-ADM-4, NFR-I18N-1 (Refs #830; no MVP capability added, no FR
+  wording changed).
+- AC-PAR-10 — Given an implementation PR for #830 is reviewed, when
+  verification runs, then the design-facts and DOM-diff gates remain
+  in place and green with their assertions and allowlist entries
+  updated to pin the closed gaps (headerless two-cell row shape,
+  separate awaiting card order, bare chip labels, setup header,
+  catalogue copy) without deleting or weakening any guard; component/
+  unit/browser tests are updated to pin the new layout and copy; the
+  #563 living audit record, gap disposition table, and affected
+  1200px VI side-by-side evidence images (with EN captures where the
+  changed copy is affected) are refreshed in the same change and
+  `docs/testing/evidence/563/README.md` is updated; and
+  `docs/design/*` is byte-identical. Traces to: US-FDK-5, US-RMS-1,
+  US-RMS-2, US-ADM-1, US-ADM-3; FR-FDK-5, FR-RMS-1, FR-RMS-2,
+  FR-ADM-1, FR-ADM-3, NFR-I18N-1 (Refs #830; evidence condition, no
+  behaviour change).
+
+Pointers: `AC-RST-1`/`AC-RST-2`/`AC-RST-4`/`AC-RST-6`/`AC-RST-7` and
+`AC-MANAGE-2` carry the `AC-PAR-*` pointers for the re-baselined
+clauses; every other condition stands as written.
+
+Done when: the eight listed gaps render the owner-board layout and
+copy at 1200px in VI (and EN where affected) with refreshed side-by-side
+evidence, no product behaviour or API change lands, the design-facts
+and DOM-diff gates stay green and pinned to the closed gaps, all
+recorded divergences and app-required extras remain, and the #563
+living record and evidence are refreshed with `docs/design/*`
+untouched.
+
 ## Traceability summary
 
 43 done-conditions cover all 9 MVP slices from the roadmap
@@ -5915,3 +6097,33 @@ keep their behaviour. `FEA` is the domain code for this family.
 
 <!-- ao-role: product-owner -->
 Role: product-owner · AO session hotel-mgmt-1376
+
+Board-parity addendum (Refs #830): 10 parity conditions
+(`AC-PAR-1`..`AC-PAR-10`, section 36) close the eight app-vs-board gaps
+recorded in the refreshed #563 audit under the owner directive of
+2026-12-20 (D-48): Manage's numbered `h2` section headings (G-MG-1),
+Main's separate `Chờ kiểm tra` card (G-MN-1), headerless two-cell stay
+rows (G-MN-2), Main copy `Làm mới` / `Phòng ngừng sử dụng` (G-MN-3),
+Onboarding's `Thiết lập khách sạn` setup header (G-OB-1), Rooms' bare
+chip labels (G-RM-1), Stay's removed blank check-in status strip
+(G-ST-2), and Admin's curated three-row configuration summary
+(G-AD-2). No product behaviour, API, backend, data-model, refusal, or
+token change is introduced; the recorded owner decisions and
+app-required extras remain. They trace to the existing stories and FRs
+(`US-FDK-1`, `US-FDK-2`, `US-FDK-5`, `US-RMS-1`..`US-RMS-4`,
+`US-ADM-1`, `US-ADM-3`, `US-ADM-4`; `FR-FDK-1`, `FR-FDK-2`,
+`FR-FDK-5`, `FR-RMS-1`..`FR-RMS-4`, `FR-ADM-1`, `FR-ADM-3`,
+`FR-ADM-4`, `NFR-I18N-1`); no story, FR, or business rule is added or
+reworded here — the requirements-side delta is the
+`business-analyst` handoff, the LLD/diagram delta is the `architect`
+handoff, and the guard mapping plus DOM-diff allowlist are `qa-lead`'s
+(`docs/product/desk-ui-design-rollout.md` section 6.23 records the
+scope, catalogue table, UI contract delta, guard/evidence
+requirements, and sibling handoffs). `AC-RST-1`, `AC-RST-2`,
+`AC-RST-4`, `AC-RST-6`, `AC-RST-7`, and `AC-MANAGE-2` gain only the
+pointers; the 43-condition MVP count above stands unchanged and the
+sections 1–35 done-conditions keep their behaviour otherwise. `PAR` is
+the domain code for this family.
+
+<!-- ao-role: product-owner -->
+Role: product-owner · AO session hotel-mgmt-1425

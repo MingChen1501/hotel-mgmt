@@ -74,7 +74,7 @@ the mechanism; the approved data list lives here:
 | DD-04 | Main | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/div[1]/h3[0]` + `/div[1]/div[0]/span[0]` + `/div[1]/div[0]/span[1]` + `/div[1]/div[1]/span[0]` + `/div[1]/div[1]/span[1]` | text | In-house count `(5)` plus guest name/code/checkout rows (`Lê Minh · P.201`, `đến 30/10`, `Phạm Hoa · P.305`, `đến 29/10`) | Seed- and action-dependent occupancy; same wholesale-heading note as DD-03 | #495 orchestrator decision (owner-delegated) 2026-11-06 |
 | DD-05 | Main | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/div[2]/h3[0]` | text | Departure count (`Khách đi hôm nay (0)`) | Seed- and action-dependent departures; same wholesale-heading note as DD-03 | #495 orchestrator decision (owner-delegated) 2026-11-06 |
 | DD-06 | Main | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[3]/div[0]/div[0]/span[0]` + `/div[3]/div[1]/div[0]/span[0]` + `/div[3]/div[2]/div[0]/span[0]` + `/div[3]/div[2]/div[0]/span[1]` | text | Housekeeping room refs (`P.101`, `P.102`, `P.103 · hỏng điều hoà`) and date (`đến 01/11`) | Seed-dependent room state and block reason/date | #495 orchestrator decision (owner-delegated) 2026-11-06 |
-| DD-07 | Main | app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[0..4]/h3[0]` (one entry per lane, five entries; settled post-load paths — the loading skeleton shifts the lane board from `div[2]` to `div[1]`, so the gate waits for `desk-roommap` visible before extracting) | text | Room-map lane counts (`Đang có khách (0)`, `Sẵn sàng (đã kiểm tra) (2)`, `Sạch, chờ kiểm tra (0)`, `Phòng bẩn (0)`, `Ngưng bán (0)`) | Seed-driven counts; headings exempted wholesale, lane chip labels stay pinned by the fact-level decided room map (#491) | #495 orchestrator decision (owner-delegated) 2026-11-06 |
+| DD-07 | Main | app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[0..4]/h3[0]` (one entry per lane, five entries; settled post-load paths — the loading skeleton shifts the lane board from `div[2]` to `div[1]`, so the gate waits for `desk-roommap` visible before extracting) | text | Room-map lane counts (`Có khách (0)`, `Sẵn sàng (2)`, `Chờ kiểm tra (0)`, `Cần dọn (0)`, `Ngừng sử dụng (0)`); the app-only five-lane board keeps its own `desk.board.lane_*` labels | Seed-driven counts; headings exempted wholesale. Refs #830 / D-48: the shared `desk.rooms.chip_*` labels on the Main room-map and card badges are bare and stay pinned by the updated fact-level decided room map; the app-only five-lane board labels are preserved separately | #495 orchestrator decision (owner-delegated) 2026-11-06; board-parity note Refs #830 |
 | DD-08 | Book | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/strong[0]`; app `/html[0]/body[0]/div[0]/div[0]/div[0]/nav[0]/span[0]` | text | Hotel name (design `Khách sạn Hoa Mai` vs configured hotel) | Same shared shell header as Main DD-02 (identical paths): example content vs the configured hotel name, never hardcoded by design | #496 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
 | DD-09 | Book | design `/html[0]/body[0]/x-dc[0]/div[0]/div[2]/div[1]/div[0]/label[2]/select[0]` subtree; app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/form[0]/div[1]/div[0]/div[1]/div[0]/label[2]/select[0]` subtree | text | Room-type options (design illustration `Phòng đôi` vs API-driven catalogue, boot seed `Standard Double`) | Seed-dependent catalogue; the whole select subtree is exempted (current and future options), static label/placeholder copy stays pinned by the fact-level decided inputs. Refs #544: the app path re-points from the v1 top-grid path to the v2 stay-card select subtree (observed render, isolated `hotel-lab-775`) — the h1/section-h2/guest-ID/rate-plan removal reshaped the grid; same functional element | #496 orchestrator pattern approval (owner-delegated, same categories as #495); re-point approved as the #544 orchestrator decision; owner veto welcome |
 | DD-10 | Stay | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/strong[0]`; app `/html[0]/body[0]/div[0]/div[0]/div[0]/nav[0]/span[0]` | text | Hotel name (design `Khách sạn Hoa Mai` vs configured hotel) | Same shared shell header as Main DD-02 and Book DD-08 (identical paths): example content vs the configured hotel name, never hardcoded by design | #497 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
@@ -86,7 +86,7 @@ the mechanism; the approved data list lives here:
 | DD-16 | Folio | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[1]/div[1]/div[1]` + `/div[1]/div[1]/div[2]` | text | Payment examples (`960.000 đ` balance due, `Tiền mặt` / `900.000 đ` payment row) | Seed- and action-dependent folio balance and payment lines; example content that can never coincide with live data (fresh lab opens no folio, balance line empty). Only the value-bearing nodes are exempted; the static `Còn phải trả` due label stays out as an S1 residual. App-side folio lines carry no entry yet (fresh lab renders the empty folio state; rows proposed when a run with folio data shows them, same note as Stay DD-12) | #498 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
 | DD-17 | Rooms | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/strong[0]`; app `/html[0]/body[0]/div[0]/div[0]/div[0]/nav[0]/span[0]` | text | Hotel name (design `Khách sạn Hoa Mai` vs configured hotel) | Same shared shell header as Main DD-02, Book DD-08, Stay DD-10, and Folio DD-14 (identical paths): example content vs the configured hotel name, never hardcoded by design | #499 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
 | DD-18 | Rooms | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[1]/div[0]/div[0]`; app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/div[0]/div[0]/h1[0]/strong[0]` | text | Summary date head (design `Sơ đồ phòng · 28/10/2026` vs the live eyebrow date strong; the split-off counts line `18 phòng, 6 phòng có khách` carries no entry — orchestrator decision on #549, date node only, never the parent div) | Frozen snapshot date vs the business clock; differ on every run by nature. Only the date head is exempted (the design date node plus the app eyebrow date strong alone); the counts line and the static title lines stay out as S1 residuals. Refs #543: re-pointed to the v2 eyebrow `h1/strong` from the hotel-lab-773 observed render | #499 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
-| DD-19 | Rooms | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/span[0..4]` (five entries); app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/ul[0]/li[0..4]` (five entries) | text | Summary chips (design `Sẵn sàng · 8`, `Có khách · 6`, `Cần dọn · 2`, `Chờ kiểm tra · 1`, `Ngừng sử dụng · 1` vs seed-driven live chips, fresh lab `2/0/0/0/0`) | Seed-dependent counts; the count-bearing nodes are exempted wholesale (one entry per chip, same note as Main DD-07), while the qualified app chip labels stay pinned by the fact-level decided room map (#491) | #499 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
+| DD-19 | Rooms | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/span[0..4]` (five entries); app `/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/ul[0]/li[0..4]` (five entries) | text | Summary chips (design `Sẵn sàng · 8`, `Có khách · 6`, `Cần dọn · 2`, `Chờ kiểm tra · 1`, `Ngừng sử dụng · 1` vs seed-driven live chips, fresh lab `2/0/0/0/0`) | Seed-dependent counts; the count-bearing nodes are exempted wholesale (one entry per chip, same note as Main DD-07), while the bare app chip labels (Refs #830, D-48; shared with the Main room-map and card badges) stay pinned by the updated fact-level decided room map | #499 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome; board-parity note Refs #830 |
 | DD-20 | Rooms | design `/html[0]/body[0]/div[0]/div[0]/div[0]/div[3]/div[1]` + `/div[4]/div[1]` + `/div[5]/div[1]` | text | Example room cards (three floors, 18 cards: numbers, statuses, type lines, notes with guest names, checkout dates, and the block reason) | Seed- and action-dependent room state; example content that can never coincide with live data. The whole card grids are exempted (current and future rooms under the same floor subtrees); the floor titles above them stay out as S1 residuals. App-side cards carry no entry yet (fresh-lab cards for seed rooms 101/102 are flow-state, same note as Stay DD-12) | #499 orchestrator pattern approval (owner-delegated, same categories as #495); owner veto welcome |
 
 Wired into the gate as `MAIN_SCREEN_ALLOWLIST` (Main DD-01..DD-07),
@@ -242,6 +242,53 @@ example, Continue) matches the board byte-for-byte in the live
 VI DOM and is pinned by the `DECIDED_CONTENT` Onboarding entry
 (`app/e2e/design-facts.ts`, Refs #542), not by this gate.
 
+Board-parity update (Refs #830, D-48): G-OB-1 is closed by the
+owner directive. On `/onboarding` the shell renders the slim setup
+header (`Thiết lập khách sạn` / `Hotel setup` through
+`desk.shell.setup_header`) instead of the nine-tab nav, keeping the
+app-required locale pill and account disclosure at the right of the
+bar. The sentence above recording the board header as shell-owned with
+no app counterpart is the historical 2026-11-07 lab baseline and is
+superseded by D-48; the implementation PR re-runs the live extraction
+against the refreshed lab and records the observed diff count in
+`docs/testing/evidence/563/README.md`. No dynamic-data exemption is
+added: Onboarding stays on `EMPTY_ALLOWLIST` because the setup header
+label is static catalogue copy.
+
+### Board-parity update (Refs #830, D-48)
+
+The #830 implementation PR closes the eight #563 gaps listed in
+`docs/product/desk-ui-design-rollout.md` section 6.23. No new
+exemption is pre-approved here, and existing entries are never widened
+or blanket-exempted. The PR re-runs the DOM-diff gate in an isolated
+lab and updates notes/paths from observed output only:
+
+- **Main.** The split `Phòng cần dọn` / `Chờ kiểm tra` /
+  `Phòng ngừng sử dụng` cards and headerless two-cell stay rows reshape
+  the Main DOM; re-verify DD-01..DD-07 paths and notes from observed
+  output (stale entries re-pointed or retired through section 5). The
+  table-fact assertions in `app/e2e/design-facts.ts` /
+  `design-facts.spec.ts` are updated to pin the headerless two-cell
+  shape and empty wording, never replaced by an exemption. The app-only
+  five-lane board keeps its own `desk.board.lane_*` labels.
+- **Rooms.** DD-19/DD-20 remain dynamic count/card exemptions; DD-19
+  now records the bare shared chip labels (also used by the Main
+  room-map and card badges) pinned by the updated fact-level decided
+  room map. No blanket Rooms exemption is added.
+- **Onboarding.** The setup header now matches the board's slim header;
+  the historical `EMPTY_ALLOWLIST` note above is superseded by the
+  board-parity update paragraph, and the PR records the observed
+  extraction result in the #563 evidence README.
+- **Admin.** The curated three-row configuration summary renders only
+  the board's rows; the existing `EMPTY_ALLOWLIST` stays until observed
+  output proves no dynamic node needs an entry. If a live row value
+  surfaces as dynamic data, propose it through section 5 with observed
+  gate output — never pre-approve or widen.
+- **Evidence.** The affected 1200px VI side-by-sides, EN captures where
+  copy is affected, `docs/testing/evidence/563/README.md`, and the #563
+  living record/disposition table are refreshed in the same PR per
+  `docs/testing/desk-ui-parity-test-traceability.md` (`PAR-E1`).
+
 ## 4. Eligible categories
 
 These categories may be proposed as entries; none is exempt until
@@ -294,3 +341,7 @@ failures.
 - Rollout done-conditions: `docs/product/acceptance-criteria.md`
   section 11; rollout traceability:
   `docs/testing/desk-ui-rollout-test-traceability.md`.
+- Board-parity done-conditions and guard map (Refs #830, D-48):
+  `docs/product/acceptance-criteria.md` section 36;
+  `docs/testing/desk-ui-parity-test-traceability.md` (`G-PAR-1`–
+  `G-PAR-10`, `PAR-E1`).

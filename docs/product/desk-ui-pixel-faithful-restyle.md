@@ -197,6 +197,14 @@ Rebuild (markup + styling to the design values):
   while the sign-in gate keeps its full-word `English` / `Tiếng Việt`
   labels where there is room. Both forms resolve through `t()`
   (Refs #564).
+- Onboarding setup header (Refs #830, D-48; rollout spec section
+  6.23, `AC-PAR-5`): on the `/onboarding` route the shell renders the
+  owner board's slim setup header instead of the nine-tab nav — a
+  `60px` teal `#0F4C47` bar with `padding: 0 24px` and the `18px/700`
+  label `Thiết lập khách sạn` / `Hotel setup` (`desk.shell.setup_header`).
+  The locale pill and account disclosure stay at the right end as
+  app-required controls; every other route keeps the shared nav and
+  the D-29 narrow-band rule unchanged.
 
 Keep (behaviour, untouched):
 
@@ -240,6 +248,13 @@ Each screen: exact design source, layout to reproduce, what stays.
   awaiting-inspection with action button / out-of-service with
   reason and date). Cards per section 3; rows `15px` with
   `1px solid #EEF1F0` top dividers; empty state muted `15px`.
+  Refs #830 (D-48; rollout spec section 6.23, `AC-PAR-2`..`AC-PAR-4`):
+  the second row carries the separate `Chờ kiểm tra` /
+  `Awaiting inspection` card between `Phòng cần dọn` and
+  `Phòng ngừng sử dụng` instead of the merged clean-up list; the three
+  stay cards render plain two-cell rows with no column-header row; and
+  the copy follows the board (`Làm mới` / `Refresh`, `Phòng ngừng sử
+  dụng` / `Rooms out of service`).
 - Keep: desk read API calls (`businessDate` request field unchanged),
   housekeeping clean/inspect state transitions with count refresh,
   the AC-DSK-12 weekday-long business-date render (landed, #513),
@@ -288,6 +303,10 @@ Each screen: exact design source, layout to reproduce, what stays.
   arrival pick populates the room select like the one-form board,
   while the commit deliberately stays on the button per the owner
   request; no markup or step-structure rebuild beyond that load move.
+  Refs #830 (D-48; rollout spec section 6.23, `AC-PAR-7`): the
+  always-rendered empty check-in status paragraph is removed and the
+  status line renders only when it has text, so no blank strip sits
+  under the check-in button.
 
 ### 5.4 Folio invoice (#522) — `docs/design/Folio.dc.html:2`
 
@@ -320,8 +339,11 @@ Each screen: exact design source, layout to reproduce, what stays.
   invariant (AC-DSK-6), housekeeping buttons, floor grouping,
   all reads unchanged.
 - Rebuild: screen markup and styling. The R3 chip-vocabulary
-  REPORTED item (#499) stays reported: app wording is unchanged
-  unless the owner decides on #523.
+  REPORTED item (#499) was closed by #830 (D-48; rollout spec section
+  6.23, `AC-PAR-6`): the shared chip labels are the board's bare
+  labels (`Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng
+  sử dụng`; EN `Ready`, `Occupied`, `Needs cleaning`, `Awaiting
+  inspection`, `Out of service`).
 
 ### 5.6 Onboarding wizard (#524) — `docs/design/Onboarding.dc.html:2`
 
@@ -330,6 +352,11 @@ Each screen: exact design source, layout to reproduce, what stays.
   `8px` track (`#D9E0DE`, radius `4px`) with primary bar at
   25/50/75/100 percent; card per section 3 with `16px` h3;
   input `min-height:44px`; muted helper `14px`; primary continue.
+  Refs #830 (D-48; rollout spec section 6.23, `AC-PAR-5`): the slim
+  setup header carries the board's label `Thiết lập khách sạn` /
+  `Hotel setup` and replaces the nine-tab nav on the `/onboarding`
+  route, with the locale pill and account disclosure kept at the right
+  end as app-required controls.
 - Keep: empty-database launch gating with seeded redirect, all
   four steps with progress and back/continue navigation, per-step
   validation naming the missing field with nothing persisted on
@@ -355,8 +382,11 @@ an owner decision on that issue before its implementation PR merges.
   follow sections 3–5 exactly; PrimeVue components kept as logic
   carriers are re-skinned to those values (section 2).
 - Status chips/badges use the Rooms-board accents and tints
-  (section 3); the Main board and Rooms map keep their shared
-  vocabulary wording unchanged (copy is out of this restyle).
+  (section 3); since #830 (D-48; rollout spec section 6.23,
+  `AC-PAR-6`) the Main room map and Rooms map use the board's bare
+  chip labels (`Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`,
+  `Ngừng sử dụng`; EN `Ready`, `Occupied`, `Needs cleaning`,
+  `Awaiting inspection`, `Out of service`).
 - Forms keep their existing fields, order, actions, and flow
   states (including deliberately kept extras recorded in the
   #495–#500 sweeps); only presentation changes.
@@ -407,7 +437,9 @@ The binding done-conditions are `AC-RST-1` through `AC-RST-8` in
 `docs/product/acceptance-criteria.md` [section 12](acceptance-criteria.md).
 In short: each of the seven surfaces matches its board's token
 values and layout closely enough for side-by-side screenshot review;
-logic, flows, copy, APIs, and refusal semantics hold unchanged; the
+logic, flows, APIs, and refusal semantics hold unchanged (the copy
+parity gaps closed by #830 are recorded in rollout spec section 6.23
+and `AC-PAR-1`..`AC-PAR-10`, section 36); the
 design-facts gate (nav, headings, buttons, inputs, tokens per the
 fact schema) is green on every child PR; geometry, typography,
 radii, and spacing — out of scope for schema v1 — are covered by
@@ -454,3 +486,6 @@ this spec references them by section, never repeats them:
 
 <!-- ao-role: product-owner -->
 Role: product-owner · AO session hotel-mgmt-1011
+
+<!-- ao-role: product-owner -->
+Role: product-owner · AO session hotel-mgmt-1425
