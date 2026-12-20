@@ -1888,6 +1888,7 @@ export default defineComponent({
 
   #shell [data-testid="rooms-view"] .room-card-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
@@ -1896,6 +1897,7 @@ export default defineComponent({
 
   #shell [data-testid="rooms-view"] .room-card-head .p-tag {
     flex: 0 0 auto;
+    max-width: 100%;
   }
 
   #shell [data-testid="rooms-view"] .room-card-number {
