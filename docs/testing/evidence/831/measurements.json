@@ -1,0 +1,3428 @@
+{
+  "capturedAt": "2026-12-20T15:54:31.807Z",
+  "baseUrl": "http://127.0.0.1:18095",
+  "seed": {
+    "hotelNameLength": 94,
+    "hotelName": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh",
+    "users": 25,
+    "auditEntries": 39,
+    "roomTypes": 6,
+    "roomTypeNameMax": 97,
+    "totalRooms": 50,
+    "roomStates": {
+      "occupied": 24,
+      "vacant-dirty": 10,
+      "vacant-clean": 5,
+      "vacant-inspected": 8,
+      "out-of-order": 3
+    },
+    "arrivals": 27,
+    "inHouse": 24,
+    "departures": 3,
+    "queryInHouse": 24,
+    "queryClosed": 3,
+    "defaultRangeBookings": 60,
+    "futureRangeBookings": 12,
+    "heavyFolio": {
+      "stayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
+      "guestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+      "guestId": "21ed94cc-605e-4ab4-b161-f71f1d6ad05d",
+      "roomNumber": "101",
+      "roomTypeName": "Standard Double",
+      "folioId": "4d3d5ff7-ef55-4ac7-84b0-a297f168e19a",
+      "chargeLines": 38,
+      "paymentLines": 12,
+      "balanceMinor": 7785000
+    },
+    "today": "2026-12-20",
+    "ids": {
+      "heavyStayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
+      "heavyGuestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+      "longestInHouseGuestId": "a1baa783-adab-4c05-8241-54794f2b8c47",
+      "longestInHouseGuestName": "Khách 01 Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dương Phạm Thanh Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dư",
+      "longestInHouseGuestLength": 190,
+      "standardRoomTypeId": "00000000-0000-0000-0000-000000000101",
+      "longRoomTypeId": "9d5a7593-b5c1-4095-8bda-79c2ffdbb238",
+      "longRoomTypeName": "Phòng Deluxe Hướng Sông & Ban Công Riêng Kèm Bữa Sáng Buffet Cho Hai Người Lớn Và Trẻ Em",
+      "longPlanNames": [
+        "Giá Linh Hoạt Mùa Cao Điểm Cuối Tuần Có Bữa Sáng",
+        "Giá Đặt Sớm Tiết Kiệm Miễn Phí Huỷ Phòng",
+        "Corporate Negotiated Rate With Breakfast and Airport Shuttle",
+        "Gói Nghỉ Dưỡng Gia Đình Trọn Gói Cuối Tuần"
+      ],
+      "longStaffIdentity": "lab1445.staff.01.xxxxxxxxxxxxxxxxxxxxxxxx",
+      "longStaffSecret": "lab1445-staff-secret-01"
+    }
+  },
+  "locales": {
+    "vi": {
+      "locale": "vi",
+      "screens": {
+        "shell-nav": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 20296,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 79,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 19296,
+            "scrollHeight": 20296,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 90,
+              "startTime": 28
+            }
+          ],
+          "maxLongTaskMs": 90,
+          "navigationDurationMs": 132,
+          "domContentLoadedMs": 117,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 98,
+            "cls": 0.3327,
+            "layoutShifts": [
+              {
+                "value": 0.0013,
+                "startTime": 167
+              },
+              {
+                "value": 0.0012,
+                "startTime": 184
+              },
+              {
+                "value": 0.0011,
+                "startTime": 203
+              },
+              {
+                "value": 0.0011,
+                "startTime": 217
+              },
+              {
+                "value": 0.32,
+                "startTime": 254
+              },
+              {
+                "value": 0.0025,
+                "startTime": 321
+              },
+              {
+                "value": 0.0046,
+                "startTime": 391
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 98,
+                "startTime": 55
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 98,
+                "cls": 0.3318,
+                "layoutShifts": [
+                  {
+                    "value": 0.0013,
+                    "startTime": 167
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 184
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 203
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 217
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 254
+                  },
+                  {
+                    "value": 0.0025,
+                    "startTime": 321
+                  },
+                  {
+                    "value": 0.0046,
+                    "startTime": 391
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 98,
+                    "startTime": 55
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 83,
+                "cls": 0.3327,
+                "layoutShifts": [
+                  {
+                    "value": 0.0013,
+                    "startTime": 139
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 155
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 171
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 188
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 231
+                  },
+                  {
+                    "value": 0.0023,
+                    "startTime": 310
+                  },
+                  {
+                    "value": 0.0056,
+                    "startTime": 374
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 83,
+                    "startTime": 49
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 98,
+            "heavyMaxMs": 90,
+            "ratio": 0.918,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "main": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 20296,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 79,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 19296,
+            "scrollHeight": 20296,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 90,
+              "startTime": 28
+            }
+          ],
+          "maxLongTaskMs": 90,
+          "navigationDurationMs": 132,
+          "domContentLoadedMs": 117,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 98,
+            "cls": 0.3327,
+            "layoutShifts": [
+              {
+                "value": 0.0013,
+                "startTime": 167
+              },
+              {
+                "value": 0.0012,
+                "startTime": 184
+              },
+              {
+                "value": 0.0011,
+                "startTime": 203
+              },
+              {
+                "value": 0.0011,
+                "startTime": 217
+              },
+              {
+                "value": 0.32,
+                "startTime": 254
+              },
+              {
+                "value": 0.0025,
+                "startTime": 321
+              },
+              {
+                "value": 0.0046,
+                "startTime": 391
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 98,
+                "startTime": 55
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 98,
+                "cls": 0.3318,
+                "layoutShifts": [
+                  {
+                    "value": 0.0013,
+                    "startTime": 167
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 184
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 203
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 217
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 254
+                  },
+                  {
+                    "value": 0.0025,
+                    "startTime": 321
+                  },
+                  {
+                    "value": 0.0046,
+                    "startTime": 391
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 98,
+                    "startTime": 55
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 83,
+                "cls": 0.3327,
+                "layoutShifts": [
+                  {
+                    "value": 0.0013,
+                    "startTime": 139
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 155
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 171
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 188
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 231
+                  },
+                  {
+                    "value": 0.0023,
+                    "startTime": 310
+                  },
+                  {
+                    "value": 0.0056,
+                    "startTime": 374
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 83,
+                    "startTime": 49
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 98,
+            "heavyMaxMs": 90,
+            "ratio": 0.918,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "stay": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1030,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 45
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 21,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 30,
+            "scrollHeight": 1030,
+            "innerHeight": 1000
+          },
+          "cls": 0.013,
+          "layoutShifts": [
+            {
+              "value": 0.0091,
+              "startTime": 215
+            },
+            {
+              "value": 0.0011,
+              "startTime": 228
+            },
+            {
+              "value": 0.001,
+              "startTime": 245
+            },
+            {
+              "value": 0.001,
+              "startTime": 261
+            },
+            {
+              "value": 0.0009,
+              "startTime": 278
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 56,
+              "startTime": 19
+            }
+          ],
+          "maxLongTaskMs": 56,
+          "navigationDurationMs": 78,
+          "domContentLoadedMs": 73,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 72,
+            "cls": 0.013,
+            "layoutShifts": [
+              {
+                "value": 0.0091,
+                "startTime": 280
+              },
+              {
+                "value": 0.001,
+                "startTime": 294
+              },
+              {
+                "value": 0.001,
+                "startTime": 309
+              },
+              {
+                "value": 0.001,
+                "startTime": 326
+              },
+              {
+                "value": 0.0009,
+                "startTime": 344
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 63,
+                "startTime": 52
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 63,
+                "cls": 0.013,
+                "layoutShifts": [
+                  {
+                    "value": 0.0091,
+                    "startTime": 280
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 294
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 309
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 326
+                  },
+                  {
+                    "value": 0.0009,
+                    "startTime": 344
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 63,
+                    "startTime": 52
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 72,
+                "cls": 0.013,
+                "layoutShifts": [
+                  {
+                    "value": 0.0091,
+                    "startTime": 312
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 327
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 343
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 360
+                  },
+                  {
+                    "value": 0.0009,
+                    "startTime": 377
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 72,
+                    "startTime": 58
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 72,
+            "heavyMaxMs": 56,
+            "ratio": 0.778,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "rooms": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 4356,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 28,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 3356,
+            "scrollHeight": 4356,
+            "innerHeight": 1000
+          },
+          "cls": 0.0001,
+          "layoutShifts": [
+            {
+              "value": 0.0001,
+              "startTime": 327
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 58,
+              "startTime": 10
+            },
+            {
+              "duration": 59,
+              "startTime": 249
+            }
+          ],
+          "maxLongTaskMs": 59,
+          "navigationDurationMs": 72,
+          "domContentLoadedMs": 67,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 61,
+            "cls": 0.0001,
+            "layoutShifts": [
+              {
+                "value": 0.0001,
+                "startTime": 380
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 61,
+                "startTime": 36
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 61,
+                "cls": 0.0001,
+                "layoutShifts": [
+                  {
+                    "value": 0.0001,
+                    "startTime": 380
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 61,
+                    "startTime": 36
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 54,
+                "cls": 0.0001,
+                "layoutShifts": [
+                  {
+                    "value": 0.0001,
+                    "startTime": 369
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 54,
+                    "startTime": 36
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 61,
+            "heavyMaxMs": 59,
+            "ratio": 0.967,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "book": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 21,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0.0009,
+          "layoutShifts": [
+            {
+              "value": 0.0009,
+              "startTime": 90
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 71,
+              "startTime": 13
+            }
+          ],
+          "maxLongTaskMs": 71,
+          "navigationDurationMs": 87,
+          "domContentLoadedMs": 82,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 75,
+            "cls": 0.0009,
+            "layoutShifts": [
+              {
+                "value": 0.0009,
+                "startTime": 113
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 68,
+                "startTime": 40
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 68,
+                "cls": 0.0009,
+                "layoutShifts": [
+                  {
+                    "value": 0.0009,
+                    "startTime": 113
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 68,
+                    "startTime": 40
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 75,
+                "cls": 0.0009,
+                "layoutShifts": [
+                  {
+                    "value": 0.0009,
+                    "startTime": 122
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 75,
+                    "startTime": 42
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 75,
+            "heavyMaxMs": 71,
+            "ratio": 0.947,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "folio": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 2491,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 23,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 1491,
+            "scrollHeight": 2491,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 58,
+              "startTime": 10
+            }
+          ],
+          "maxLongTaskMs": 58,
+          "navigationDurationMs": 70,
+          "domContentLoadedMs": 65,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 64,
+            "cls": 0,
+            "layoutShifts": [],
+            "longTasks": [
+              {
+                "duration": 61,
+                "startTime": 36
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 61,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 61,
+                    "startTime": 36
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 64,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 64,
+                    "startTime": 38
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 64,
+            "heavyMaxMs": 58,
+            "ratio": 0.906,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "admin": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 4484,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 46
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 69,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 3484,
+            "scrollHeight": 4484,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 63,
+              "startTime": 11
+            }
+          ],
+          "maxLongTaskMs": 63,
+          "navigationDurationMs": 78,
+          "domContentLoadedMs": 70,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 88,
+            "cls": 0.2357,
+            "layoutShifts": [
+              {
+                "value": 0.2357,
+                "startTime": 137
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 64,
+                "startTime": 38
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 64,
+                "cls": 0.2357,
+                "layoutShifts": [
+                  {
+                    "value": 0.2357,
+                    "startTime": 137
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 64,
+                    "startTime": 38
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 88,
+                "cls": 0.2357,
+                "layoutShifts": [
+                  {
+                    "value": 0.2357,
+                    "startTime": 194
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 88,
+                    "startTime": 57
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 88,
+            "heavyMaxMs": 63,
+            "ratio": 0.716,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "manage": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 6073,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 47
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 185,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 5073,
+            "scrollHeight": 6073,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 70,
+              "startTime": 17
+            }
+          ],
+          "maxLongTaskMs": 70,
+          "navigationDurationMs": 90,
+          "domContentLoadedMs": 83,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 94,
+            "cls": 0.1033,
+            "layoutShifts": [
+              {
+                "value": 0.0876,
+                "startTime": 157
+              },
+              {
+                "value": 0.0021,
+                "startTime": 169
+              },
+              {
+                "value": 0.002,
+                "startTime": 180
+              },
+              {
+                "value": 0.0116,
+                "startTime": 251
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 94,
+                "startTime": 47
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 94,
+                "cls": 0.1033,
+                "layoutShifts": [
+                  {
+                    "value": 0.0876,
+                    "startTime": 157
+                  },
+                  {
+                    "value": 0.0021,
+                    "startTime": 169
+                  },
+                  {
+                    "value": 0.002,
+                    "startTime": 180
+                  },
+                  {
+                    "value": 0.0116,
+                    "startTime": 251
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 94,
+                    "startTime": 47
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 69,
+                "cls": 0.0992,
+                "layoutShifts": [
+                  {
+                    "value": 0.0876,
+                    "startTime": 127
+                  },
+                  {
+                    "value": 0.0021,
+                    "startTime": 144
+                  },
+                  {
+                    "value": 0.0095,
+                    "startTime": 214
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 69,
+                    "startTime": 45
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 94,
+            "heavyMaxMs": 70,
+            "ratio": 0.745,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "bookings": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 10666,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 46
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 65,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 9666,
+            "scrollHeight": 10666,
+            "innerHeight": 1000
+          },
+          "cls": 0.017,
+          "layoutShifts": [
+            {
+              "value": 0.0002,
+              "startTime": 99
+            },
+            {
+              "value": 0.0037,
+              "startTime": 129
+            },
+            {
+              "value": 0.0003,
+              "startTime": 137
+            },
+            {
+              "value": 0.0003,
+              "startTime": 149
+            },
+            {
+              "value": 0.0125,
+              "startTime": 202
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 71,
+              "startTime": 25
+            }
+          ],
+          "maxLongTaskMs": 71,
+          "navigationDurationMs": 98,
+          "domContentLoadedMs": 95,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 77,
+            "cls": 0.0201,
+            "layoutShifts": [
+              {
+                "value": 0.0037,
+                "startTime": 151
+              },
+              {
+                "value": 0.0003,
+                "startTime": 168
+              },
+              {
+                "value": 0.0003,
+                "startTime": 172
+              },
+              {
+                "value": 0.0003,
+                "startTime": 187
+              },
+              {
+                "value": 0.0142,
+                "startTime": 251
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 77,
+                "startTime": 50
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 77,
+                "cls": 0.0188,
+                "layoutShifts": [
+                  {
+                    "value": 0.0037,
+                    "startTime": 151
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 168
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 172
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 187
+                  },
+                  {
+                    "value": 0.0142,
+                    "startTime": 251
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 77,
+                    "startTime": 50
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 77,
+                "cls": 0.0201,
+                "layoutShifts": [
+                  {
+                    "value": 0.0037,
+                    "startTime": 149
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 170
+                  },
+                  {
+                    "value": 0.0006,
+                    "startTime": 186
+                  },
+                  {
+                    "value": 0.0156,
+                    "startTime": 269
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 77,
+                    "startTime": 50
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 77,
+            "heavyMaxMs": 71,
+            "ratio": 0.922,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "print": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 5968,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 51
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 34,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 4968,
+            "scrollHeight": 5968,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 76,
+              "startTime": 16
+            },
+            {
+              "duration": 90,
+              "startTime": 250
+            }
+          ],
+          "maxLongTaskMs": 90,
+          "navigationDurationMs": 94,
+          "domContentLoadedMs": 89,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 113,
+            "cls": 0.0671,
+            "layoutShifts": [
+              {
+                "value": 0.0671,
+                "startTime": 246
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 64,
+                "startTime": 40
+              },
+              {
+                "duration": 104,
+                "startTime": 310
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 104,
+                "cls": 0.0671,
+                "layoutShifts": [
+                  {
+                    "value": 0.0671,
+                    "startTime": 246
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 64,
+                    "startTime": 40
+                  },
+                  {
+                    "duration": 104,
+                    "startTime": 310
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 113,
+                "cls": 0.0671,
+                "layoutShifts": [
+                  {
+                    "value": 0.0671,
+                    "startTime": 263
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 70,
+                    "startTime": 46
+                  },
+                  {
+                    "duration": 113,
+                    "startTime": 327
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 113,
+            "heavyMaxMs": 90,
+            "ratio": 0.796,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "onboarding": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 5,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 84,
+              "startTime": 66
+            }
+          ],
+          "maxLongTaskMs": 84,
+          "navigationDurationMs": 152,
+          "domContentLoadedMs": 149,
+          "configReads": 3,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 108,
+            "cls": 0,
+            "layoutShifts": [],
+            "longTasks": [
+              {
+                "duration": 108,
+                "startTime": 57
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 108,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 108,
+                    "startTime": 57
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 79,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 79,
+                    "startTime": 53
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 108,
+            "heavyMaxMs": 84,
+            "ratio": 0.778,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "onboarding-step2": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 10,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 84,
+              "startTime": 66
+            }
+          ],
+          "maxLongTaskMs": 84,
+          "navigationDurationMs": 152,
+          "domContentLoadedMs": 149,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 108,
+            "cls": 0,
+            "layoutShifts": [],
+            "longTasks": [
+              {
+                "duration": 108,
+                "startTime": 57
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 108,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 108,
+                    "startTime": 57
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 79,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 79,
+                    "startTime": 53
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 108,
+            "heavyMaxMs": 84,
+            "ratio": 0.778,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        }
+      },
+      "errors": []
+    },
+    "en": {
+      "locale": "en",
+      "screens": {
+        "shell-nav": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 20253,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 229
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 79,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 19253,
+            "scrollHeight": 20253,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 137
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 86,
+              "startTime": 16
+            },
+            {
+              "duration": 50,
+              "startTime": 272
+            }
+          ],
+          "maxLongTaskMs": 86,
+          "navigationDurationMs": 117,
+          "domContentLoadedMs": 102,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 96,
+            "cls": 0.3606,
+            "layoutShifts": [
+              {
+                "value": 0.0292,
+                "startTime": 147
+              },
+              {
+                "value": 0.0012,
+                "startTime": 163
+              },
+              {
+                "value": 0.0012,
+                "startTime": 186
+              },
+              {
+                "value": 0.0011,
+                "startTime": 196
+              },
+              {
+                "value": 0.32,
+                "startTime": 239
+              },
+              {
+                "value": 0.0046,
+                "startTime": 368
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 89,
+                "startTime": 47
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 89,
+                "cls": 0.3572,
+                "layoutShifts": [
+                  {
+                    "value": 0.0292,
+                    "startTime": 147
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 163
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 186
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 196
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 239
+                  },
+                  {
+                    "value": 0.0046,
+                    "startTime": 368
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 89,
+                    "startTime": 47
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 96,
+                "cls": 0.3606,
+                "layoutShifts": [
+                  {
+                    "value": 0.0292,
+                    "startTime": 152
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 170
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 184
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 202
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 258
+                  },
+                  {
+                    "value": 0.0023,
+                    "startTime": 323
+                  },
+                  {
+                    "value": 0.0056,
+                    "startTime": 388
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 96,
+                    "startTime": 45
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 96,
+            "heavyMaxMs": 86,
+            "ratio": 0.896,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "main": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 20253,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 229
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 79,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 19253,
+            "scrollHeight": 20253,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 137
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 86,
+              "startTime": 16
+            },
+            {
+              "duration": 50,
+              "startTime": 272
+            }
+          ],
+          "maxLongTaskMs": 86,
+          "navigationDurationMs": 117,
+          "domContentLoadedMs": 102,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 96,
+            "cls": 0.3606,
+            "layoutShifts": [
+              {
+                "value": 0.0292,
+                "startTime": 147
+              },
+              {
+                "value": 0.0012,
+                "startTime": 163
+              },
+              {
+                "value": 0.0012,
+                "startTime": 186
+              },
+              {
+                "value": 0.0011,
+                "startTime": 196
+              },
+              {
+                "value": 0.32,
+                "startTime": 239
+              },
+              {
+                "value": 0.0046,
+                "startTime": 368
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 89,
+                "startTime": 47
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 89,
+                "cls": 0.3572,
+                "layoutShifts": [
+                  {
+                    "value": 0.0292,
+                    "startTime": 147
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 163
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 186
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 196
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 239
+                  },
+                  {
+                    "value": 0.0046,
+                    "startTime": 368
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 89,
+                    "startTime": 47
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 96,
+                "cls": 0.3606,
+                "layoutShifts": [
+                  {
+                    "value": 0.0292,
+                    "startTime": 152
+                  },
+                  {
+                    "value": 0.0012,
+                    "startTime": 170
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 184
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 202
+                  },
+                  {
+                    "value": 0.32,
+                    "startTime": 258
+                  },
+                  {
+                    "value": 0.0023,
+                    "startTime": 323
+                  },
+                  {
+                    "value": 0.0056,
+                    "startTime": 388
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 96,
+                    "startTime": 45
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 96,
+            "heavyMaxMs": 86,
+            "ratio": 0.896,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "stay": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 228
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 21,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0.007,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 85
+            },
+            {
+              "value": 0.0018,
+              "startTime": 205
+            },
+            {
+              "value": 0.0011,
+              "startTime": 216
+            },
+            {
+              "value": 0.001,
+              "startTime": 232
+            },
+            {
+              "value": 0.001,
+              "startTime": 249
+            },
+            {
+              "value": 0.0009,
+              "startTime": 266
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 60,
+              "startTime": 20
+            }
+          ],
+          "maxLongTaskMs": 60,
+          "navigationDurationMs": 82,
+          "domContentLoadedMs": 77,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 61,
+            "cls": 0.0074,
+            "layoutShifts": [
+              {
+                "value": 0.0017,
+                "startTime": 122
+              },
+              {
+                "value": 0.0018,
+                "startTime": 262
+              },
+              {
+                "value": 0.0011,
+                "startTime": 277
+              },
+              {
+                "value": 0.001,
+                "startTime": 293
+              },
+              {
+                "value": 0.001,
+                "startTime": 309
+              },
+              {
+                "value": 0.0009,
+                "startTime": 326
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 61,
+                "startTime": 56
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 61,
+                "cls": 0.0074,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 122
+                  },
+                  {
+                    "value": 0.0018,
+                    "startTime": 262
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 277
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 293
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 309
+                  },
+                  {
+                    "value": 0.0009,
+                    "startTime": 326
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 61,
+                    "startTime": 56
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 55,
+                "cls": 0.0074,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 154
+                  },
+                  {
+                    "value": 0.0018,
+                    "startTime": 253
+                  },
+                  {
+                    "value": 0.0011,
+                    "startTime": 263
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 280
+                  },
+                  {
+                    "value": 0.001,
+                    "startTime": 296
+                  },
+                  {
+                    "value": 0.0009,
+                    "startTime": 313
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 55,
+                    "startTime": 63
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 61,
+            "heavyMaxMs": 60,
+            "ratio": 0.984,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "rooms": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 4486,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 229
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 28,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 3486,
+            "scrollHeight": 4486,
+            "innerHeight": 1000
+          },
+          "cls": 0.0013,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 89
+            },
+            {
+              "value": 0.0001,
+              "startTime": 307
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 57,
+              "startTime": 11
+            }
+          ],
+          "maxLongTaskMs": 57,
+          "navigationDurationMs": 71,
+          "domContentLoadedMs": 67,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 69,
+            "cls": 0.0018,
+            "layoutShifts": [
+              {
+                "value": 0.0017,
+                "startTime": 104
+              },
+              {
+                "value": 0.0001,
+                "startTime": 419
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 56,
+                "startTime": 40
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 56,
+                "cls": 0.0018,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 104
+                  },
+                  {
+                    "value": 0.0001,
+                    "startTime": 419
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 56,
+                    "startTime": 40
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 69,
+                "cls": 0.0018,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 128
+                  },
+                  {
+                    "value": 0.0001,
+                    "startTime": 413
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 69,
+                    "startTime": 41
+                  },
+                  {
+                    "duration": 58,
+                    "startTime": 344
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 69,
+            "heavyMaxMs": 57,
+            "ratio": 0.826,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "book": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 229
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 21,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0.0038,
+          "layoutShifts": [
+            {
+              "value": 0.0038,
+              "startTime": 115
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 91,
+              "startTime": 20
+            }
+          ],
+          "maxLongTaskMs": 91,
+          "navigationDurationMs": 113,
+          "domContentLoadedMs": 109,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 83,
+            "cls": 0.0053,
+            "layoutShifts": [
+              {
+                "value": 0.0053,
+                "startTime": 116
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 73,
+                "startTime": 38
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 73,
+                "cls": 0.0053,
+                "layoutShifts": [
+                  {
+                    "value": 0.0053,
+                    "startTime": 116
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 73,
+                    "startTime": 38
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 83,
+                "cls": 0.0053,
+                "layoutShifts": [
+                  {
+                    "value": 0.0053,
+                    "startTime": 136
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 83,
+                    "startTime": 48
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 83,
+            "heavyMaxMs": 91,
+            "ratio": 1.096,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "folio": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 2491,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 229
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 23,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 1491,
+            "scrollHeight": 2491,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 77
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 61,
+              "startTime": 10
+            }
+          ],
+          "maxLongTaskMs": 61,
+          "navigationDurationMs": 73,
+          "domContentLoadedMs": 69,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 67,
+            "cls": 0.0017,
+            "layoutShifts": [
+              {
+                "value": 0.0017,
+                "startTime": 119
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 67,
+                "startTime": 47
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 67,
+                "cls": 0.0017,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 119
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 67,
+                    "startTime": 47
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 65,
+                "cls": 0.0017,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 106
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 65,
+                    "startTime": 35
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 67,
+            "heavyMaxMs": 61,
+            "ratio": 0.91,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "admin": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 4484,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 228
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 69,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 3484,
+            "scrollHeight": 4484,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 117
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 78,
+              "startTime": 10
+            }
+          ],
+          "maxLongTaskMs": 78,
+          "navigationDurationMs": 90,
+          "domContentLoadedMs": 86,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 73,
+            "cls": 0.2374,
+            "layoutShifts": [
+              {
+                "value": 0.0017,
+                "startTime": 113
+              },
+              {
+                "value": 0.2357,
+                "startTime": 137
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 73,
+                "startTime": 36
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 73,
+                "cls": 0.2374,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 113
+                  },
+                  {
+                    "value": 0.2357,
+                    "startTime": 137
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 73,
+                    "startTime": 36
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 68,
+                "cls": 0.2374,
+                "layoutShifts": [
+                  {
+                    "value": 0.0017,
+                    "startTime": 110
+                  },
+                  {
+                    "value": 0.2357,
+                    "startTime": 145
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 68,
+                    "startTime": 36
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 73,
+            "heavyMaxMs": 78,
+            "ratio": 1.068,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "manage": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 6073,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 228
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 185,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 5073,
+            "scrollHeight": 6073,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 104
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 75,
+              "startTime": 12
+            },
+            {
+              "duration": 52,
+              "startTime": 132
+            }
+          ],
+          "maxLongTaskMs": 75,
+          "navigationDurationMs": 89,
+          "domContentLoadedMs": 83,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 76,
+            "cls": 0.106,
+            "layoutShifts": [
+              {
+                "value": 0.0906,
+                "startTime": 136
+              },
+              {
+                "value": 0.0021,
+                "startTime": 143
+              },
+              {
+                "value": 0.0095,
+                "startTime": 210
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 76,
+                "startTime": 37
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 76,
+                "cls": 0.1022,
+                "layoutShifts": [
+                  {
+                    "value": 0.0906,
+                    "startTime": 136
+                  },
+                  {
+                    "value": 0.0021,
+                    "startTime": 143
+                  },
+                  {
+                    "value": 0.0095,
+                    "startTime": 210
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 76,
+                    "startTime": 37
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 69,
+                "cls": 0.106,
+                "layoutShifts": [
+                  {
+                    "value": 0.0022,
+                    "startTime": 113
+                  },
+                  {
+                    "value": 0.0902,
+                    "startTime": 133
+                  },
+                  {
+                    "value": 0.002,
+                    "startTime": 143
+                  },
+                  {
+                    "value": 0.0116,
+                    "startTime": 220
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 69,
+                    "startTime": 39
+                  },
+                  {
+                    "duration": 52,
+                    "startTime": 151
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 76,
+            "heavyMaxMs": 75,
+            "ratio": 0.987,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "bookings": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 10666,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 227
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 65,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 9666,
+            "scrollHeight": 10666,
+            "innerHeight": 1000
+          },
+          "cls": 0.0209,
+          "layoutShifts": [
+            {
+              "value": 0.0062,
+              "startTime": 136
+            },
+            {
+              "value": 0.0003,
+              "startTime": 144
+            },
+            {
+              "value": 0.0003,
+              "startTime": 153
+            },
+            {
+              "value": 0.0003,
+              "startTime": 169
+            },
+            {
+              "value": 0.0139,
+              "startTime": 234
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 78,
+              "startTime": 22
+            }
+          ],
+          "maxLongTaskMs": 78,
+          "navigationDurationMs": 103,
+          "domContentLoadedMs": 99,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 115,
+            "cls": 0.0264,
+            "layoutShifts": [
+              {
+                "value": 0.0087,
+                "startTime": 133
+              },
+              {
+                "value": 0.0003,
+                "startTime": 148
+              },
+              {
+                "value": 0.0003,
+                "startTime": 163
+              },
+              {
+                "value": 0.0003,
+                "startTime": 187
+              },
+              {
+                "value": 0.0142,
+                "startTime": 241
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 72,
+                "startTime": 42
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 72,
+                "cls": 0.0237,
+                "layoutShifts": [
+                  {
+                    "value": 0.0087,
+                    "startTime": 133
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 148
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 163
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 187
+                  },
+                  {
+                    "value": 0.0142,
+                    "startTime": 241
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 72,
+                    "startTime": 42
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 115,
+                "cls": 0.0264,
+                "layoutShifts": [
+                  {
+                    "value": 0.0002,
+                    "startTime": 186
+                  },
+                  {
+                    "value": 0.0087,
+                    "startTime": 209
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 227
+                  },
+                  {
+                    "value": 0.0003,
+                    "startTime": 234
+                  },
+                  {
+                    "value": 0.0169,
+                    "startTime": 343
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 115,
+                    "startTime": 61
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 115,
+            "heavyMaxMs": 78,
+            "ratio": 0.678,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "print": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 5968,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [
+            {
+              "el": "span[data-testid=\"shell-brand\"].shell-brand",
+              "text": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành P",
+              "scrollWidth": 892,
+              "clientWidth": 227
+            }
+          ],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 34,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 4968,
+            "scrollHeight": 5968,
+            "innerHeight": 1000
+          },
+          "cls": 0.0012,
+          "layoutShifts": [
+            {
+              "value": 0.0012,
+              "startTime": 93
+            }
+          ],
+          "longTasks": [
+            {
+              "duration": 72,
+              "startTime": 16
+            },
+            {
+              "duration": 88,
+              "startTime": 241
+            }
+          ],
+          "maxLongTaskMs": 88,
+          "navigationDurationMs": 90,
+          "domContentLoadedMs": 85,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 104,
+            "cls": 0.0548,
+            "layoutShifts": [
+              {
+                "value": 0.0016,
+                "startTime": 127
+              },
+              {
+                "value": 0.0531,
+                "startTime": 239
+              }
+            ],
+            "longTasks": [
+              {
+                "duration": 78,
+                "startTime": 45
+              },
+              {
+                "duration": 104,
+                "startTime": 304
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 104,
+                "cls": 0.0548,
+                "layoutShifts": [
+                  {
+                    "value": 0.0016,
+                    "startTime": 127
+                  },
+                  {
+                    "value": 0.0531,
+                    "startTime": 239
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 78,
+                    "startTime": 45
+                  },
+                  {
+                    "duration": 104,
+                    "startTime": 304
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 100,
+                "cls": 0.0548,
+                "layoutShifts": [
+                  {
+                    "value": 0.0016,
+                    "startTime": 114
+                  },
+                  {
+                    "value": 0.0531,
+                    "startTime": 218
+                  }
+                ],
+                "longTasks": [
+                  {
+                    "duration": 70,
+                    "startTime": 39
+                  },
+                  {
+                    "duration": 100,
+                    "startTime": 265
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 104,
+            "heavyMaxMs": 88,
+            "ratio": 0.846,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "onboarding": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 5,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 79,
+              "startTime": 64
+            }
+          ],
+          "maxLongTaskMs": 79,
+          "navigationDurationMs": 145,
+          "domContentLoadedMs": 143,
+          "configReads": 3,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 80,
+            "cls": 0,
+            "layoutShifts": [],
+            "longTasks": [
+              {
+                "duration": 80,
+                "startTime": 63
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 80,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 80,
+                    "startTime": 63
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 79,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 79,
+                    "startTime": 47
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 80,
+            "heavyMaxMs": 79,
+            "ratio": 0.988,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        },
+        "onboarding-step2": {
+          "viewportWidth": 1200,
+          "documentScrollWidth": 1200,
+          "bodyScrollWidth": 1184,
+          "horizontalOverflowPx": 0,
+          "bodyHorizontalOverflowPx": 0,
+          "documentScrollHeight": 1016,
+          "offscreen": [],
+          "clipped": [],
+          "overflowVisible": [],
+          "brandEllipsis": [],
+          "overlaps": {
+            "textControl": [],
+            "textText": [],
+            "targets": [],
+            "count": 0
+          },
+          "controlsTotal": 10,
+          "controlsUnder44": [],
+          "longTokenIssues": [],
+          "scrollable": true,
+          "nestedScrollTrap": [],
+          "scrollTest": {
+            "scrollable": true,
+            "scrolledY": 16,
+            "scrollHeight": 1016,
+            "innerHeight": 1000
+          },
+          "cls": 0,
+          "layoutShifts": [],
+          "longTasks": [
+            {
+              "duration": 79,
+              "startTime": 64
+            }
+          ],
+          "maxLongTaskMs": 79,
+          "navigationDurationMs": 145,
+          "domContentLoadedMs": 143,
+          "offscreenCount": 0,
+          "clippedCount": 0,
+          "overflowVisibleCount": 0,
+          "controlsUnder44Count": 0,
+          "longTokenIssuesCount": 0,
+          "nestedScrollTrapCount": 0,
+          "masterBaseline": {
+            "maxLongTaskMs": 80,
+            "cls": 0,
+            "layoutShifts": [],
+            "longTasks": [
+              {
+                "duration": 80,
+                "startTime": 63
+              }
+            ],
+            "runs": [
+              {
+                "maxLongTaskMs": 80,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 80,
+                    "startTime": 63
+                  }
+                ]
+              },
+              {
+                "maxLongTaskMs": 79,
+                "cls": 0,
+                "layoutShifts": [],
+                "longTasks": [
+                  {
+                    "duration": 79,
+                    "startTime": 47
+                  }
+                ]
+              }
+            ]
+          },
+          "longTaskComparison": {
+            "masterMaxMs": 80,
+            "heavyMaxMs": 79,
+            "ratio": 0.988,
+            "within20Percent": true,
+            "heavyOver200Ms": 0,
+            "materialCls": false
+          }
+        }
+      },
+      "errors": []
+    }
+  },
+  "profile": {
+    "viewportWidth": 1200,
+    "viewportHeight": 1000,
+    "seedSummary": "seed-summary.json",
+    "heavySeedLab": "hotel-lab-1445",
+    "baselineSource": "origin/master fc69f5c built app served against the same isolated hotel-lab-1445 heavy seed",
+    "baselineRuns": [
+      "baseline-run1.json",
+      "baseline-run2.json"
+    ]
+  },
+  "targets": {
+    "horizontalOverflowPx": 0,
+    "offscreenCount": 0,
+    "clippedCount": 0,
+    "overlapCount": 0,
+    "controlsUnder44Count": 0,
+    "controlsMinSizePx": 44,
+    "materialClsThreshold": 0.1,
+    "maxLongTaskRegressionPercent": 20,
+    "maxLongTaskMs": 200,
+    "nestedScrollTrapCount": 0,
+    "pageVerticalScrollUsable": true
+  },
+  "baseline": {
+    "commit": "fc69f5c",
+    "source": "origin/master build, same isolated hotel-lab-1445 heavy seed, two runs (max per screen recorded)"
+  }
+}

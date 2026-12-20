@@ -1,0 +1,53 @@
+{
+  "hotelNameLength": 94,
+  "hotelName": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh",
+  "users": 25,
+  "auditEntries": 39,
+  "roomTypes": 6,
+  "roomTypeNameMax": 97,
+  "totalRooms": 50,
+  "roomStates": {
+    "occupied": 24,
+    "vacant-dirty": 10,
+    "vacant-clean": 5,
+    "vacant-inspected": 8,
+    "out-of-order": 3
+  },
+  "arrivals": 27,
+  "inHouse": 24,
+  "departures": 3,
+  "queryInHouse": 24,
+  "queryClosed": 3,
+  "defaultRangeBookings": 60,
+  "futureRangeBookings": 12,
+  "heavyFolio": {
+    "stayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
+    "guestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+    "guestId": "21ed94cc-605e-4ab4-b161-f71f1d6ad05d",
+    "roomNumber": "101",
+    "roomTypeName": "Standard Double",
+    "folioId": "4d3d5ff7-ef55-4ac7-84b0-a297f168e19a",
+    "chargeLines": 38,
+    "paymentLines": 12,
+    "balanceMinor": 7785000
+  },
+  "today": "2026-12-20",
+  "ids": {
+    "heavyStayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
+    "heavyGuestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
+    "longestInHouseGuestId": "a1baa783-adab-4c05-8241-54794f2b8c47",
+    "longestInHouseGuestName": "Khách 01 Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dương Phạm Thanh Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dư",
+    "longestInHouseGuestLength": 190,
+    "standardRoomTypeId": "00000000-0000-0000-0000-000000000101",
+    "longRoomTypeId": "9d5a7593-b5c1-4095-8bda-79c2ffdbb238",
+    "longRoomTypeName": "Phòng Deluxe Hướng Sông & Ban Công Riêng Kèm Bữa Sáng Buffet Cho Hai Người Lớn Và Trẻ Em",
+    "longPlanNames": [
+      "Giá Linh Hoạt Mùa Cao Điểm Cuối Tuần Có Bữa Sáng",
+      "Giá Đặt Sớm Tiết Kiệm Miễn Phí Huỷ Phòng",
+      "Corporate Negotiated Rate With Breakfast and Airport Shuttle",
+      "Gói Nghỉ Dưỡng Gia Đình Trọn Gói Cuối Tuần"
+    ],
+    "longStaffIdentity": "lab1445.staff.01.xxxxxxxxxxxxxxxxxxxxxxxx",
+    "longStaffSecret": "lab1445-staff-secret-01"
+  }
+}
