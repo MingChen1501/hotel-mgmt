@@ -1518,6 +1518,14 @@ now render the desk VND money shape and the desk quote dates
 recorded in section 14. The rest of this section stands
 unchanged.
 
+Amendment (Refs #830): the eight #563 board-parity gaps closed by
+section 44 (`FR-PAR-1`..`FR-PAR-10`, D-48) narrow the presentation
+statements below for Manage, Main, Onboarding, Rooms, Stay, and
+Admin: `FR-DSK-1` (Onboarding setup header on `/onboarding`),
+`FR-DSK-2` (Main separate `Chờ kiểm tra` card, headerless stay rows,
+board copy), and `FR-DSK-6` (bare chip labels) carry pointers to
+section 44; every other condition and target in this section stands.
+
 ### 10.1 Explicit no-change statements
 
 - Every MVP requirement in sections 1 and 2 is unchanged by this
@@ -1579,6 +1587,11 @@ behaves exactly as today (`FR-DSP-2` holds). Within this
 rollout's scope, the tab set and order above supersede the
 `FR-DSP-1` six-destination list, which named a different screen
 set; print and admin destinations stay reachable as today.
+Amendment (Refs #830): on the `/onboarding` route the shell renders
+the owner board's slim setup header with `Thiết lập khách sạn` /
+`Hotel setup` instead of the nav tabs, keeping the locale pill and
+account disclosure available (section 44, `FR-PAR-5`); every other
+route keeps the shared shell and its tab row.
 
 FR-DSK-2 — Main desk board per the design. Staff see the whole
 desk state on one board and act on housekeeping without leaving
@@ -1594,6 +1607,15 @@ existing dirty-to-clean-to-inspected transitions (`FR-RMS-2`
 holds) with who did it and when recorded (`NFR-AUD-1` holds),
 and the board counts refresh to match. No backend or transition
 change: the buttons drive the existing state machine only.
+Amendment (Refs #830): the second card row renders three separate
+cards in board order — `Phòng cần dọn`, `Chờ kiểm tra` / `Awaiting
+inspection`, and `Phòng ngừng sử dụng` — each owning its rows,
+action, and empty line; the three stay cards render plain headerless
+two-cell rows; and the Main copy follows the board (`Làm mới` /
+`Refresh`, `Phòng ngừng sử dụng` / `Rooms out of service`). The #540
+merged clean-up list, the #490 / #495 S1 table headers, and the #495
+S3/S5 copy variants are superseded (section 44, `FR-PAR-2`..`FR-PAR-4`);
+reads, housekeeping transitions, and count refresh stand.
 
 FR-DSK-3 — Book screen two-column layout. Staff book exactly as
 today in the new layout.
@@ -1635,7 +1657,13 @@ summary counts and the rendered room cards with the counts
 always matching the cards; each card shows its status chip
 (the one chip vocabulary shared with the Main board), room
 type, and the live note (occupant plus checkout date,
-out-of-service reason plus date, or upcoming arrival). The map
+out-of-service reason plus date, or upcoming arrival). Amendment
+(Refs #830): the shared chip labels are the board's bare labels —
+`Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng sử dụng`
+(EN `Ready`, `Occupied`, `Needs cleaning`, `Awaiting inspection`,
+`Out of service`) — through the shared `desk.rooms.chip_*` keys, so
+the Main room-map chips and card badges move with them (section 44,
+`FR-PAR-6`); counts, tints, notes, buttons, and grouping stand. The map
 is read-only over existing room state (`FR-RMS-1`, `FR-RMS-2`,
 `FR-RMS-3` hold); per-card actions are not specified here —
 action placement needs a `product-owner` decision before
@@ -1712,7 +1740,7 @@ implementation PR must create it.
 | Item | Guard (existing on disk; follow-up extends or creates) | Handoff note for `qa-lead` |
 |---|---|---|
 | FR-DSK-1 | Baseline: shell suites `app/src/App.test.ts` (banner hooks) and `app/src/router.test.ts` (migration shell router suite); per-screen render suites (`DeskView.test.ts`, `BookView.test.ts`, `StayView.test.ts`, `FolioView.test.ts`) | Extend with six-screen shell render: configured hotel name in teal header, canvas-manifest tab order with active highlight, whole-screen EN/VI toggle with no mixed-locale copy |
-| FR-DSK-2 | Baseline lanes: `app/src/views/DeskView.vue:143` (unified clean-up list: dirty rows with clean buttons plus awaiting-inspection rows with inspect buttons, Refs #540), `:188` (out-of-service list with reason plus date), `:207` (board lanes); suite `app/src/views/DeskView.test.ts`. Buttons: present on the need-cleaning card — clean advances dirty-to-clean, inspect advances clean-to-inspected via `UpdateRoomState` | Guard renders the five design cards (incl. departures empty state and out-of-service reason plus date), drives both housekeeping buttons, and checks state advance plus refreshed board counts |
+| FR-DSK-2 | Baseline lanes: `app/src/views/DeskView.vue:143` (unified clean-up list: dirty rows with clean buttons plus awaiting-inspection rows with inspect buttons, Refs #540), `:188` (out-of-service list with reason plus date), `:207` (board lanes); suite `app/src/views/DeskView.test.ts`. Buttons: present on the need-cleaning card — clean advances dirty-to-clean, inspect advances clean-to-inspected via `UpdateRoomState` | Guard renders the five design cards (incl. departures empty state and out-of-service reason plus date), drives both housekeeping buttons, and checks state advance plus refreshed board counts. Refs #830 supersedes the #540 unified clean-up list, the stay table headers, and the Main copy variants (`section 44`: separate `Chờ kiểm tra` card, headerless two-cell rows, `Làm mới` / `Phòng ngừng sử dụng`); the implementation PR updates these pins and the design-facts decided content |
 | FR-DSK-3 | Characterization suite `app/src/views/BookView.test.ts` (quote-before-book flow, refusals code-switched) | Extend with two-column layout assertions only; flow and refusal tests stay untouched (semantics unchanged) |
 | FR-DSK-4 | Placeholder: `app/src/views/StayView.vue:177` (explicit empty option) with hint text; guards `app/src/views/StayView.test.ts:296` (placeholder-first options incl. empty value), `:349` (need_room guard, no AssignRoom call), `:381` (single-candidate auto-select, Refs #411) | Extend with hint-wording assertion; refusal-condition and auto-select tests stay untouched (only wording is new) |
 | FR-DSK-5 | Characterization suite `app/src/views/FolioView.test.ts` (folio open, postings, payments, plain-words refusals) | Extend with two-card layout plus locale-amount assertions; posting and balance tests stay untouched |
@@ -2207,6 +2235,16 @@ hint, and single-candidate auto-select rule in `FR-DSK-4`
 and the check-in capability in `FR-FDK-1` keep their
 wording.
 
+Amendment (Refs #830): the "copy, catalogue keys ... stay exactly
+as today" exact-scope sentence above is narrowed for the eight
+board-parity gaps closed by section 44 (`FR-PAR-1`..`FR-PAR-10`,
+D-48): `FR-RST-1` (Onboarding setup header), `FR-RST-2` (Main
+separate awaiting-inspection card, headerless stay rows, board
+copy), `FR-RST-4` (Stay conditional status paragraph), `FR-RST-6`
+(Rooms bare chip labels), and `FR-RST-7` (setup header label) carry
+pointers to section 44; every other clause in sections 7–12 stands,
+and the print/catalogue-key parity rules are unchanged.
+
 ### 13.1 Explicit no-change statements
 
 - Every MVP requirement in sections 1 and 2 is unchanged by
@@ -2295,7 +2333,12 @@ records (five tabbed boards show six tabs without
 Onboarding/Rooms tabs; the Rooms board highlights its own
 non-tab) is resolved by an owner decision on #518 before its
 implementation PR merges — no FR here assumes the outcome.
-Traces to: US-FDK-5; FR-FDK-5.
+Traces to: US-FDK-5; FR-FDK-5. Amendment (Refs #830): on the
+`/onboarding` route the shell renders the owner board's slim setup
+header with `Thiết lập khách sạn` / `Hotel setup` instead of the
+nine-tab nav, keeping the locale pill and account disclosure at the
+right end (section 44, `FR-PAR-5`); every other route keeps the shell
+described here and the D-29 narrow-spacing rule.
 
 FR-RST-2 — Main desk board per the design. Staff see the
 whole desk state on one board and act on housekeeping
@@ -2316,7 +2359,15 @@ the existing dirty-to-clean-to-inspected transitions
 No backend or transition change: the buttons drive the
 existing state machine only; desk reads keep the
 `businessDate` request field unchanged and the weekday-long
-display (`FR-DSK-11` holds).
+display (`FR-DSK-11` holds). Amendment (Refs #830): the second
+card row carries the separate `Chờ kiểm tra` / `Awaiting
+inspection` card between `Phòng cần dọn` and `Phòng ngừng sử
+dụng` instead of the merged clean-up list, the three stay cards
+render plain two-cell rows with no column-header row, and the
+copy follows the board (`Làm mới` / `Refresh`, `Phòng ngừng sử
+dụng` / `Rooms out of service`) per section 44 (`FR-PAR-2`..
+`FR-PAR-4`); reads, housekeeping transitions, count refresh, and
+the business-date display stand.
 Traces to: US-FDK-5, US-RMS-2; FR-FDK-5, FR-RMS-2;
 `AC-RST-2`.
 
@@ -2362,7 +2413,11 @@ single-vs-two-step REPORTED item is resolved on its load half
 by #586 (section 18): the load moves to the arrival pick, the
 step structure and the commit stay as they are, and no
 further step-structure change is specified unless the owner
-decides on #521.
+decides on #521. Amendment (Refs #830): the check-in status line
+renders only when it carries text, so the idle check-in card
+carries no empty status paragraph or reserved blank strip under the
+check-in button; when populated it keeps its `role="status"`, test
+id, and existing wording (section 44, `FR-PAR-7`).
 Traces to: US-FDK-1, US-FDK-2; FR-FDK-1, FR-FDK-2,
 FR-BIL-7; `AC-RST-4`.
 
@@ -2402,9 +2457,13 @@ radius `3px`), floor sections (h2 `18px`,
 the summary-counts-match-cards invariant, housekeeping
 buttons, floor grouping, and all reads behave exactly as
 specified (`FR-RMS-1`, `FR-RMS-2`, `FR-RMS-3` hold) with
-chip wording unchanged. The R3 chip-vocabulary REPORTED
-item stays reported: wording is unchanged unless the owner
-decides on #523.
+the board's bare chip labels per section 44 (`FR-PAR-6`, Refs
+#830): `Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng sử
+dụng` (EN `Ready`, `Occupied`, `Needs cleaning`, `Awaiting
+inspection`, `Out of service`) through the shared
+`desk.rooms.chip_*` keys, so the Main room-map chips and card badges
+move with them. The R3 chip-vocabulary REPORTED item is closed by
+#830; the earlier "chip wording unchanged" clause is superseded.
 Traces to: US-RMS-1, US-RMS-2, US-RMS-3; FR-RMS-1,
 FR-RMS-2, FR-RMS-3; `AC-RST-6`.
 
@@ -2412,7 +2471,11 @@ FR-RST-7 — Onboarding wizard per the design. First-run
 setup completes through the wizard; a seeded desk never
 sees it.
 Given an empty database; when the app loads; then the slim
-setup header (`height:60px`, teal, `18px/700`), the
+setup header (`height:60px`, teal, `18px/700`) carrying the
+board's `Thiết lập khách sạn` / `Hotel setup` label
+(`desk.shell.setup_header`) in place of the nine-tab nav, with the
+locale pill and account disclosure at the right end as app-required
+controls (Amendment Refs #830; section 44, `FR-PAR-5`), the
 centred `560px` column (`gap:16px`), the muted progress
 line, the `8px` track (`#D9E0DE`, `radius:4px`) with the
 primary bar at 25/50/75/100 percent, the card (`radius:12px`,
@@ -2429,7 +2492,8 @@ hold), and step wording behave exactly as specified;
 given a seeded database, the wizard never launches. The
 O3/O4 step-naming and helper/placeholder REPORTED items
 stay reported: wording is unchanged unless the owner
-decides on #524.
+decides on #524 (the setup header label is the #830
+exception above; step naming and progress formatting stay).
 Traces to: US-ADM-1, US-ADM-3; FR-ADM-1, FR-ADM-3;
 `AC-RST-7`.
 
@@ -2495,13 +2559,13 @@ implementation PR must create it.
 
 | Item | Guard (existing on disk; follow-up extends or creates) | Handoff note for `qa-lead` |
 |---|---|---|
-| FR-RST-1 | Shell render: `app/src/App.vue:127` (`shell-nav`), `:139` (`shell-nav-<route>` tabs), `:141` (`shell-nav-active`); visible set `app/src/App.vue:222`–`227` (`NAV_ITEMS`); routes `app/src/router.ts:47` (desk), `:53` (book), `:59` (stay), `:65` (onboarding), `:74` (rooms), `:80` (folio), `:86` (print), `:91` (admin); suites `app/src/App.test.ts:189` (shell-nav items), `:217` (configured hotel name in header), `:374` (per-destination active highlight) | Extend with seven-surface shell render: teal-header hotel name, design padding/radius/active inversion, locale-pill whole-screen EN/VI switch with no mixed-locale copy, and the #518 board-conflict owner decision recorded before merge; keep the `shell-nav-*` hooks so characterization tests survive |
-| FR-RST-2 | Board frame: `app/src/views/DeskView.test.ts:286` (five design cards incl. departures empty state and out-of-service reason plus date), `:268` (weekday-long business-date header), `:347` (dirty-to-clean with count refresh), `:407` (clean-to-inspected); sellability field `app/src/views/DeskView.test.ts:327` (`roomType`, never `roomTypeId`) | Extend with design-value assertions only (date row, grid rows, dividers, two housekeeping buttons); transition, count-refresh, and payload tests stay untouched (semantics unchanged) |
+| FR-RST-1 | Shell render: `app/src/App.vue:127` (`shell-nav`), `:139` (`shell-nav-<route>` tabs), `:141` (`shell-nav-active`); visible set `app/src/App.vue:222`–`227` (`NAV_ITEMS`); routes `app/src/router.ts:47` (desk), `:53` (book), `:59` (stay), `:65` (onboarding), `:74` (rooms), `:80` (folio), `:86` (print), `:91` (admin); suites `app/src/App.test.ts:189` (shell-nav items), `:217` (configured hotel name in header), `:374` (per-destination active highlight) | Extend with seven-surface shell render: teal-header hotel name, design padding/radius/active inversion, locale-pill whole-screen EN/VI switch with no mixed-locale copy, and the #518 board-conflict owner decision recorded before merge; keep the `shell-nav-*` hooks so characterization tests survive. Refs #830 adds the `/onboarding` setup-header exception (setup header label, no tab row, locale pill and account disclosure kept) per section 44 (`FR-PAR-5`) |
+| FR-RST-2 | Board frame: `app/src/views/DeskView.test.ts:286` (five design cards incl. departures empty state and out-of-service reason plus date), `:268` (weekday-long business-date header), `:347` (dirty-to-clean with count refresh), `:407` (clean-to-inspected); sellability field `app/src/views/DeskView.test.ts:327` (`roomType`, never `roomTypeId`) | Extend with design-value assertions only (date row, grid rows, dividers, two housekeeping buttons); transition, count-refresh, and payload tests stay untouched (semantics unchanged). Refs #830 updates these pins for the separate `Chờ kiểm tra` card, headerless two-cell stay rows, and board copy per section 44 (`FR-PAR-2`..`FR-PAR-4`) |
 | FR-RST-3 | Layout: `app/src/views/BookView.test.ts:254` (two-column design cards, guest above quote); flow: `:396` (quote with nightly lines and total), `:556` (confirm with snapshot, frozen price basis, sellable count, one idempotency key); refusals `:1060` (no rate price, plus the #589 not-operational marking `:999`), `:1093` (sold-out), `:1121` (restriction) | Extend with two-column/grid/label/control assertions only; search, walk-in, quote, confirm, and refusal tests stay untouched |
-| FR-RST-4 | Lists: `app/src/views/StayView.test.ts:296` (three daily lists under shell session), `:282` (weekday-long business-date header); gate: `:367` (need_room guard, no AssignRoom call), `:399` (single-candidate auto-select); cards: `:1048` (design cards with room hint and checkout gate note); checkout: `:740` (zero-balance close), `:778` (open-balance approval gate) | Extend with stacked-cards/labels/controls assertions only; the check-in cases move to the arrival-pick load timing with the change (section 18, Refs #586) and are rewritten with a note, never deleted; placeholder gate, auto-select, move/times, and checkout-gate tests stay untouched |
+| FR-RST-4 | Lists: `app/src/views/StayView.test.ts:296` (three daily lists under shell session), `:282` (weekday-long business-date header); gate: `:367` (need_room guard, no AssignRoom call), `:399` (single-candidate auto-select); cards: `:1048` (design cards with room hint and checkout gate note); checkout: `:740` (zero-balance close), `:778` (open-balance approval gate) | Extend with stacked-cards/labels/controls assertions only; the check-in cases move to the arrival-pick load timing with the change (section 18, Refs #586) and are rewritten with a note, never deleted; placeholder gate, auto-select, move/times, and checkout-gate tests stay untouched. Refs #830 adds the conditional check-in status line pin (no idle empty paragraph; populated line keeps its test id, role, and copy) per section 44 (`FR-PAR-7`) |
 | FR-RST-5 | Layout: `app/src/views/FolioView.test.ts:501` (charges/payments two-card layout with locale-correct amounts); postings: `:215` (room charge with idempotency key and re-read), `:246` (card payment with idempotency key); print pin `:565` (restyle stays out of print) | Extend with two-card grid/balance-accent/labels/controls assertions only; open, posting, balance, and print tests stay untouched |
-| FR-RST-6 | Map: `app/src/views/RoomsView.test.ts:193` (summary-counts-match-cards invariant across five statuses), `:228` (per-card chips, types, live notes), `:176` (weekday-long business-date header); actions: `:286` (dirty-to-clean with count refresh), `:345` (clean-to-inspected) | Extend with title-row/chip-row/floor/card design-value assertions only; live-state, invariant, button, grouping, and wording tests stay untouched (chip vocabulary unchanged) |
-| FR-RST-7 | Wizard: `app/src/views/OnboardingView.test.ts:61` (step 1 per design on empty database), `:198` (hotel-name persist and advance), `:391` (step 2 at 50 percent with back), `:537` (step 3 at 75 percent), `:709` (step 4 at 100 percent with owner fixed); gate `:124` (seeded redirect) | Extend with slim-header/column/progress/card/input/helper/continue design-value assertions only; gating, four-step flow, validation, persistence, and wording tests stay untouched |
+| FR-RST-6 | Map: `app/src/views/RoomsView.test.ts:193` (summary-counts-match-cards invariant across five statuses), `:228` (per-card chips, types, live notes), `:176` (weekday-long business-date header); actions: `:286` (dirty-to-clean with count refresh), `:345` (clean-to-inspected) | Extend with title-row/chip-row/floor/card design-value assertions only; live-state, invariant, button, grouping, and wording tests stay untouched. Refs #830 supersedes the "chip vocabulary unchanged" clause: the implementation PR updates chip wording assertions to the bare board labels in both locales per section 44 (`FR-PAR-6`) |
+| FR-RST-7 | Wizard: `app/src/views/OnboardingView.test.ts:61` (step 1 per design on empty database), `:198` (hotel-name persist and advance), `:391` (step 2 at 50 percent with back), `:537` (step 3 at 75 percent), `:709` (step 4 at 100 percent with owner fixed); gate `:124` (seeded redirect) | Extend with slim-header/column/progress/card/input/helper/continue design-value assertions only; gating, four-step flow, validation, persistence, and wording tests stay untouched. Refs #830 adds the `/onboarding` setup header label (`Thiết lập khách sạn` / `Hotel setup`) with no tab row and the locale pill/account disclosure kept per section 44 (`FR-PAR-5`) |
 | NFR-RST-1 | `script/catalogue-coverage-check.sh` plus `messages/en.json:568` (`desk.shell.brand`) and `:569`–`:574` (nav keys) with `messages/vi.json` parity (both exist) | Coverage job stays green on every child PR; this restyle is expected to add zero keys — any needed key lands en + vi through the normal catalogue process and is recorded in the child PR body; 0 hardcoded hotel-name occurrences |
 | NFR-RST-2 | `app/src/views/PrintView.test.ts:208` (print screen incl. exact-match and isolation pins) plus unchanged `FR-BIL-4` backend guards; folio pin `app/src/views/FolioView.test.ts:565` (restyle stays out of print) | Add a served-print assertion that no restyle styling leaks into print and the configured hotel name appears on every printed document |
 | NFR-RST-3 | Tokens single source: `app/src/theme/tokens.ts:22` (header `#0F4C47`), `:23` (primary `#0F766E`), `:15` (page `#F4F6F5`), `:17` (ink `#1B2B2A`), `:37` (card `12px`), `:44` (targets `44px`); pins `app/src/theme/tokens.test.ts:43` (primary fill), `:52` (focus ring), `:69` (scale alignment), `:75` (no residual PrimeVue default) | Missing automated audit — no touch-target or token-fork guard exists: the child PRs must create the seven-surface 44-by-44 audit (100% meet, 0 overlaps) and the no-fork pin (every rendered colour/radius/spacing resolves through `tokens.ts`) |
@@ -4057,6 +4121,14 @@ delta (20.3), the NFR statement (20.4), the traceability handoff
 flips: the three requirements files this change touches are already
 `active`.
 
+Amendment (Refs #830): the three card groups render under the
+approved board's numbered `h2` section headings from
+`docs/design/RoomsRates.dc.md` section 4 — `1. Loại phòng` / `1. Room
+types`, `2. Phòng và tầng` / `2. Rooms and floors`, and `3. Giá theo
+ngày` / `3. Nightly prices` — with the card `h3` titles kept
+unchanged; section 44 (`FR-PAR-1`) owns the clause and every other
+condition in section 20 stands.
+
 ### 20.1 Decision: one screen, three sections, existing operations only
 
 Owner QA (2026-11-09) found that room types, floors, and prices are
@@ -4196,6 +4268,13 @@ then the tab label, the document title, the screen title, and the
 intro resolve through the catalogue in the active locale, the shell
 keeps its layout (brand the only shrinkable item, one nav row, the
 `1200px` content column), and the design token set gains nothing.
+Amendment (Refs #830): the screen also renders the approved board's
+three numbered `h2` section headings above the card groups in setup
+order — `1. Loại phòng` / `1. Room types`, `2. Phòng và tầng` / `2.
+Rooms and floors`, `3. Giá theo ngày` / `3. Nightly prices` — at the
+shared `18px` `h2` value, with the card `h3` titles and every
+operation, control, empty/no-price state, and refusal path unchanged
+(section 44, `FR-PAR-1`, `AC-PAR-1`).
 
 FR-MGMT-2 — Staff can read every room type the property sells.
 Given room types exist; when the manager opens the room-types section;
@@ -4436,7 +4515,7 @@ them.
 
 | Item | Guard at the merged head (passing) | What the guard asserts |
 |---|---|---|
-| FR-MGMT-1 entry, tab, title | `M1` `app/src/views/ManageView.test.ts:271-311`; `app/src/router.test.ts:20-38` (ten routes, no route removed or renamed) and `:104-108` (`/manage` resolves to the screen); `app/src/App.vue:263-272` (`NAV_ITEMS`, eight tabs); `app/src/shell-restyle.test.ts:28-29` (`EN_NAV` / `VI_NAV` label arrays), `:205-225` (active tab per destination), `:226-248` (whole-shell locale switch); `app/src/shell-titles.test.ts:31-58` (per-screen titles, management case `:50-53`); `app/e2e/manage.spec.ts:65-75` | The screen title, intro, and three sections render in both locales with a plain read-error state; `Quản lý` / `Manage` sits immediately after `Rooms` in both locale arrays compared in order against the signed-in shell; the tab is active on `/manage`; the document title resolves through `desk.shell.doc_title_manage`; the sign-in gate, every other route, and the print surfaces are unchanged. The tab-position gap the earlier wording named is covered here, so no row carries a missing-guard note |
+| FR-MGMT-1 entry, tab, title | `M1` `app/src/views/ManageView.test.ts:271-311`; `app/src/router.test.ts:20-38` (ten routes, no route removed or renamed) and `:104-108` (`/manage` resolves to the screen); `app/src/App.vue:263-272` (`NAV_ITEMS`, eight tabs); `app/src/shell-restyle.test.ts:28-29` (`EN_NAV` / `VI_NAV` label arrays), `:205-225` (active tab per destination), `:226-248` (whole-shell locale switch); `app/src/shell-titles.test.ts:31-58` (per-screen titles, management case `:50-53`); `app/e2e/manage.spec.ts:65-75` | The screen title, intro, and three sections render in both locales with a plain read-error state; `Quản lý` / `Manage` sits immediately after `Rooms` in both locale arrays compared in order against the signed-in shell; the tab is active on `/manage`; the document title resolves through `desk.shell.doc_title_manage`; the sign-in gate, every other route, and the print surfaces are unchanged. The tab-position gap the earlier wording named is covered here, so no row carries a missing-guard note. Refs #830 adds the three numbered `h2` section headings above the card groups per section 44 (`FR-PAR-1`) |
 | FR-MGMT-2 room-type list | `M2` `app/src/views/ManageView.test.ts:313-344`; parity `services/rooms/src/server.test.ts:105-135` (list with names and stable order, empty list); `app/e2e/manage.spec.ts:84-89` | One row per type with name, guests, and bed type under a heading carrying the count; a missing capacity or bed type renders the muted placeholder and never a guessed value; an empty database renders the empty sentence with the first action and no invented row; the type the manager just saved comes back through `ListRoomTypes` on the re-read and on the Book picker |
 | FR-MGMT-3 create/edit a room type | `M3` `app/src/views/ManageView.test.ts:346-432`; parity `services/rooms/src/server.test.ts:68-103`, `services/rooms/src/pgstore.ts:138-192` (features merged when absent, `:157`), `services/rooms/src/store.ts:217-235`; `app/e2e/manage.spec.ts:78-89` | A save posts one `UpsertRoomType` carrying `name`, `actor`, and only the filled fields; an edit sends no `features` member so the stored features survive; the name field is read-only while editing; the list re-reads and shows the stored values with a success line naming the type; a blank name or a guest count outside `1..20` names the field and sends zero requests |
 | FR-MGMT-4 add or update a room | `M4` `app/src/views/ManageView.test.ts:434-497`; parity `services/rooms/src/server.test.ts:149-202` (owner-defined room reaches inventory and availability), `:241-269` (stored floor in inventory rows), `services/rooms/src/pgstore.ts:194-263` (`:213` `COALESCE($3, floor)`), `services/rooms/src/store.ts:237-260` (`:246` keeps a stored floor, `:255` keeps a stored state), `services/rooms/src/server.ts:112-125` (a room with no floor omits the member); `app/e2e/manage.spec.ts:92-97` | A save posts one `UpsertRoom` keyed by number with the selected type's name, the actor, and a `floor` member only when the field is non-blank (never `''`); a new room appears in its floor group after the re-read; an existing number updates that room instead of adding a second one; the screen writes no room state of its own |
@@ -13996,3 +14075,542 @@ Role: business-analyst · AO session hotel-mgmt-1326
 
 <!-- ao-role: business-analyst -->
 Role: business-analyst · AO session hotel-mgmt-1378
+
+## 44. Desk UI 100% board parity (Refs #830)
+
+Requirements delta for the #830 owner directive of 2026-12-20 (D-48):
+after the refreshed #563 audit at master `1195b9b` (issue comment
+6722330389, evidence under `docs/testing/evidence/563/`), the desk UI
+must match the owner design boards at 100% rather than "nearly
+identical", and stay readable as live data renders. The directive
+closes the eight app-vs-board gaps recorded in #563 that were not
+owner-requested/approved: G-MG-1 (Manage numbered `h2` section
+headings), G-MN-1 (Main separate `Chờ kiểm tra` card), G-MN-2 (Main
+table headers), G-MN-3 (Main copy `Làm mới` / `Phòng ngừng sử dụng`),
+G-OB-1 (Onboarding `Thiết lập khách sạn` setup header), G-RM-1 (Rooms
+bare chip labels), G-ST-2 (Stay blank check-in status strip), and
+G-AD-2 (Admin curated three-row config summary).
+
+Tier T2 (reader-visible UI/copy/layout parity only; no product
+behaviour, API, backend, data-model, refusal, or token change). The
+product-owner scope, UI contract delta, catalogue table, preserved
+list, guard/evidence requirements, and done-conditions are
+`docs/product/desk-ui-design-rollout.md` [section 6.23](../product/desk-ui-design-rollout.md)
+and `docs/product/acceptance-criteria.md` [section 36](../product/acceptance-criteria.md)
+(`AC-PAR-1`..`AC-PAR-10`), with the decision recorded as D-48 in
+`docs/project/decision-log.md`. This section records the requirements
+half: the decision (44.1), the explicit no-change statements (44.2),
+the presentation-scoped FRs `FR-PAR-1`..`FR-PAR-10` (44.3), the NFR
+delta as a no-change statement (44.4), the traceability handoff and
+per-flow implementation diagram (44.5), and the gate dependencies plus
+out-of-scope list (44.6). The existing MVP FRs in sections 1–2 keep
+their wording and the section 4 capability count (40) is unchanged;
+the parity obligations live in the `PAR` slice namespace and the
+amended clauses below carry pointers to this section. No
+`docs/README.md` row flips: the requirements files this change touches
+are already `active`, and the MVP-requirements index row gains the
+section reference only.
+
+As-built trace at this spec head (pre-change), read-only. The pins
+below are the state this requirement was written against; the
+implementation PR refreshes them per maintain-with-code.
+
+- **Manage (G-MG-1).** Section A opens directly on the card `h3`
+  (`app/src/views/ManageView.vue:50-57`), section B on its card `h3`
+  (`:209-217`), and section C on its card `h3` (`:419-427`); no
+  numbered section `h2` exists. `app/src/views/ManageView.test.ts:286-304`
+  pins the three section hooks and card `h3` labels; the board
+  wireframe and numbered `h2` lines live in
+  `docs/design/RoomsRates.dc.md` section 4.
+- **Main (G-MN-1, G-MN-2, G-MN-3).** The need-cleaning card renders one
+  mixed `desk-cleanup-list` holding dirty rows (clean action) and
+  awaiting-inspection rows (inspect action) with one shared empty line
+  (`app/src/views/DeskView.vue:125-181`); there is no separate
+  awaiting-inspection card. The three stay cards render DataTable
+  column headers (`Khách` / `Hạng phòng` / `Trả phòng`) at
+  `app/src/views/DeskView.vue:57-118`. The Main copy keys carry
+  `Tải lại` and `Ngưng bán`: `messages/vi.json:377` (`desk.today.refresh`),
+  `:383` (`desk.today.out_of_order`), `:409` (`desk.board.intro`),
+  `:646` (`desk.today.empty_outoforder`), and `:725`
+  (`desk.rooms.intro`), with English at `messages/en.json:377`,
+  `:383`, `:409`, `:646`, `:725`. Existing guards pin the merged list
+  (`app/src/views/DeskView.test.ts:311-319`, `:409-418`, `:484`,
+  `:493-500`), the two-column headers (`app/e2e/design-facts.ts:214-238`,
+  `app/e2e/design-facts.spec.ts:183-241`), and the Main heading/button
+  copy (`app/e2e/design-facts.ts:197-212`).
+- **Onboarding (G-OB-1).** Every signed-in route renders the same
+  `shell-nav` with tabs (`app/src/App.vue:126-223`); `/onboarding`
+  carries no setup header label, and `app/src/App.test.ts:412-423`
+  asserts `shell-nav` exists there. The Onboarding decided content
+  pins only the step-1 h3, Continue, and input
+  (`app/e2e/design-facts.ts:299-308`), and the allowlist records the
+  header as shell-owned with no app counterpart
+  (`docs/testing/dom-diff-allowlist.md`, Onboarding evidence
+  paragraph).
+- **Rooms (G-RM-1).** The shared `desk.rooms.chip_*` keys carry the
+  qualified app labels: `messages/vi.json:732-736`,
+  `messages/en.json:732-736`, consumed by the Rooms map
+  (`app/src/views/RoomsView.vue:365-377`) and the Main room-map
+  (`app/src/views/DeskView.vue:978-990`). `app/src/views/RoomsView.test.ts:619`
+  pins the qualified VI label, and `app/e2e/design-facts.ts:245-253`
+  pins the five qualified Main room-map chip labels.
+- **Stay (G-ST-2).** The check-in card always renders the empty status
+  paragraph under the check-in button (`app/src/views/StayView.vue:90-95`),
+  reserving vertical space even when `checkinStatus` is empty;
+  `app/src/stay-restyle.test.ts:58-72` pins the hook, and the parity
+  suite asserts its populated text (`app/src/views/StayView.test.ts:440`,
+  `:460`, `:2524`).
+- **Admin (G-AD-2).** The configuration card renders the three board
+  rows and then every remaining live config entry under its raw key
+  (`app/src/views/AdminView.vue:221-263`), built from
+  `otherConfigEntries` (`:503-511`) and the full `GetHotelConfig` value
+  map (`:589-593`). `app/src/views/AdminView.test.ts:254-257` pins the
+  raw `timezone` row and its value; `app/src/admin-restyle.test.ts:77-80`
+  and `:105-107` pin the hooks and `otherConfigEntries`.
+- **Gates and evidence.** Design-facts pins the Main, Onboarding,
+  Rooms, and Admin facts at `app/e2e/design-facts.ts:193-254`,
+  `:299-328`, and `:425-432`; the DOM-diff allowlist wires Main DD-01
+  through DD-07 (`app/e2e/dom-diff.ts:115-147`) and Rooms DD-17 through
+  DD-20 (`:311-360`, notes at `:335-339`); the catalogue check enforces
+  the eight runtime mirrors byte-identical to `messages/en.json`
+  (`script/catalogue-coverage-check.sh:105-123`); and the living audit
+  record is the refreshed #563 comment with evidence indexed at
+  [README.md](../testing/evidence/563/README.md).
+
+### 44.1 Decision: the owner boards win for the eight gaps, every other recorded decision stands
+
+The decided behaviour, in three parts:
+
+1. **For the eight listed gaps the owner boards are authoritative, in
+   both locales.** Each gap closes to the board's rendered layout and
+   copy at the one `1200px` content width: Manage shows the approved
+   markdown board's three numbered `h2` headings above the card groups;
+   Main shows the separate `Chờ kiểm tra` / `Awaiting inspection` card,
+   headerless plain two-cell stay rows, and the board copy `Làm mới` /
+   `Refresh` and `Phòng ngừng sử dụng` / `Rooms out of service`;
+   Onboarding shows the slim setup header labelled `Thiết lập khách
+   sạn` / `Hotel setup` in place of the tabbed shell; Rooms and the Main
+   room-map use the board's bare chip labels; Stay renders the check-in
+   status paragraph only when it has text; and Admin shows only the
+   board's curated three-row configuration summary. The per-screen
+   clauses and catalogue delta are `FR-PAR-1`..`FR-PAR-8`, mapped
+   one-to-one to `AC-PAR-1`..`AC-PAR-8`; the #563 accepted-divergence
+   dispositions for these eight gaps are superseded by D-48 and this
+   section.
+2. **Every other owner-requested or decided divergence and app-required
+   extra stays unchanged.** The preserved set is: G-ST-1 reviewer role
+   select (`#567`), G-BK-1 app-localized Book DatePicker (`#581`),
+   G-SH-4 narrow nav spacing (D-29 / `#648`), G-BM-1 / D-28 booking
+   decisions (`#648`), G-SH-5 with `docs/design/*` read-only and
+   untouched, the sign-in gate and account disclosure, the offline
+   banner, the app-only Manage and Bookings tabs, the DailySheet
+   cross-check line, the Move room card (`#647` / D-27), the app-only
+   five-lane room board and Main room-map section (their shared chip
+   labels move with the Rooms keys; the sections themselves stay), the
+   unknown-floor group and Rooms housekeeping buttons, wizard steps 2–4,
+   and the recorded flow states. No re-litigation, removal, or behaviour
+   change is in scope for any of them.
+3. **Catalogue copy lands once in both locales and every guard is
+   updated, never weakened.** The changed or new visible strings are the
+   keys below; both `messages/vi.json` and `messages/en.json` keep exact
+   key and placeholder parity, and the eight runtime mirrors stay
+   byte-identical to `messages/en.json`
+   (`script/catalogue-coverage-check.sh`). The Admin summary reuses
+   `desk.admin.config_version_label`, `desk.admin.config_checkin_label`,
+   and `desk.admin.config_checkout_label`; `desk.rooms.refresh` is
+   already `Làm mới` / `Refresh` and stays unchanged. The header keys
+   `desk.today.th_guest`, `desk.today.th_room_type`, and
+   `desk.today.th_checkout` no longer render on Main (removal of the
+   now-unused keys follows the normal catalogue process if the
+   implementation removes them; parity rules still apply). The
+   design-facts and DOM-diff gates remain in place and green with
+   assertions/allowlist entries updated to pin the closed gaps, the
+   component/unit/browser suites are updated, and the #563 living
+   record, disposition table, and affected side-by-side evidence images
+   are refreshed in the same change; `docs/design/*` stays
+   byte-identical.
+
+| Key | Change | Vietnamese | English |
+|---|---|---|---|
+| `desk.manage.section_types` | new | `1. Loại phòng` | `1. Room types` |
+| `desk.manage.section_rooms` | new | `2. Phòng và tầng` | `2. Rooms and floors` |
+| `desk.manage.section_rates` | new | `3. Giá theo ngày` | `3. Nightly prices` |
+| `desk.today.awaiting_inspection` | new | `Chờ kiểm tra` | `Awaiting inspection` |
+| `desk.today.empty_awaiting_inspection` | new | `Hiện không có phòng chờ kiểm tra. Phòng đã dọn sẽ hiện ở đây.` | `No rooms awaiting inspection right now. Cleaned rooms appear here.` |
+| `desk.today.refresh` | changed VI | `Làm mới` | `Refresh` |
+| `desk.today.out_of_order` | changed | `Phòng ngừng sử dụng` | `Rooms out of service` |
+| `desk.today.empty_outoforder` | changed | `Hiện không có phòng ngừng sử dụng.` | `No rooms out of service right now.` |
+| `desk.board.intro` | changed VI | `Toàn cảnh mọi phòng trong nháy mắt, nhóm theo trạng thái. Nhấn Làm mới để cập nhật.` | `Every room at a glance, grouped by state. Refresh to update.` |
+| `desk.rooms.intro` | changed VI | `Toàn cảnh mọi phòng trong nháy mắt, nhóm theo tầng. Nhấn Làm mới để cập nhật.` | `Every room at a glance, grouped by floor. Refresh to update.` |
+| `desk.shell.setup_header` | new | `Thiết lập khách sạn` | `Hotel setup` |
+| `desk.rooms.chip_ready` | changed | `Sẵn sàng` | `Ready` |
+| `desk.rooms.chip_occupied` | changed VI | `Có khách` | `Occupied` |
+| `desk.rooms.chip_needs_cleaning` | changed | `Cần dọn` | `Needs cleaning` |
+| `desk.rooms.chip_awaiting_inspection` | changed | `Chờ kiểm tra` | `Awaiting inspection` |
+| `desk.rooms.chip_out_of_service` | changed | `Ngừng sử dụng` | `Out of service` |
+
+### 44.2 Explicit no-change statements
+
+- **Existing MVP requirements keep their wording.** `FR-RES-*`,
+  `FR-FDK-*`, `FR-RMS-*`, `FR-RTE-*`, `FR-GST-*`, `FR-BIL-*`,
+  `FR-RPT-*`, `FR-ADM-*`, and `FR-CUS-*` in sections 1–2 are unchanged;
+  the parity obligations live in `FR-PAR-1`..`FR-PAR-10`, and
+  `FR-DSK-1`, `FR-DSK-2`, `FR-DSK-6`, `FR-RST-1`, `FR-RST-2`,
+  `FR-RST-4`, `FR-RST-6`, `FR-RST-7`, and `FR-MGMT-1` gain amendment
+  pointers only. No new MVP capability, story, or section 4 traceability
+  row is added; the 40-capability count stands.
+- **No product behaviour or API change.** Every operation, route,
+  request and response field, status set, validation, refusal
+  condition, state transition, event, audit row, idempotency key, read
+  call, poll, persistence path, and print output stays exactly as
+  today. The Main housekeeping buttons still drive the existing
+  dirty-to-clean-to-inspected transitions with count refresh; the Stay
+  check-in, arrival-pick, move-room, checkout, and refusal flows are
+  unchanged; the Admin config read/write and role gate are unchanged;
+  the Manage list/form/grid operations and partial-save behaviour are
+  unchanged; and the Onboarding launch gating, steps 1–4, validation,
+  and persistence are unchanged.
+- **No data-model or schema change.** No entity, field, table, column,
+  index, migration, backfill, or stored value moves
+  (`data-dictionary.md` unchanged).
+- **No business-rule change.** No domain policy is added or changed
+  (`business-rules.md` unchanged); the copy/layout parity clauses
+  restate existing capabilities and add no per-hotel setting.
+- **No token or component-family change.** `app/src/theme/tokens.ts`
+  is untouched; the `18px` `h2` value, teal header, primary, ink, muted,
+  card, border, radius, and 44px target values come from the existing
+  shared token set. No new route, nav tab, print route, or print
+  template is added.
+- **No print change.** `FR-DSP-4`, `FR-BIL-4`, `NFR-DSK-2`, and
+  `NFR-RST-2` hold: no print route or document is touched, and no
+  screen styling or copy leaks into print.
+- **No change to the preserved decisions or extras.** G-ST-1 (`#567`),
+  G-BK-1 (`#581`), G-SH-4 / D-29 (`#648`), G-BM-1 / D-28 (`#648`),
+  G-SH-5, the sign-in gate and account disclosure, the offline banner,
+  the app-only Manage and Bookings tabs, the DailySheet line, the Move
+  room card, the app-only five-lane room board, the Main room-map
+  section, the unknown-floor group, the Rooms housekeeping buttons,
+  wizard steps 2–4, and the recorded flow states all stay.
+- **No design-file change.** `docs/design/*` (the seven `.dc.html`
+  boards, `manifest.json`, and the approved `RoomsRates.dc.md`) stays
+  read-only and byte-identical.
+- **No new NFR.** NFR targets are unchanged; the no-change statement is
+  section 44.4.
+- **No data-load robustness or performance change.** The owner's
+  "smooth when data renders" requirement is met on this issue by the
+  board-parity layout/copy obligations above; the data-load robustness
+  audit is a separate issue (#831) and no loading state, read count,
+  poll cadence, timeout, or error path changes here.
+
+### 44.3 Presentation-scoped functional requirements
+
+Ids use the `PAR` (desk UI board parity) namespace, tracing one-to-one
+to `AC-PAR-1`..`AC-PAR-10`. They constrain presentation and copy only:
+routes, APIs, reads, writes, refusal conditions, state transitions,
+values, and print output stay intact, and no new screen or flow beyond
+the affected desk surfaces is specified here.
+
+FR-PAR-1 — Manage renders the approved board's numbered section
+headings in setup order.
+Given a manager of any hotel role opens `/app/manage` in either locale;
+when the screen renders; then each card group sits under the approved
+`RoomsRates.dc.md` board's numbered `h2` heading in setup order —
+`1. Loại phòng` / `1. Room types` above the room-types group,
+`2. Phòng và tầng` / `2. Rooms and floors` above the rooms-and-floors
+group, and `3. Giá theo ngày` / `3. Nightly prices` above the nightly
+prices group — at the shared `18px` `h2` value with the existing tokens
+and section spacing and stable test hooks, in both locales. The card
+`h3` headings (`Loại phòng ({count})`, `Thêm phòng`, `Phòng theo tầng`,
+`Giá theo ngày`) stay; every list, form, grid control, empty and
+no-price state, refusal path, and operation behaves exactly as today.
+Traces to: `AC-PAR-1`; FR-ADM-3, FR-RMS-4, FR-MGMT-1, FR-MGMT-2;
+`NFR-I18N-1`; `BR-30`.
+
+FR-PAR-2 — Main restores the separate `Chờ kiểm tra` card and removes
+the merged clean-up list.
+Given the Main board has rooms in the dirty and/or awaiting-inspection
+states (or either list is empty); when staff open the Main board; then
+the second card row renders three cards in board order — `Phòng cần
+dọn` (dirty rooms only), `Chờ kiểm tra` / `Awaiting inspection`
+(awaiting-inspection rooms only, new card), and `Phòng ngừng sử dụng`
+(out-of-service rooms) — with each housekeeping card owning its own row
+list, its row action (`mark cleaned` on the dirty card, `mark
+inspected` on the awaiting-inspection card), and its own empty line;
+the dirty empty line keeps `desk.today.empty_dirty` and the awaiting
+card uses `desk.today.empty_awaiting_inspection`; no merged clean-up
+list remains. The existing read calls, housekeeping transitions, count
+refresh, busy state, error line, and out-of-service reason/date note
+behave exactly as today; the app-only five-lane room board keeps its
+own `desk.board.lane_*` labels. Traces to: `AC-PAR-2`; FR-FDK-5,
+FR-RMS-2, FR-DSK-2, FR-RST-2; `NFR-I18N-1`.
+
+FR-PAR-3 — Main renders the three stay cards as plain headerless
+two-cell rows.
+Given arrivals, in-house stays, or departures render on the Main board
+(or a card is empty); when staff read the three stay cards; then no
+`thead` or column-header row renders on any of the three cards,
+including no rendered `Khách` / `Hạng phòng` / `Trả phòng` header, and
+every populated row is the board's plain two-cell row with the same
+primary cell on the left and secondary cell on the right and the same
+values and order as today (guest plus booking code and booked room type
+for arrivals; guest, room number, and planned checkout date for
+in-house; guest, room type, or the existing fallbacks for departures);
+when a card has no rows, the existing empty-state sentence still
+renders. Every read call, payload, and row value is unchanged. The
+design-facts table assertion is updated to pin the headerless two-cell
+shape plus the empty wording, never dropped. Traces to: `AC-PAR-3`;
+FR-FDK-5, FR-DSK-2, FR-RST-2; `NFR-I18N-1`.
+
+FR-PAR-4 — Main copy matches the board, and no other screen's copy
+moves.
+Given staff read the Main board in either locale; when the screen
+renders; then the refresh action reads `Làm mới` in VI (`Refresh` in
+EN) through `desk.today.refresh`, the out-of-service card heading reads
+`Phòng ngừng sử dụng` in VI (`Rooms out of service` in EN) through
+`desk.today.out_of_order`, its empty line reads `Hiện không có phòng
+ngừng sử dụng.` in VI (`No rooms out of service right now.` in EN)
+through `desk.today.empty_outoforder`, and the refresh-action
+instruction sentences `desk.board.intro` and `desk.rooms.intro` use
+`Làm mới` in VI (`Refresh` in EN) — all through the catalogue, with VI
+and EN parity and matching placeholders. The Rooms and Admin refresh
+labels (`desk.rooms.refresh`, `desk.admin.refresh`) already read `Làm
+mới` / `Refresh` and stay unchanged; no other screen's prose, button,
+label, or control changes. Traces to: `AC-PAR-4`; FR-FDK-5, FR-DSK-2,
+FR-RST-2; `NFR-I18N-1`, `NFR-DSK-1`, `NFR-RST-1`.
+
+FR-PAR-5 — Onboarding renders the board's slim setup header.
+Given the owner or manager opens the `/onboarding` route in either
+locale; when the wizard renders; then the shell shows the owner board's
+slim setup header — a `60px` teal `#0F4C47` bar with `padding: 0 24px`
+and the `18px/700` label `Thiết lập khách sạn` in VI (`Hotel setup` in
+EN) through `desk.shell.setup_header` — instead of the nine-tab nav, so
+no `shell-nav` or tab row renders on that route; the app-required
+locale pill and account disclosure remain at the right end of the bar
+so the signed-in owner can switch locale and sign out; every other
+route keeps the shared nine-tab shell and the D-29 narrow-band spacing
+rule. The document title (`First-time setup` / `Thiết lập lần đầu`),
+the centred `560px` wizard column, progress, steps 1–4, back/continue
+navigation, per-step validation, persistence, and every existing step
+sentence stay exactly as today; step naming and progress formatting are
+not reworded. Traces to: `AC-PAR-5`; FR-ADM-1, FR-ADM-3, FR-DSK-1,
+FR-DSK-7, FR-RST-1, FR-RST-7; `NFR-I18N-1`, `NFR-RST-1`.
+
+FR-PAR-6 — Rooms uses the board's bare chip labels through the shared
+keys.
+Given rooms span the five display statuses; when staff read the Rooms
+map (and the Main room-map section and card badges that share the
+`desk.rooms.chip_*` keys); then the chips render the owner board's bare
+labels — `Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, `Ngừng sử
+dụng` in VI (`Ready`, `Occupied`, `Needs cleaning`, `Awaiting
+inspection`, `Out of service` in EN) — in both locales through the
+shared catalogue keys. The summary counts still equal the rendered
+cards, and the status accents/tints, room type and live note lines,
+housekeeping buttons, floor grouping, and unknown-floor group behave
+exactly as today; the Main five-lane room board's own
+`desk.board.lane_*` labels stay unchanged. Traces to: `AC-PAR-6`;
+FR-RMS-1, FR-RMS-2, FR-RMS-3, FR-DSK-6, FR-RST-6; `NFR-I18N-1`,
+`NFR-DSK-1`.
+
+FR-PAR-7 — Stay removes the always-rendered blank check-in status
+strip.
+Given the Stay check-in card is idle with no check-in status text; when
+staff open Stay; then no `stay-checkin-status` paragraph or reserved
+blank vertical strip renders under the check-in button; given a
+check-in status has text; then the existing status line renders with
+its existing catalogue wording, test id `stay-checkin-status`, and
+`role="status"` live region. The check-in, arrival-pick candidate load,
+move-room, check-out, approval, refusal, and error flows behave exactly
+as today. Traces to: `AC-PAR-7`; FR-FDK-1, FR-FDK-2, FR-DSK-4, FR-RST-4;
+`NFR-I18N-1`.
+
+FR-PAR-8 — Admin shows only the curated three-row configuration
+summary.
+Given the signed-in owner or manager opens Admin with a live
+`GetHotelConfig` answer; when the hotel-configuration card renders;
+then it shows only the curated three-row summary in board order:
+Config version / `Phiên bản cấu hình` (`schemaVersion`), Check-in time /
+`Giờ nhận phòng` (`standardCheckinTime`), and Check-out time / `Giờ trả
+phòng` (`standardCheckoutTime`), through the existing
+`desk.admin.config_version_label`, `desk.admin.config_checkin_label`,
+and `desk.admin.config_checkout_label` keys with no new key. A missing
+time value renders the plain missing placeholder `—` (never a raw key or
+invented time). No other live config entry (`name`, `timezone`,
+`requiredGuestFields`, `retentionFloorDays`, or any other) renders, and
+no raw camelCase key or JSON value appears in the card; the card
+heading, users/create/audit cards, loading/error states, role gate, and
+every config read and write behave exactly as today. Traces to:
+`AC-PAR-8`; FR-ADM-1, FR-ADM-4; `NFR-I18N-1`, `NFR-DSK-1`.
+
+FR-PAR-9 — Preserved decisions, extras, and no behaviour drift stay
+green.
+Given the change ships; when it is verified; then no product
+behaviour, API, backend, data-model, refusal, or token change is
+introduced, every changed or new visible string resolves through the
+VI-primary catalogue in both locales with matching placeholders and
+`script/catalogue-coverage-check.sh` green (including the eight runtime
+mirrors byte-identical), and every preserved owner-requested/decided
+divergence and app-required extra stays unchanged: G-ST-1 reviewer role
+select (`#567`), G-BK-1 app-localized Book DatePicker (`#581`), G-SH-4
+narrow nav spacing (D-29 / `#648`), G-BM-1 / D-28 booking decisions
+(`#648`), G-SH-5 with `docs/design/*` read-only and untouched, the
+sign-in gate and account disclosure, the offline banner, the app-only
+Manage and Bookings tabs, the DailySheet cross-check line, the Move
+room card, the app-only five-lane room board, the Main room-map
+section, the unknown-floor group, the Rooms housekeeping buttons,
+wizard steps 2–4, and the recorded flow states. Traces to:
+`AC-PAR-9`; FR-FDK-1, FR-FDK-2, FR-FDK-5, FR-RMS-1, FR-RMS-2,
+FR-RMS-3, FR-RMS-4, FR-ADM-1, FR-ADM-3, FR-ADM-4; `NFR-I18N-1`,
+`NFR-DSK-1`, `NFR-RST-1`.
+
+FR-PAR-10 — The guards, tests, living audit record, and evidence are
+updated with the change and never weakened.
+Given an implementation PR for #830 is reviewed; when verification
+runs; then the design-facts and DOM-diff gates remain in place and
+green with their assertions and allowlist entries updated to pin the
+closed gaps (Manage numbered headings, separate awaiting-inspection
+card order, headerless two-cell stay rows, Main board copy, Onboarding
+setup header, bare chip labels, conditional Stay status line, Admin
+three-row summary) without deleting or weakening any guard; the
+component/unit/browser tests (`ManageView`, `DeskView`, `RoomsView`,
+`OnboardingView` / onboarding restyle, `StayView` / stay restyle,
+`AdminView` / admin restyle, shell suites, and the design-facts / DOM
+diff suites) pin the new layout and copy; the #563 living audit record,
+gap disposition table, and affected `1200px` VI side-by-side evidence
+images (with EN captures where the changed copy is affected) are
+refreshed in the same change and `docs/testing/evidence/563/README.md`
+is updated; and `docs/design/*` is byte-identical. Traces to:
+`AC-PAR-10`; FR-FDK-5, FR-RMS-1, FR-RMS-2, FR-ADM-1, FR-ADM-3;
+`NFR-I18N-1`.
+
+### 44.4 Non-functional requirements delta: no-change statement
+
+No new NFR is added and no existing NFR target changes. The NFRs above
+hold as written for this change:
+
+- Internationalisation and catalogue coverage (`NFR-I18N-1`,
+  `NFR-DSK-1`, `NFR-RST-1` hold): every changed or new visible string
+  resolves through the catalogue in both locales with matching
+  placeholders and the runtime mirrors stay byte-identical, so
+  `script/catalogue-coverage-check.sh` stays green; no hardcoded
+  user-visible copy or hotel name is introduced.
+- Response performance (`NFR-PERF-1`, `NFR-PERF-2` hold): the change
+  adds no read, poll, write, round trip, or screen load; every screen
+  keeps the same calls and reads the same payloads, and the layout/copy
+  change does not move the desk or report targets.
+- Concurrency and availability (`NFR-CON-1`, `NFR-CON-2`, `NFR-AVL-1`
+  hold): no new concurrent path, lock, transaction, or external
+  dependency is added; a failed read renders the existing plain
+  read-error state with its retry and no write is queued or replayed.
+- Security and audit (`NFR-SEC-1`, `NFR-SEC-2`, `NFR-AUD-1` hold): the
+  sign-in gate, session expiry, role gate, recorded actor, and audit
+  rows are unchanged; the Admin summary reads the same
+  `GetHotelConfig` payload and writes nothing.
+- Time, money, and locale (`NFR-TZ-1`, `NFR-I18N-1`, `BR-43` hold):
+  the business-date display, desk dates, VND money shape, and catalogue
+  sourcing stay as decided; no date, amount, or timezone rule moves.
+- Touch, keyboard, and print (`NFR-DSP-3`, `NFR-DSK-3`, `NFR-DSK-2`,
+  `NFR-RST-2`, `NFR-RST-3` hold): every interactive target keeps its
+  `44px` minimum and no per-surface token fork appears; no print route,
+  template, or document is touched and print isolation holds.
+
+### 44.5 Traceability handoff for `qa-lead`
+
+Each row traces to `AC-PAR-1`..`AC-PAR-10`, to this section's FRs, and
+to the underlying MVP FRs. Guards that exist are cited `file:line`
+against the tree this requirement was written on; where no guard exists
+yet, the row names the missing guard explicitly and the implementation
+PR creates it, for `qa-lead` to re-pin at the merged head.
+
+| Item | Guard (on disk today; a row marked missing is created by the implementation PR) | Handoff note for `qa-lead` |
+|---|---|---|
+| FR-PAR-1 Manage numbered `h2` headings | `app/src/views/ManageView.test.ts:286-304` (section hooks and card `h3` labels in both locales), `app/e2e/manage.spec.ts:65-75` (route and section visibility), design source `docs/design/RoomsRates.dc.md` section 4 | Missing guard `G-PAR-1`: both locales render the three numbered `h2` headings in setup order (`1. Loại phòng` / `1. Room types`, `2. Phòng và tầng` / `2. Rooms and floors`, `3. Giá theo ngày` / `3. Nightly prices`) above their card groups at the `18px` `h2` value, with the card `h3` titles, every control, empty/no-price/refusal state, and operation unchanged; the browser flow pins the headings at `1200px` and refreshes `manage-vi.png` with EN evidence where affected |
+| FR-PAR-2 Main separate `Chờ kiểm tra` card | `app/src/views/DeskView.test.ts:286-334` (cards, housekeeping buttons, VI copy), `:403-420` (clean-to-inspect flow), `:484-500` (retry/re-read rows), `app/e2e/design-facts.ts:193-212` (Main heading prefix) | Missing guard `G-PAR-2`: the second card row renders three cards in board order with separate dirty and awaiting-inspection lists, each owning its rows, action, and empty line (`empty_dirty` / `empty_awaiting_inspection`), no `desk-cleanup-list` mixed list remains, and count refresh, transitions, busy, error line, and out-of-service note stay green; update the design-facts heading prefix and DOM-diff Main allowlist notes/entries without weakening them |
+| FR-PAR-3 Main headerless two-cell rows | `app/e2e/design-facts.ts:214-238` (decided table headers/empty wording), `app/e2e/design-facts.spec.ts:183-241` (table extraction), `app/src/views/DeskView.test.ts:248-268` (row values) | Missing guard `G-PAR-3`: no `thead`/column-header row renders on any of the three stay cards; populated rows are plain two-cell rows with the same primary/secondary values and order, the empty sentence still renders, and the design-facts table pin asserts the headerless two-cell shape plus empty wording instead of being dropped |
+| FR-PAR-4 Main board copy | `messages/vi.json:377`, `:383`, `:409`, `:646`, `:725`; `messages/en.json:377`, `:383`, `:409`, `:646`, `:725`; `app/e2e/design-facts.ts:201-212` (heading and button copy) | Missing guard `G-PAR-4`: Main renders `Làm mới` / `Refresh`, `Phòng ngừng sử dụng` / `Rooms out of service`, `Hiện không có phòng ngừng sử dụng.` / `No rooms out of service right now.`, and the `Làm mới` refresh instruction in both locales; no `Tải lại` or `Ngưng bán` renders on Main; other screens' copy assertions stay green; catalogue parity and mirrors stay green |
+| FR-PAR-5 Onboarding setup header | `app/src/views/OnboardingView.test.ts:61` (step 1), `:124` (seeded redirect), `:198` (persist and advance); `app/src/onboarding-restyle.test.ts:58-89` (hooks), `:49-54` (header token); `app/src/App.test.ts:412-423` (current `shell-nav` on `/onboarding`); `app/e2e/design-facts.ts:299-308` (Onboarding decided content) | Missing guard `G-PAR-5`: on `/onboarding` the shell renders the slim setup header with `Thiết lập khách sạn` / `Hotel setup` (`desk.shell.setup_header`), `60px` `#0F4C47`, `padding: 0 24px`, `18px/700`, no `shell-nav`/tab row, and the locale pill plus account disclosure remain; every other route keeps the nine-tab shell and D-29 narrow rule; update the design-facts Onboarding header/token handling and DOM-diff Onboarding evidence without widening exemptions; add EN and VI 1200px evidence |
+| FR-PAR-6 Rooms bare chip labels | `app/src/views/RoomsView.test.ts:193` (counts-match-cards invariant), `:619` (ready chip VI label), `app/e2e/design-facts.ts:240-253` (Main room-map chips), `app/e2e/design-facts.spec.ts:263-311` (room-map fixtures), `app/src/views/DeskView.vue:978-990` and `app/src/views/RoomsView.vue:365-377` (shared keys) | Missing guard `G-PAR-6`: the five chips render the bare labels in both locales on Rooms and Main room-map chips/card badges through the shared `desk.rooms.chip_*` keys; counts-equal-cards, tints/accents, notes, actions, floor grouping, and unknown-floor group stay green; update the qualified-label fixtures in `design-facts.ts`/`design-facts.spec.ts` and the DOM-diff DD-19/DD-07 notes without weakening entries |
+| FR-PAR-7 Stay conditional status line | `app/src/stay-restyle.test.ts:58-72` (hooks), `app/src/views/StayView.test.ts:440`, `:460`, `:2524` (populated/cleared status text), `app/src/views/StayView.vue:90-95` (current always-rendered paragraph) | Missing guard `G-PAR-7`: the idle check-in card renders no `stay-checkin-status` paragraph/blank strip; a populated status renders that line with its test id, `role="status"`, and existing wording; check-in, arrival-pick, move-room, check-out, approval, refusal, and error flows stay green |
+| FR-PAR-8 Admin three-row config summary | `app/src/views/AdminView.test.ts:254-257` (current raw `timezone` row), `app/src/admin-restyle.test.ts:77-80` (hooks), `:105-107` (`checkinEntry`/`checkoutEntry`/`otherConfigEntries`), `app/e2e/design-facts.ts:425-432` (Admin headings/buttons) | Missing guard `G-PAR-8`: the config card renders only the three rows in board order with existing label keys and live `GetHotelConfig` values, a missing time renders `—`, no other config entry and no raw camelCase key or JSON value renders; users/create/audit cards, role gate, loading/error states, reads/writes stay green; update the restyle guard's `otherConfigEntries` expectation and Admin DOM-diff notes without weakening guards |
+| FR-PAR-9 Preserved decisions, extras, and catalogue parity | `script/catalogue-coverage-check.sh:105-123` (mirrors), catalogue key parity check, existing guards for G-ST-1 (`StayView.test.ts`), G-BK-1 (`BookView.test.ts` / `book-restyle.test.ts`), G-SH-4 (`shell-restyle.test.ts:40-47`), G-BM-1 / D-28 (`BookingsView.test.ts`), the gate/account/offline banner hooks (`App.test.ts`), DailySheet and Move room hooks (`DeskView.test.ts`, `StayView.test.ts`) | Missing guard `G-PAR-9`: both catalogues and all eight mirrors carry the new/changed keys with matching placeholders and the catalogue coverage gate passes; every preserved decision and extra assertion keeps passing unchanged (no assertion deleted or relaxed), and the changed copy leaves no hardcoded string or hotel name |
+| FR-PAR-10 Guards, tests, #563 record, evidence, read-only designs | `app/e2e/design-facts.ts:193-254`, `:299-328`, `:425-432`; `app/e2e/design-facts.spec.ts`; `app/e2e/dom-diff.ts:115-147`, `:311-360`; `docs/testing/dom-diff-allowlist.md` DD-01..DD-20 and evidence paragraphs; `docs/testing/evidence/563/README.md`; #563 audit comment staleness list | Missing guard `G-PAR-10`: design-facts and DOM-diff gates stay in place and green with closed-gap assertions and re-pointed/retired allowlist entries (never widened or blanket-exempted); component/unit/browser suites pin the new layout/copy; the #563 living record, disposition table, affected `1200px` VI side-by-side images (plus EN where changed copy is affected), and evidence README are refreshed in the same PR; `docs/design/*` stays byte-identical |
+
+Per-flow implementation diagram (T2). The architecture-side view (LLD
+delta and Onboarding route branch) is the `architect` handoff; this is
+the requirements-side view of the same render-and-verify flow, citing
+the code edges this section was written against. The shared shell/nav
+is `app/src/App.vue:126-235`; the per-screen render bodies are
+`app/src/views/ManageView.vue:50-427`,
+`app/src/views/DeskView.vue:47-203`,
+`app/src/views/RoomsView.vue:69-101`,
+`app/src/views/StayView.vue:16-115`, and
+`app/src/views/AdminView.vue:205-266`.
+
+```mermaid
+flowchart TD
+    A[Signed-in route renders in the shared shell  app/src/App.vue:126-235] --> B{Route}
+    B -- /onboarding --> C[Slim setup header: Thiết lập khách sạn / Hotel setup, 60px teal, no tab row; locale pill + account disclosure kept  app/src/App.vue:126-235; FR-PAR-5]
+    B -- /manage --> D[Three card groups under numbered h2 headings 1. Loại phòng / 2. Phòng và tầng / 3. Giá theo ngày  app/src/views/ManageView.vue:50-427; FR-PAR-1]
+    B -- / --> E[Main: three stay cards with headerless two-cell rows, separate Phòng cần dọn / Chờ kiểm tra / Phòng ngừng sử dụng cards, board copy  app/src/views/DeskView.vue:47-203; FR-PAR-2..FR-PAR-4]
+    B -- /rooms --> F[Rooms map + Main room-map chips with bare labels Sẵn sàng / Có khách / Cần dọn / Chờ kiểm tra / Ngừng sử dụng  app/src/views/RoomsView.vue:69-101; FR-PAR-6]
+    B -- /stay --> G[Check-in card renders stay-checkin-status only when checkinStatus has text  app/src/views/StayView.vue:89-100; FR-PAR-7]
+    B -- /admin --> H[Config card renders only Config version, Check-in time, Check-out time with live values or —  app/src/views/AdminView.vue:208-266; FR-PAR-8]
+    C --> R[Existing reads, controls, state transitions, role gate, and print output unchanged]
+    D --> R
+    E --> R
+    F --> R
+    G --> R
+    H --> R
+    R --> T[Strings resolve through messages/vi.json and messages/en.json + eight runtime mirrors  script/catalogue-coverage-check.sh:105-123]
+    T --> V[Refreshed tests, design-facts / DOM-diff pins, #563 record and 1200px evidence; docs/design/* byte-identical  FR-PAR-10]
+    V --> OK[Screen renders with board parity verified in VI and EN where affected  AC-PAR-1..AC-PAR-10]
+    R -- a read fails or input is refused --> S[Existing plain-word loading/empty/error/refusal state; retry path unchanged; no write queued  FR-DSP-3; FR-PAR-9]
+    S --> S2[No layout regression from the parity change; state copy unchanged]
+    S2 --> OK
+    X[Rollback: revert the single implementation PR] --> Y[Previous markup and copy return; design-facts / DOM-diff assertions and catalogue keys revert together]
+    Y --> Z[No schema, stored data, migration, API, or print surface to undo  FR-PAR-9]
+```
+
+Failure/rollback path: the change touches only templates, styles,
+catalogue strings, tests, design-facts/DOM-diff assertions, the #563
+record, and evidence images; every existing loading, empty, error, and
+refusal branch keeps its current plain-word sentence and behaviour, so
+a failed read or refused action still renders the same state it does
+today. The whole change reverts with the single implementation PR: the
+previous markup and copy return, the updated catalogue keys, tests,
+design-facts/DOM-diff pins, audit record, and evidence images revert
+together, and there is no schema, stored data, migration, API
+compatibility surface, or print output to undo.
+
+### 44.6 Explicitly not specified here (plus gate dependencies)
+
+- Implementation — catalogue strings, template/style changes,
+  component/unit/browser tests, design-facts/DOM-diff assertion and
+  allowlist updates, the #563 record/evidence refresh, and the
+  refreshed capture — is the downstream `dev` PR for #830, not this
+  section.
+- The product scope, UI contract delta, catalogue table, preserved
+  list, and done-conditions are `product-owner` work
+  (`docs/product/desk-ui-design-rollout.md` section 6.23,
+  `docs/product/acceptance-criteria.md` section 36 `AC-PAR-1`..
+  `AC-PAR-10`, D-48); the LLD delta and per-flow route detail are
+  `architect` work; the guard mapping, DOM-diff allowlist entries, and
+  evidence rule are `qa-lead` work; the release and rollback note is
+  `release-manager` work; `spec-reviewer` gates the set with one
+  `SPEC-GATE PASS` verdict before the implementation PR opens.
+- No UI contract gap applies: the T2 UI contract delta exists with the
+  product-owner scope in `docs/product/desk-ui-design-rollout.md`
+  section 6.23 (layout shell and navigation scope, component mapping,
+  design-token scope, plain-word states, print rules) and is referenced
+  here, never reworded around absent expectations.
+- Out of scope: editing the owner design files under `docs/design/`
+  (read-only); product behaviour, API, backend, data-model, refusal,
+  schema, migration, or token changes; the data-load robustness audit
+  (#831); re-litigating or changing G-ST-1 (`#567`), G-BK-1 (`#581`),
+  G-SH-4 / D-29 (`#648`), G-BM-1 / D-28 (`#648`), G-SH-5, the
+  app-required extras listed in FR-PAR-9, or the other recorded
+  decisions; and any new MVP story, capability, business rule, data
+  dictionary entity, or NFR.
+- No implementation PR opens until `SPEC-GATE PASS` on #830.
+
+<!-- ao-role: business-analyst -->
+Role: business-analyst · AO session hotel-mgmt-1426
