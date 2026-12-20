@@ -11620,7 +11620,7 @@ app-required locale pill and account disclosure stay at the right end of
 that bar so the signed-in owner can switch locale and sign out. Every
 other signed-in route keeps the nine-tab bar and the D-29 narrow-band
 spacing rule
-(`app/src/App.vue:2959` <!-- pin: max-width: 1279px -->). The
+(`app/src/App.vue:2961` <!-- pin: max-width: 1279px -->). The
 wizard document title, `560px` centered column, steps 1–4, progress
 formatting, validation, persistence, and step-1 copy are unchanged.
 
@@ -11647,7 +11647,7 @@ Edge trace (every edge cites code):
   nine-tab `NAV_ITEMS`
   (`app/src/App.vue:283-293` <!-- pin: NAV_ITEMS -->) and the D-29
   narrow-band spacing rule
-  (`app/src/App.vue:2959` <!-- pin: max-width: 1279px -->).
+  (`app/src/App.vue:2961` <!-- pin: max-width: 1279px -->).
 - B–D/E: the setup header reuses the shared teal bar values
   (`app/src/App.vue:556-571` <!-- pin: #shell .shell-nav -->), with the
   `#0F4C47` background
@@ -11672,7 +11672,7 @@ Edge trace (every edge cites code):
   the existing `onboarding-view`
   (`app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view -->),
   with the `560px` column rule at
-  `app/src/App.vue:1997` <!-- pin: onboarding-view -->. Steps 2–4 and
+  `app/src/App.vue:1999` <!-- pin: onboarding-view -->. Steps 2–4 and
   all wizard flows stay as specified in section 13.4.
 
 ### 43.2 Admin curated three-row configuration summary (happy path)
@@ -11997,16 +11997,16 @@ not change.
 
 | Surface | Existing layout hooks | Preserved structure | Required containment |
 |---|---|---|---|
-| Shell/nav | Header `app/src/App.vue:556` <!-- pin: #shell .shell-nav --> (`height: 60px` at `app/src/App.vue:565` <!-- pin: height: 60px -->), brand `app/src/App.vue:574` <!-- pin: #shell .shell-brand --> with the recorded `overflow: hidden` ellipsis at `app/src/App.vue:581` <!-- pin: overflow: hidden -->, tabs `app/src/App.vue:603` <!-- pin: #shell .shell-nav-item -->, signed-in shell branch `app/src/App.vue:125` <!-- pin: v-else --> and `RouterView` `app/src/App.vue:245` <!-- pin: RouterView -->, D-29 rule `app/src/App.vue:2959` <!-- pin: max-width: 1279px --> | Nine-tab bar on every non-onboarding signed-in route; Onboarding keeps its tab-less slim setup header; locale pill and account disclosure present on both header branches | Long brand name truncates only inside the brand area (D-29), tabs and trailing controls never shrink, the header stays 60px; no nav control is clipped or wrapped to a second row |
+| Shell/nav | Header `app/src/App.vue:556` <!-- pin: #shell .shell-nav --> (`height: 60px` at `app/src/App.vue:565` <!-- pin: height: 60px -->), brand `app/src/App.vue:574` <!-- pin: #shell .shell-brand --> with the recorded `overflow: hidden` ellipsis at `app/src/App.vue:581` <!-- pin: overflow: hidden -->, tabs `app/src/App.vue:603` <!-- pin: #shell .shell-nav-item -->, signed-in shell branch `app/src/App.vue:125` <!-- pin: v-else --> and `RouterView` `app/src/App.vue:245` <!-- pin: RouterView -->, D-29 rule `app/src/App.vue:2961` <!-- pin: max-width: 1279px --> | Nine-tab bar on every non-onboarding signed-in route; Onboarding keeps its tab-less slim setup header; locale pill and account disclosure present on both header branches | Long brand name truncates only inside the brand area (D-29), tabs and trailing controls never shrink, the header stays 60px; no nav control is clipped or wrapped to a second row |
 | Main | Card grid `app/src/views/DeskView.vue:47` <!-- pin: desk-cards --> with `.desk-cards` `app/src/App.vue:749` <!-- pin: .desk-cards --> and `repeat(3, minmax(0, 1fr))` at `app/src/App.vue:751` <!-- pin: repeat(3, minmax(0, 1fr)) -->, two-cell rows `.desk-table` `app/src/App.vue:786` <!-- pin: .desk-table --> and `td` `app/src/App.vue:793` <!-- pin: .desk-table td -->, app-only five-lane board `app/src/views/DeskView.vue:239` <!-- pin: desk-board -->, app-only room map `app/src/views/DeskView.vue:334` <!-- pin: desk-roommap --> with `rooms-grid` `app/src/views/DeskView.vue:382` <!-- pin: rooms-grid --> | Three card columns; separate `Phòng cần dọn` / `Chờ kiểm tra` / `Phòng ngừng sử dụng` cards; headerless two-cell rows (D-48); five-lane room board; six-column room map | Cards/cells/lists get zero-minimum children and long-token wrap; the five-lane board and six-column room map stay side by side with zero-minimum items; refresh and housekeeping buttons stay non-shrinking at 44px |
 | Stay | Two-panel grid `app/src/views/StayView.vue:17` <!-- pin: stay-panels --> with `.stay-panels` `app/src/App.vue:1096` <!-- pin: .stay-panels --> and `1fr 1fr` at `app/src/App.vue:1098` <!-- pin: 1fr 1fr --> | Check-in left, check-out right, Move room card, review-to-checkout flow states unchanged | Long guest/room labels fit or wrap within their controls and panels; selects/inputs stay inside their column; action buttons non-shrinking at 44px |
-| Onboarding | Wizard column `app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view --> with `[data-testid="onboarding-view"]` `app/src/App.vue:1997` <!-- pin: onboarding-view --> and `width: 560px` at `app/src/App.vue:1998` <!-- pin: width: 560px --> | Slim setup header (D-48), centered 560px column, wizard steps 1–4 and progress unchanged | Long hotel name in step 1 and long controls stay inside the 560px column and wrap; no horizontal overflow |
+| Onboarding | Wizard column `app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view --> with `[data-testid="onboarding-view"]` `app/src/App.vue:1999` <!-- pin: onboarding-view --> and `width: 560px` at `app/src/App.vue:2000` <!-- pin: width: 560px --> | Slim setup header (D-48), centered 560px column, wizard steps 1–4 and progress unchanged | Long hotel name in step 1 and long controls stay inside the 560px column and wrap; no horizontal overflow |
 | Rooms | View main `app/src/views/RoomsView.vue:117` <!-- pin: rooms-grid --> grid `app/src/App.vue:1833` <!-- pin: rooms-grid --> with `repeat(6, 1fr)` at `app/src/App.vue:1835` <!-- pin: repeat(6, 1fr) --> | Six-column room-card grid with five display states, bare chip labels and housekeeping buttons (D-48) | Grid items, card bodies, heads, and type/note lines get `min-width: 0` and wrap; chips/buttons stay non-shrinking and inside each card; `repeat(6, 1fr)` stays |
 | Book | Top grid `app/src/views/BookView.vue:18` <!-- pin: book-layout --> with `.book-layout` `app/src/App.vue:941` <!-- pin: .book-layout --> and `1.3fr 1fr` at `app/src/App.vue:943` <!-- pin: 1.3fr 1fr --> | Guest card left, quote card right, stay card below with four-field grid, app-localized DatePickers (G-BK-1) | Long guest/room-type names fit or wrap in fields and quote rows; DatePicker fields/calendar and action buttons stay inside their columns and non-shrinking |
 | Folio | Equal two-column grid `app/src/views/FolioView.vue:102` <!-- pin: folio-layout --> with `.folio-layout` `app/src/App.vue:1250` <!-- pin: .folio-layout --> and `1fr 1fr` at `app/src/App.vue:1252` <!-- pin: 1fr 1fr --> | Equal charges/payments columns; composed charges title (G-FO-1); VND amounts (G-FO-2) | Grid children get `min-width: 0`; long folio title and line names wrap; amounts stay non-shrinking and legible; the charges column never expands to squeeze payments |
 | Admin | Row `app/src/views/AdminView.vue:65` <!-- pin: admin-row --> with card grids `app/src/App.vue:1456` <!-- pin: .admin-grid-top --> (`1.2fr 1fr` at `app/src/App.vue:1458` <!-- pin: 1.2fr 1fr -->) and `app/src/App.vue:1472` <!-- pin: .admin-grid-bottom --> (`1fr 1fr` at `app/src/App.vue:1474` <!-- pin: 1fr 1fr -->), config error hook `app/src/views/AdminView.vue:217` <!-- pin: admin-config-error --> | Curated three-row config summary (D-48), users/create/audit cards, plain-word loading/error states | Row text cell flexes and wraps; row selects and buttons stay non-shrinking; long names and audit/config text wrap inside their cards |
-| Manage | Type grid `app/src/App.vue:2394` <!-- pin: .manage-grid-types --> with `1.4fr 1fr` at `app/src/App.vue:2396` <!-- pin: 1.4fr 1fr -->, type-row text `app/src/views/ManageView.vue:95` <!-- pin: manage-row-main --> with `.manage-row-main` `app/src/App.vue:2444` <!-- pin: .manage-row-main -->, room row `app/src/App.vue:2458` <!-- pin: .manage-room-row --> | Three numbered `h2` section headings and stacked card groups (D-48), list + create/edit card, floor-grouped room list, nightly prices grid | Row text cell flexes, carries `min-width: 0`, and wraps; Edit/save controls stay non-shrinking; room-row cells get `min-width: 0` and selects/inputs stay `max-width: 100%` |
-| Bookings | Row `app/src/views/BookingsView.vue:179` <!-- pin: bookings-row --> with `.bookings-row` `app/src/App.vue:2799` <!-- pin: .bookings-row -->, row action `.bookings-row-open` `app/src/App.vue:2843` <!-- pin: .bookings-row-open -->, detail value `.bookings-detail-line dd` `app/src/App.vue:2930` <!-- pin: .bookings-detail-line dd --> | Read-only list + detail, static header row, self-hosted booking row grid and detail card (D-28) | Grid cells, row action, and detail values get `min-width: 0` and wrap; the row action wraps within its cell instead of widening the list; long guest/reference/room-type/state text stays inside its cell |
+| Manage | Type grid `app/src/App.vue:2396` <!-- pin: .manage-grid-types --> with `1.4fr 1fr` at `app/src/App.vue:2398` <!-- pin: 1.4fr 1fr -->, type-row text `app/src/views/ManageView.vue:95` <!-- pin: manage-row-main --> with `.manage-row-main` `app/src/App.vue:2446` <!-- pin: .manage-row-main -->, room row `app/src/App.vue:2460` <!-- pin: .manage-room-row --> | Three numbered `h2` section headings and stacked card groups (D-48), list + create/edit card, floor-grouped room list, nightly prices grid | Row text cell flexes, carries `min-width: 0`, and wraps; Edit/save controls stay non-shrinking; room-row cells get `min-width: 0` and selects/inputs stay `max-width: 100%` |
+| Bookings | Row `app/src/views/BookingsView.vue:179` <!-- pin: bookings-row --> with `.bookings-row` `app/src/App.vue:2801` <!-- pin: .bookings-row -->, row action `.bookings-row-open` `app/src/App.vue:2845` <!-- pin: .bookings-row-open -->, detail value `.bookings-detail-line dd` `app/src/App.vue:2932` <!-- pin: .bookings-detail-line dd --> | Read-only list + detail, static header row, self-hosted booking row grid and detail card (D-28) | Grid cells, row action, and detail values get `min-width: 0` and wrap; the row action wraps within its cell instead of widening the list; long guest/reference/room-type/state text stays inside its cell |
 | Print (shared-rule non-leak) | View root `app/src/views/PrintView.vue:2` <!-- pin: print-view -->, screen wrapper `app/src/App.vue:524` <!-- pin: @media screen -->, print isolation `app/src/views/BookView.vue:1259` <!-- pin: @media print --> and `app/src/views/PrintView.vue:1345` <!-- pin: @media print --> | Print route, templates, page breaks, and printed values unchanged | Screen-only bounded form rules keep the Print stay select and inputs inside their column (no page expansion from the longest option); `@media print` rules and printed output stay byte-identical |
 
 ### 44.3 Render-under-heavy-data flow (happy path)
@@ -12045,17 +12045,17 @@ Edge trace (every edge cites code):
   the Folio grid (`app/src/App.vue:1250` <!-- pin: .folio-layout --> and
   `app/src/App.vue:1252` <!-- pin: 1fr 1fr -->), the Admin rows
   (`app/src/views/AdminView.vue:65` <!-- pin: admin-row -->), the Manage
-  row text (`app/src/App.vue:2444` <!-- pin: .manage-row-main -->) and
-  room row (`app/src/App.vue:2458` <!-- pin: .manage-room-row -->), and
-  the Bookings row (`app/src/App.vue:2799` <!-- pin: .bookings-row -->)
-  and detail value (`app/src/App.vue:2930` <!-- pin: .bookings-detail-line dd -->);
+  row text (`app/src/App.vue:2446` <!-- pin: .manage-row-main -->) and
+  room row (`app/src/App.vue:2460` <!-- pin: .manage-room-row -->), and
+  the Bookings row (`app/src/App.vue:2801` <!-- pin: .bookings-row -->)
+  and detail value (`app/src/App.vue:2932` <!-- pin: .bookings-detail-line dd -->);
   the Main board hook (`app/src/views/DeskView.vue:239` <!-- pin: desk-board -->)
   and room map hook (`app/src/views/DeskView.vue:334` <!-- pin: desk-roommap -->)
   render the shared five-lane/six-column grids.
 - D–E: controls stay non-shrinking in the existing flex rows (`flex: 0
   0 auto` on the row action/select/tag) while the text cell takes
   `flex: 1 1 auto; min-width: 0`; the Bookings row-open wraps at
-  `app/src/App.vue:2843` <!-- pin: .bookings-row-open -->; the Print
+  `app/src/App.vue:2845` <!-- pin: .bookings-row-open -->; the Print
   stay select is bounded inside `PrintView.vue` (`app/src/views/PrintView.vue:2` <!-- pin: print-view -->)
   by screen-only rules.
 - E–F: preserved grids stay as pinned: Main card grid
@@ -12064,10 +12064,10 @@ Edge trace (every edge cites code):
   Stay panels `1fr 1fr` (`app/src/App.vue:1098` <!-- pin: 1fr 1fr -->),
   Admin grids `1.2fr 1fr` (`app/src/App.vue:1458` <!-- pin: 1.2fr 1fr -->)
   and `1fr 1fr` (`app/src/App.vue:1474` <!-- pin: 1fr 1fr -->),
-  Onboarding `560px` (`app/src/App.vue:1998` <!-- pin: width: 560px -->),
-  Manage `1.4fr 1fr` (`app/src/App.vue:2396` <!-- pin: 1.4fr 1fr -->),
+  Onboarding `560px` (`app/src/App.vue:2000` <!-- pin: width: 560px -->),
+  Manage `1.4fr 1fr` (`app/src/App.vue:2398` <!-- pin: 1.4fr 1fr -->),
   and the D-29 narrow-band rule at
-  `app/src/App.vue:2959` <!-- pin: max-width: 1279px -->.
+  `app/src/App.vue:2961` <!-- pin: max-width: 1279px -->.
 - F–G: the shell keeps its 60px row (`app/src/App.vue:565` <!-- pin: height: 60px -->)
   and the only recorded clipped text is the brand ellipsis
   (`app/src/App.vue:581` <!-- pin: overflow: hidden -->); no rule adds
