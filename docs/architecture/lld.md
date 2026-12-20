@@ -11620,7 +11620,7 @@ app-required locale pill and account disclosure stay at the right end of
 that bar so the signed-in owner can switch locale and sign out. Every
 other signed-in route keeps the nine-tab bar and the D-29 narrow-band
 spacing rule
-(`app/src/App.vue:2765-2774` <!-- pin: max-width: 1279px -->). The
+(`app/src/App.vue:2906-2914` <!-- pin: max-width: 1279px -->). The
 wizard document title, `560px` centered column, steps 1–4, progress
 formatting, validation, persistence, and step-1 copy are unchanged.
 
@@ -11628,7 +11628,7 @@ formatting, validation, persistence, and step-1 copy are unchanged.
 flowchart TD
     A[Signed-in route renders in the shell  app/src/App.vue:125-247] --> B{Route name is onboarding?}
     B -->|no: every other signed-in route| C[Shared nine-tab bar: brand, tabs, locale pill, account disclosure  app/src/App.vue:133-161]
-    B -->|yes: /onboarding| D[Slim setup header: 60px teal #0F4C47, padding 0 24px, 18px/700 desk.shell.setup_header label  app/src/App.vue:551-563]
+    B -->|yes: /onboarding| D[Slim setup header: 60px teal #0F4C47, padding 0 24px, 18px/700 desk.shell.setup_header label  app/src/App.vue:556-571]
     D --> E[No shell-nav or tab row renders on /onboarding]
     C --> F[Locale pill and account disclosure stay available at the right  app/src/App.vue:168-239]
     E --> F
@@ -11647,14 +11647,14 @@ Edge trace (every edge cites code):
   nine-tab `NAV_ITEMS`
   (`app/src/App.vue:283-293` <!-- pin: NAV_ITEMS -->) and the D-29
   narrow-band spacing rule
-  (`app/src/App.vue:2765-2774` <!-- pin: max-width: 1279px -->).
+  (`app/src/App.vue:2906-2914` <!-- pin: max-width: 1279px -->).
 - B–D/E: the setup header reuses the shared teal bar values
-  (`app/src/App.vue:551-563` <!-- pin: #shell .shell-nav -->), with the
+  (`app/src/App.vue:556-571` <!-- pin: #shell .shell-nav -->), with the
   `#0F4C47` background
-  (`app/src/App.vue:556` <!-- pin: #0F4C47 -->), the `padding: 0 24px`
-  (`app/src/App.vue:559` <!-- pin: padding: 0 24px -->), and the
+  (`app/src/App.vue:561` <!-- pin: #0F4C47 -->), the `padding: 0 24px`
+  (`app/src/App.vue:564` <!-- pin: padding: 0 24px -->), and the
   `height: 60px`
-  (`app/src/App.vue:560` <!-- pin: height: 60px -->). The branch
+  (`app/src/App.vue:565` <!-- pin: height: 60px -->). The branch
   replaces the nav element on `/onboarding` with the setup label from
   `desk.shell.setup_header`; the `shell-nav` element does not render, so
   the design-facts and DOM-diff consumers see the tab-less shape the
@@ -11672,7 +11672,7 @@ Edge trace (every edge cites code):
   the existing `onboarding-view`
   (`app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view -->),
   with the `560px` column rule at
-  `app/src/App.vue:1850` <!-- pin: onboarding-view -->. Steps 2–4 and
+  `app/src/App.vue:1965` <!-- pin: onboarding-view -->. Steps 2–4 and
   all wizard flows stay as specified in section 13.4.
 
 ### 43.2 Admin curated three-row configuration summary (happy path)
