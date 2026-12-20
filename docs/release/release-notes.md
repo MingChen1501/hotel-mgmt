@@ -809,6 +809,147 @@ caller writing inside the shape replaces it; and the over-tightening
 risk R-28 for a future value longer than a short string
 (`../project/risk-register.md`).
 
+### 2.9 Desk UI 100% board parity (Closes #830)
+
+**Change and trace.** The owner directive of 2026-12-20 after the
+refreshed #563 desk UI audit at master `1195b9b` (audit comment
+6722330389) — "Nearly identical is not acceptable; it must be 100%
+identical, and the interface must stay smooth when data flows in
+without breaking." — closes the eight recorded app-vs-board divergences
+that were not owner-requested/decided, in one UI/copy/layout parity
+change: G-MG-1 (Manage's numbered `h2` section headings), G-MN-1
+(Main's separate `Chờ kiểm tra` card), G-MN-2 (Main's headerless
+two-cell stay rows), G-MN-3 (Main copy `Làm mới` / `Phòng ngừng sử
+dụng`), G-OB-1 (Onboarding's `Thiết lập khách sạn` setup header),
+G-RM-1 (Rooms' bare chip labels), G-ST-2 (Stay's conditional check-in
+status line), and G-AD-2 (Admin's curated three-row configuration
+summary). Decision D-48 in `../project/decision-log.md`; product scope,
+UI contract delta, catalogue table, and preserved list in
+`../product/desk-ui-design-rollout.md` section 6.23; done-conditions
+`AC-PAR-1`..`AC-PAR-10` in `../product/acceptance-criteria.md`
+section 36 (with the matching re-baseline pointers on `AC-RST-1`,
+`AC-RST-2`, `AC-RST-4`, `AC-RST-6`, `AC-RST-7`, and `AC-MANAGE-2`);
+requirements `FR-PAR-1`..`FR-PAR-10` in
+`../requirements/mvp-requirements.md` section 44; architecture delta
+and per-flow diagrams in `../architecture/hld.md` section 34 and
+`../architecture/lld.md` section 43; test traceability in
+`../testing/desk-ui-parity-test-traceability.md`. No product
+behaviour, API, operation, route, request/response field, status set,
+error envelope, schema, migration, stored value, lifecycle state,
+event, token, component family, or print output changes, and no MVP
+row moves. The owner design files under `../design/` stay read-only
+and byte-identical. Risk label: `risk-low`, tier T2 (issue #830 labels
+`fix`, `risk-low`). The implementation PR delivers this change; this
+entry documents the change the spec set describes.
+
+**What staff see.** The affected desk screens now match the owner
+design boards at 1200px in both locales, with no action, refusal, or
+read changed:
+
+- **Manage.** Each card group sits under the approved
+  `RoomsRates.dc.md` board's numbered `h2` heading in setup order:
+  `1. Loại phòng` / `1. Room types`, `2. Phòng và tầng` / `2. Rooms
+  and floors`, and `3. Giá theo ngày` / `3. Nightly prices`; the card
+  `h3` titles, controls, and empty/no-price/refusal states stay.
+- **Main.** The second card row again carries three cards in board
+  order — `Phòng cần dọn` (dirty rooms), `Chờ kiểm tra` / `Awaiting
+  inspection` (awaiting-inspection rooms), and `Phòng ngừng sử dụng`
+  (out-of-service rooms) — each with its own list, row action, and
+  empty line instead of the merged clean-up list; the three stay cards
+  render headerless plain two-cell rows with the same values and order;
+  and the copy reads `Làm mới` (`Refresh`) and `Phòng ngừng sử dụng`
+  (`Rooms out of service`) with the aligned out-of-service empty line
+  and refresh instructions.
+- **Onboarding.** `/onboarding` renders the board's `60px` teal setup
+  header labelled `Thiết lập khách sạn` / `Hotel setup` with no tab
+  row instead of the nine-tab shell; the locale pill, account
+  disclosure, wizard column, steps 1–4, and step-1 copy stay as today.
+- **Rooms.** The shared chip labels are the board's bare terms
+  `Sẵn sàng`, `Có khách`, `Cần dọn`, `Chờ kiểm tra`, and `Ngừng sử
+  dụng` (EN `Ready`, `Occupied`, `Needs cleaning`, `Awaiting
+  inspection`, `Out of service`); because the Main room-map chips and
+  badges share those keys, their labels move with the Rooms map, while
+  counts, tints, notes, actions, floor grouping, and the app-only
+  five-lane board labels stay.
+- **Stay.** The check-in card renders the status paragraph only when it
+  has text, removing the always-rendered blank strip under the
+  check-in button; a populated status keeps its test id,
+  `role="status"`, and existing wording.
+- **Admin.** The configuration card is the board's curated three-row
+  summary — Config version, Check-in time, Check-out time, in that
+  order, with the live `GetHotelConfig` values and `—` when a time is
+  absent — and no other live config row or raw camelCase key/JSON value
+  renders.
+
+Every owner-requested/decided divergence and app-required extra
+outside the eight closed gaps remains unchanged: the G-ST-1 reviewer
+role select (#567), the G-BK-1 app-localized Book DatePicker (#581),
+the G-SH-4 narrow nav spacing (D-29 / #648), the G-BM-1 / D-28 booking
+decisions (#648), the read-only design-source gap G-SH-5 (no board
+edit), the sign-in gate and account disclosure, the offline banner,
+the app-only Manage/Bookings tabs, the DailySheet cross-check line, the
+`Move room` card (#647 / D-27), the app-only five-lane room board and
+Main room-map section, the unknown-floor group and Rooms housekeeping
+buttons, wizard steps 2–4, and the recorded flow states. The full
+preserved list is `../product/desk-ui-design-rollout.md` section 6.23.
+
+**Install/upgrade delta.** Nothing beyond the standard upgrade
+procedure (`../devops/deployment.md` sections 4–5): no schema
+migration, no data backfill, no per-hotel configuration value, no
+bundle-level service address, no restart-order change, and no new
+pre-flight check. The desk changes ride in the app bundle, so an
+upgraded installation gets them with its normal desk rebuild; no
+contract, operation, or API surface changes, so an older desk build
+and the new services keep working together either way. No operating
+procedure is added or changed: the refusal and flow-state behaviour is
+untouched, so `../operations/runbook.md` stays fresh without a delta,
+and the per-hotel configuration set is re-applied unchanged.
+
+**Rollback pointer.** `rollback.md` [section 5.9](rollback.md): revert
+the single implementation PR and redeploy the bundle. The revert
+restores the previous markup, copy, catalogue keys and runtime
+mirrors, unit/component/browser pins, design-facts/DOM-diff
+assertions and notes, and the #563 living record and evidence images
+together. It has no data effect: no table, column, migration,
+backfill, contract, token, or route exists on this path in either
+direction, so no migration runs and no restore is needed. The
+preserved decisions and app-required extras are untouched in both
+directions, and `docs/design/*` stays byte-identical. The change is
+`risk-low`, so it rolls back on the normal merge gate without owner
+approval; the eight gaps return as the recorded #563 divergences
+until the rework lands.
+
+**Evidence state and follow-ups.** The change is T2 and needs the
+`spec-reviewer` `SPEC-GATE PASS` on #830 before the implementation PR
+opens. The guard registry `G-PAR-1`–`G-PAR-10`, owner cases
+`PAR-C1`–`PAR-C10`, residual-risk note `PAR-R1`, and evidence rule
+`PAR-E1` are the `qa-lead` handoff
+(`../testing/desk-ui-parity-test-traceability.md`), with every
+`G-PAR-*` guard a pending obligation the implementation PR creates or
+extends and `qa-lead` re-pins at the merged head; no existing guard is
+deleted, skipped, or relaxed. Verification at merge: the affected app
+unit/component suites (`ManageView`, `DeskView`, `RoomsView`,
+`StayView`, `AdminView`, `App`, and the restyle/shell suites),
+`app` lint and build, the Playwright `browser-e2e`, design-facts, and
+DOM-diff suites, `script/catalogue-coverage-check.sh` with the eight
+runtime mirrors byte-identical to `messages/en.json`,
+`script/markdown-link-check.sh`, `script/doc-pin-check.sh` over the
+touched docs, and `git diff --check`; the design-facts and DOM-diff
+gates remain in place and green with their assertions and allowlist
+notes pinned to the closed gaps. The implementation PR also refreshes
+the #563 living audit comment (sections 1–9, gap disposition table,
+and change log) and the affected `1200px` VI side-by-side images —
+`side-by-side-Main-vi.png`, `side-by-side-Stay-vi.png`,
+`side-by-side-Onboarding-vi.png`, `side-by-side-Rooms-vi.png`,
+`side-by-side-Admin-vi.png`, and `manage-vi.png` — with EN captures
+where the changed copy is affected, updates
+`../testing/evidence/563/README.md`, and proves `docs/design/*`
+byte-identical (`PAR-E1`). Deliberately open: the data-load
+robustness audit (#831) is a separate issue and is not asserted here;
+no new `docs/testing/evidence/830/` directory is promised because the
+existing #563 evidence surface is the living record; and no owner
+design file or new `.dc.html` canvas is added or edited.
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -834,3 +975,6 @@ Role: release-manager · AO session hotel-mgmt-1281
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1388
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1429
