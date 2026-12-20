@@ -950,6 +950,161 @@ no new `docs/testing/evidence/830/` directory is promised because the
 existing #563 evidence surface is the living record; and no owner
 design file or new `.dc.html` canvas is added or edited.
 
+### 2.10 Desk UI heavy-data layout robustness (Refs #831)
+
+**Change and trace.** The owner directive of 2026-12-20 after the
+refreshed #563 desk UI audit at master `1195b9b` (audit comment
+6722330389) — "Nearly identical is not acceptable; it must be 100%
+identical, and the interface must stay smooth when data flows in
+without breaking." — has a robustness half (D-49) alongside the
+board-parity half (D-48, #830): every desk surface must stay smooth,
+readable, and unbroken at 1200px content width under realistic and
+heavy data loads, with layout/CSS-only fixes where the audit finds
+breaks. Scope, heavy-data profile, UI contract delta, and preserved
+parity/divergences are `../product/desk-ui-heavy-data-robustness.md`;
+done-conditions `AC-ROB-1`..`AC-ROB-6` are in
+`../product/acceptance-criteria.md` section 37; FR/NFR wording
+`FR-ROB-1`..`FR-ROB-6` and `NFR-ROB-1` is in
+`../requirements/mvp-requirements.md` section 45; architecture delta
+and per-flow diagrams are in `../architecture/hld.md` section 35 and
+`../architecture/lld.md` section 44; decision D-49 is in
+`../project/decision-log.md`; guard mapping, cases, residual-risk note,
+and evidence rule are in
+`../testing/desk-ui-heavy-data-robustness-test-traceability.md`. No
+product behaviour, API, backend, data-model, schema, migration, stored
+value, lifecycle state, event, dependency, component family, token,
+catalogue key, copy, route, feature, or print output changes; the
+fixes are screen-scoped layout CSS inside the single `@media screen`
+block of `app/src/App.vue`, and the owner design files under
+`../design/` stay read-only and byte-identical. Risk label:
+`risk-low`, tier T2 (issue #831 labels `test`, `risk-low`). The
+implementation PR delivers this change; this entry documents the
+change the spec set describes.
+
+**What staff see.** Under the realistic and heavy data profile seeded
+through the public contract only into an isolated `hotel-lab-*`
+compose lab (about 50 rooms across floors in all five display states,
+long guest names including Vietnamese diacritics and a long unbroken
+token, long room-type, rate-plan, and hotel names, at least 30 folio
+lines, at least 39 audit entries, 60+ default-range bookings, 25+
+staff accounts, and long lists and selects), every desk surface stays
+smooth, readable, and unbroken at 1200px in VI and in EN where layout
+is locale-sensitive across shell/nav, Main, Stay, Onboarding, Rooms,
+Book, Folio, Admin, Manage, and Bookings. Long guest, room-type,
+rate-plan, hotel, charge-item, config, and audit text wraps inside its
+own card, cell, row, or select instead of expanding the layout,
+overflowing the page, being clipped, ellipsizing the identifying value
+away, or overlapping another text, card, cell, or control; the
+page/body has no horizontal overflow. Row action buttons, selects,
+tabs, chips, the locale pill, and the account disclosure stay fully
+visible, legible, non-shrinking, and operable at the existing `44px`
+touch target, and form selects and inputs stay bounded inside their
+column. The owner-board structure and column proportions hold — Main's
+three-card grid, app-only five-lane room board, and six-column room
+map; Rooms' six-column room-card grid; Folio's equal two-column
+charges/payments layout; Stay's two-panel grid; Book's top and
+four-field stay grids; Onboarding's `560px` column; Admin's card
+grids; Manage's type/room rows; and Bookings' row/detail grid — with no
+card, lane, or column hidden or removed. Heavy reads settle with no
+visible layout jump or material cumulative layout shift and no
+long-task regression against the same screen's master baseline, and
+long lists scroll vertically at the page level with no nested scroll
+trap. Print rules, page setup, and printed output stay unchanged, and
+the screen-scoped rules do not leak into print. Every #830 parity
+closure (`AC-PAR-1`..`AC-PAR-10`, D-48) and every recorded
+owner-requested/decided divergence and app-required extra stands
+unchanged (G-ST-1 reviewer role select #567, G-BK-1 Book DatePicker
+#581, G-SH-4/D-29 narrow nav spacing #648, G-BM-1/D-28 booking
+decisions #648, G-SH-5 read-only design files, sign-in gate and
+account disclosure, offline banner, app-only Manage and Bookings tabs,
+DailySheet line, Move room card #647/D-27, app-only five-lane room
+board and Main room-map section, unknown-floor group, Rooms
+housekeeping buttons, wizard steps 2–4, and the recorded flow states).
+No new state, sentence, or catalogue key is introduced; the existing
+loading, empty, error, refusal, and success sentences stay exactly as
+written in both locales. A break that needs behaviour, API, backend,
+data-model, copy, token, feature, route, or print-output change is out
+of scope and filed as a follow-up with its screenshot and reproduction,
+never fixed here.
+
+**Install/upgrade delta.** Nothing beyond the standard upgrade
+procedure (`../devops/deployment.md` sections 4–5): no schema
+migration, no data backfill, no per-hotel configuration value, no
+bundle-level service address, no restart-order change, no new
+pre-flight check, no new dependency or service, and no contract,
+operation, route, request/response field, status set, or error envelope
+change, so an older desk build and the new services keep working
+together either way. The screen-scoped layout CSS rides in the app
+bundle and arrives with the normal desk rebuild. No operating procedure
+is added or changed: no behaviour, refusal, copy, or flow state moves,
+so `../operations/runbook.md` stays fresh without a delta, the
+per-hotel configuration set is re-applied unchanged, and
+`../devops/local-dev-setup.md` carries no new step. The isolated
+`hotel-lab-*` compose lab seed and `down -v` teardown are audit/test
+evidence discipline under `../testing/`, never a deployment or
+per-hotel step, and the shared `hotel-mgmt` compose project is never
+touched.
+
+**Rollback pointer.** `rollback.md` [section 5.10](rollback.md): revert
+the single implementation PR and redeploy the bundle. The revert
+restores the previous screen-scoped layout CSS and reverts the
+heavy-data guard, the `../testing/evidence/831/` record, the refreshed
+#563 living-record entries and images, and any content-verified
+re-pinned guards together. It has no data effect: no table, column,
+migration, backfill, stored value, contract, token, route, or print
+surface exists on this path in either direction, so no migration runs
+and no restore is needed. The change is `risk-low`, so it rolls back on
+the normal merge gate without owner approval; the #830 parity decisions
+and every preserved divergence and app-required extra are untouched in
+both directions, and `docs/design/*` stays byte-identical.
+
+**Evidence state and follow-ups.** The change is T2 and needs the
+`spec-reviewer` `SPEC-GATE PASS` on #831 over the full spec set before
+the implementation PR merges. The guard registry `G-ROB-1`–`G-ROB-7`,
+owner cases `ROB-C1`–`ROB-C12`, residual-risk note `ROB-R1`, and
+evidence rule `ROB-E1` are the `qa-lead` handoff
+(`../testing/desk-ui-heavy-data-robustness-test-traceability.md`),
+where every guard is a pending obligation the implementation PR
+creates or extends and `qa-lead` re-pins at the merged head; no
+existing guard is deleted, skipped, relaxed, or allowlist-widened.
+Verification at merge: the affected app unit/component suites
+(including `app/src/*-restyle.test.ts` and the view suites), `app`
+lint and build; the extended 1200px heavy-data Playwright guard
+`app/e2e/heavy-data-layout.spec.ts` over all ten desk surfaces plus
+Print (zero document/body horizontal overflow, zero off-viewport or
+clipped elements, zero text/control and adjacent-target overlaps
+measured by a real bounding-box probe, 100% of interactive controls at
+`44×44` CSS px, bounded selects, preserved board proportions, usable
+page scroll with no nested trap, and CLS/long-task measurements
+against the same-screen master baseline); `app/e2e/design-facts.spec.ts`
+and `app/e2e/dom-diff.spec.ts` on a fresh isolated lab with every
+assertion and allowlist entry unchanged in meaning and green;
+`script/catalogue-coverage-check.sh`, `script/shell-served-check.sh`,
+`script/doc-pin-check.sh` over touched docs,
+`script/markdown-link-check.sh`,
+`script/harness-conventions-check.sh`; `git diff --check`; and
+`git diff --exit-code docs/design` byte-identical. The evidence record
+under `../testing/evidence/831/` carries the isolated `hotel-lab-*`
+seed summary with observed counts matching the seed (including the 39+
+audit entries, never a count exceeding what was recorded),
+`measurements.json` with the raw overflow/offscreen/clipped/overlap/44px/
+scroll/CLS/long-task values and same-screen master baseline, VI and
+locale-sensitive EN 1200px screenshots for every audited surface plus
+Print, the before/after evidence and disposition of every fixed break
+(or filed follow-up link), and the `down -v` teardown record for each
+lab confirming the shared `hotel-mgmt` project was untouched; the
+affected `../testing/evidence/563/` living record and images are
+refreshed in the same PR (including the Main capture with in-house
+departure-date cells, not fallback room labels). Deliberately open:
+`ROB-R1` — this audit and guard cover headless Chromium at 1200px
+only, so other browsers, other viewport widths, print-on-paper
+pagination, and extreme OS font scaling stay with the existing manual
+QA and print checks; any layout break that needs behaviour, API,
+backend, data-model, copy/catalogue, token, route, feature, or
+print-output change is filed as a follow-up with screenshot and
+reproduction instead of fixed here; no new screen, tab, feature,
+token, copy key, contract, or print rule is promised.
+
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1041
 
@@ -978,3 +1133,6 @@ Role: release-manager · AO session hotel-mgmt-1388
 
 <!-- ao-role: release-manager -->
 Role: release-manager · AO session hotel-mgmt-1429
+
+<!-- ao-role: release-manager -->
+Role: release-manager · AO session hotel-mgmt-1441

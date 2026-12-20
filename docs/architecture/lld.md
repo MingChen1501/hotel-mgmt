@@ -11909,3 +11909,336 @@ The data-load robustness audit (#831) is a separate issue.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1427
+
+## 44. Desk UI heavy-data layout robustness (Refs #831)
+
+Tier **T2 confirmed**: reader-visible layout/CSS robustness only — no
+new subsystem, boundary, contract, schema, lifecycle, route, operation,
+request or response field, status set, error code, event, token, copy,
+or print rule. Owner directive D-49 (2026-12-20, issue #831; owner
+directive after the refreshed #563 audit, issue comment 6722330389) is
+the robustness half of the same directive whose board-parity half was
+D-48 (#830): every desk surface — shell/nav, Main, Stay, Onboarding,
+Rooms, Book, Folio, Admin, Manage, and Bookings, with Print checked for
+shared-rule leakage — must stay smooth, readable, and unbroken at
+1200px content width under the realistic and heavy data profile seeded
+through the public contract only into an isolated `hotel-lab-*` compose
+lab (guard-checked, `down -v` after capture). Product scope, heavy data
+profile, screen coverage, UI contract delta, preserved parity list, and
+guard/evidence requirements are
+`docs/product/desk-ui-heavy-data-robustness.md` (sections 2–6);
+done-conditions are `AC-ROB-1`..`AC-ROB-6` in
+`docs/product/acceptance-criteria.md`
+[section 37](../product/acceptance-criteria.md#37-desk-ui-heavy-data-layout-robustness-refs-831);
+FR/NFR wording is `FR-ROB-1`..`FR-ROB-6` and `NFR-ROB-1` in
+`docs/requirements/mvp-requirements.md`
+[section 45](../requirements/mvp-requirements.md); the decision is
+D-49 in `docs/project/decision-log.md`; guard mapping, cases, the
+DOM-diff allowlist note, and the evidence rule are the `qa-lead`
+handoff, the gate verdict is the `spec-reviewer`, release/rollback
+notes are the `release-manager` handoff, and implementation is the
+`dev` handoff. This section records only the architect-owned delta:
+the normative layout-rule contract (44.1), the per-surface containment
+map and preserved proportions (44.2), the render-under-heavy-data
+happy-path flow (44.3), the failure and rollback path (44.4), the
+explicit technical no-change boundary and supersede pointers (44.5),
+the verification plan (44.6), and the maintain-with-code rule and
+re-tier trigger (44.7).
+
+Intended tree deltas (implementation PR; edge traces below cite the
+pre-change head, refreshed by the implementation per 44.7):
+
+```text
+app/src/App.vue              screen-scoped layout CSS only, inside the existing
+                             @media screen block: zero-minimum grid/flex children,
+                             long-token wrapping inside cards/cells/rows/selects,
+                             non-shrinking row controls, bounded form controls,
+                             and the Main five-lane board / six-column room map
+app/e2e/heavy-data-layout.spec.ts  new 1200px heavy-data Playwright guard
+docs/testing/evidence/831/   audit record, VI/EN 1200px screenshots, measurements,
+                             seed summary, teardown note (qa-lead evidence rule)
+docs/testing/evidence/563/   refreshed affected living-record entries/images
+docs/architecture/hld.md, docs/architecture/lld.md,
+docs/technical/desk-ui-fact-schema.md, docs/README.md  this spec delta
+```
+
+No service, route, contract, schema, token, catalogue, or print file
+appears in the intended delta.
+
+### 44.1 Layout rule contract (normative CSS/containment rules)
+
+The implementation may group rules by shared screen scope, but every
+desk surface must satisfy these rules at 1200px content width under
+the section 2 heavy-data profile. "Wrap" means `overflow-wrap: anywhere`
+(or an equivalent that breaks long unbroken tokens) on the dynamic
+text surface; "zero-minimum" means `min-width: 0` on the grid/flex
+item and, where a grid track would otherwise take its min-content
+width, a zero minimum on the track (`minmax(0, 1fr)` or equivalent)
+with the column count unchanged.
+
+| Id | Rule | Required CSS/containment contract | Scope |
+|---|---|---|---|
+| R1 | One screen-scoped stylesheet authority | All desk layout CSS stays inside the single `@media screen` block of `app/src/App.vue` (`app/src/App.vue:524` <!-- pin: @media screen -->); the only view-scoped style blocks stay the `@media print` isolation rules in `BookView.vue` (`app/src/views/BookView.vue:1259` <!-- pin: @media print -->) and `PrintView.vue` (`app/src/views/PrintView.vue:1345` <!-- pin: @media print -->). No rule leaves the screen wrapper and no `@media print` rule, page setup, or printed value changes. | Shared stylesheet, Book, Print |
+| R2 | Zero-minimum grid/flex children | Every grid/flex item that can contain dynamic long text carries `min-width: 0` (the automatic minimum size is min-content and otherwise widens tracks); grid tracks that must not be widened by a long word use `minmax(0, 1fr)` or the zero-minimum child equivalent, never a column-count change. | `.desk-cards`, Main board and room map, Rooms grid, Folio layout, Admin/Manage/Bookings rows, Book/Stay grids |
+| R3 | Long-token wrap inside the owning box | Long guest, room-type, rate-plan, hotel, charge-item, config, and audit text — including a long unbroken token — wraps inside its own card, cell, row, or select; the identifying value stays readable and is never ellipsized away. No global `overflow-x: hidden`/`clip` on `#shell`, `body`, a card, or a row may mask overflow. | `#shell`; cards; tables; rows; selects |
+| R4 | Non-shrinking 44px controls | Row action buttons, selects, status chips, the folio amount, tabs, the locale pill, and the account disclosure stay visible, legible, and non-shrinking (`flex: 0 0 auto` in flex rows) at the existing `44px` minimum target; the flexible text cell shrinks and wraps instead. | Shell; Main; Rooms; Folio; Admin; Manage; Bookings; Book; Stay |
+| R5 | Bounded form controls | Inputs and selects inside their column carry `width: 100%; max-width: 100%; box-sizing: border-box` so the longest guest/room-type/stay option label cannot widen the column or page. | Print stay select; Stay/Book selects; Manage room-row selects and inputs; form fields on all screens |
+| R6 | Preserved board structure and proportions | Column counts and ratios stay as decided: Main three-card grid `repeat(3, minmax(0, 1fr))`, app-only five-lane room board, six-column Main room map, Rooms six-column room-card grid (`repeat(6, 1fr)` or equivalent), Folio equal `1fr 1fr` charges/payments, Book `1.3fr 1fr` top grid and four-field stay grid, Stay two-panel `1fr 1fr`, Onboarding `560px` centered column, Admin `1.2fr 1fr` and `1fr 1fr` card grids, Manage `1.4fr 1fr` type grid, Bookings row grid. No card, lane, or column is hidden or removed to avoid a break. | All ten surfaces |
+| R7 | No overflow masking or nested scroll trap | No new `overflow: hidden`/`clip`/`auto`/`scroll` on desk content to hide overflow; the only retained clipped element is the recorded shell brand ellipsis (D-29). Long lists scroll vertically at the document/page level with no added `max-height` or nested scroll container. | Shell and all views |
+| R8 | Stable load and no layout jump | Heavy reads render through the existing loading-to-content flow with no horizontal reflow, overlap, or fixed height that jumps on settle; measured cumulative layout shift and long-task timings stay within `NFR-ROB-1` against the same screen's master baseline. No read, poll, timeout, or timer is added. | Main; Admin; all list-backed views |
+| R9 | Fixed shell and D-29 narrow band | The shell stays the unchanged fixed `60px` single-row header (`flex-wrap: nowrap`); the brand remains the only shrinkable item with the recorded ellipsis, nav tabs and trailing controls stay non-shrinking, and the D-29 narrow-band spacing rule below `1280px` stays unchanged. | Shell/nav, Onboarding setup header |
+| R10 | Zero token, copy, or print change | Zero new tokens and zero token-value changes; no catalogue key or string changes; print isolation and print output stay byte-for-byte unchanged. | `app/src/theme/tokens.ts`, `messages/*`, views |
+
+### 44.2 Per-surface containment map and preserved proportions
+
+Every hook below is the existing pre-change anchor the implementation
+refines; template hooks, `data-testid` attributes, and route names do
+not change.
+
+| Surface | Existing layout hooks | Preserved structure | Required containment |
+|---|---|---|---|
+| Shell/nav | Header `app/src/App.vue:551` <!-- pin: #shell .shell-nav --> (`height: 60px` at `app/src/App.vue:560` <!-- pin: height: 60px -->), brand `app/src/App.vue:569` <!-- pin: #shell .shell-brand --> with the recorded `overflow: hidden` ellipsis at `app/src/App.vue:576` <!-- pin: overflow: hidden -->, tabs `app/src/App.vue:598` <!-- pin: #shell .shell-nav-item -->, signed-in shell branch `app/src/App.vue:125` <!-- pin: v-else --> and `RouterView` `app/src/App.vue:245` <!-- pin: RouterView -->, D-29 rule `app/src/App.vue:2765` <!-- pin: max-width: 1279px --> | Nine-tab bar on every non-onboarding signed-in route; Onboarding keeps its tab-less slim setup header; locale pill and account disclosure present on both header branches | Long brand name truncates only inside the brand area (D-29), tabs and trailing controls never shrink, the header stays 60px; no nav control is clipped or wrapped to a second row |
+| Main | Card grid `app/src/views/DeskView.vue:47` <!-- pin: desk-cards --> with `.desk-cards` `app/src/App.vue:741` <!-- pin: .desk-cards --> and `repeat(3, minmax(0, 1fr))` at `app/src/App.vue:743` <!-- pin: repeat(3, minmax(0, 1fr)) -->, two-cell rows `.desk-table` `app/src/App.vue:776` <!-- pin: .desk-table --> and `td` `app/src/App.vue:783` <!-- pin: .desk-table td -->, app-only five-lane board `app/src/views/DeskView.vue:239` <!-- pin: desk-board -->, app-only room map `app/src/views/DeskView.vue:334` <!-- pin: desk-roommap --> with `rooms-grid` `app/src/views/DeskView.vue:382` <!-- pin: rooms-grid --> | Three card columns; separate `Phòng cần dọn` / `Chờ kiểm tra` / `Phòng ngừng sử dụng` cards; headerless two-cell rows (D-48); five-lane room board; six-column room map | Cards/cells/lists get zero-minimum children and long-token wrap; the five-lane board and six-column room map stay side by side with zero-minimum items; refresh and housekeeping buttons stay non-shrinking at 44px |
+| Stay | Two-panel grid `app/src/views/StayView.vue:17` <!-- pin: stay-panels --> with `.stay-panels` `app/src/App.vue:1028` <!-- pin: .stay-panels --> and `1fr 1fr` at `app/src/App.vue:1030` <!-- pin: 1fr 1fr --> | Check-in left, check-out right, Move room card, review-to-checkout flow states unchanged | Long guest/room labels fit or wrap within their controls and panels; selects/inputs stay inside their column; action buttons non-shrinking at 44px |
+| Onboarding | Wizard column `app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view --> with `[data-testid="onboarding-view"]` `app/src/App.vue:1850` <!-- pin: onboarding-view --> and `width: 560px` at `app/src/App.vue:1851` <!-- pin: width: 560px --> | Slim setup header (D-48), centered 560px column, wizard steps 1–4 and progress unchanged | Long hotel name in step 1 and long controls stay inside the 560px column and wrap; no horizontal overflow |
+| Rooms | View main `app/src/views/RoomsView.vue:117` <!-- pin: rooms-grid --> grid `app/src/App.vue:1700` <!-- pin: rooms-grid --> with `repeat(6, 1fr)` at `app/src/App.vue:1702` <!-- pin: repeat(6, 1fr) --> | Six-column room-card grid with five display states, bare chip labels and housekeeping buttons (D-48) | Grid items, card bodies, heads, and type/note lines get `min-width: 0` and wrap; chips/buttons stay non-shrinking and inside each card; `repeat(6, 1fr)` stays |
+| Book | Top grid `app/src/views/BookView.vue:18` <!-- pin: book-layout --> with `.book-layout` `app/src/App.vue:873` <!-- pin: .book-layout --> and `1.3fr 1fr` at `app/src/App.vue:875` <!-- pin: 1.3fr 1fr --> | Guest card left, quote card right, stay card below with four-field grid, app-localized DatePickers (G-BK-1) | Long guest/room-type names fit or wrap in fields and quote rows; DatePicker fields/calendar and action buttons stay inside their columns and non-shrinking |
+| Folio | Equal two-column grid `app/src/views/FolioView.vue:102` <!-- pin: folio-layout --> with `.folio-layout` `app/src/App.vue:1182` <!-- pin: .folio-layout --> and `1fr 1fr` at `app/src/App.vue:1184` <!-- pin: 1fr 1fr --> | Equal charges/payments columns; composed charges title (G-FO-1); VND amounts (G-FO-2) | Grid children get `min-width: 0`; long folio title and line names wrap; amounts stay non-shrinking and legible; the charges column never expands to squeeze payments |
+| Admin | Row `app/src/views/AdminView.vue:65` <!-- pin: admin-row --> with card grids `app/src/App.vue:1351` <!-- pin: .admin-grid-top --> (`1.2fr 1fr` at `app/src/App.vue:1353` <!-- pin: 1.2fr 1fr -->) and `app/src/App.vue:1358` <!-- pin: .admin-grid-bottom --> (`1fr 1fr` at `app/src/App.vue:1360` <!-- pin: 1fr 1fr -->), config error hook `app/src/views/AdminView.vue:217` <!-- pin: admin-config-error --> | Curated three-row config summary (D-48), users/create/audit cards, plain-word loading/error states | Row text cell flexes and wraps; row selects and buttons stay non-shrinking; long names and audit/config text wrap inside their cards |
+| Manage | Type grid `app/src/App.vue:2226` <!-- pin: .manage-grid-types --> with `1.4fr 1fr` at `app/src/App.vue:2228` <!-- pin: 1.4fr 1fr -->, type-row text `app/src/views/ManageView.vue:95` <!-- pin: manage-row-main --> with `.manage-row-main` `app/src/App.vue:2275` <!-- pin: .manage-row-main -->, room row `app/src/App.vue:2286` <!-- pin: .manage-room-row --> | Three numbered `h2` section headings and stacked card groups (D-48), list + create/edit card, floor-grouped room list, nightly prices grid | Row text cell flexes, carries `min-width: 0`, and wraps; Edit/save controls stay non-shrinking; room-row cells get `min-width: 0` and selects/inputs stay `max-width: 100%` |
+| Bookings | Row `app/src/views/BookingsView.vue:179` <!-- pin: bookings-row --> with `.bookings-row` `app/src/App.vue:2617` <!-- pin: .bookings-row -->, row action `.bookings-row-open` `app/src/App.vue:2655` <!-- pin: .bookings-row-open -->, detail value `.bookings-detail-line dd` `app/src/App.vue:2738` <!-- pin: .bookings-detail-line dd --> | Read-only list + detail, static header row, self-hosted booking row grid and detail card (D-28) | Grid cells, row action, and detail values get `min-width: 0` and wrap; the row action wraps within its cell instead of widening the list; long guest/reference/room-type/state text stays inside its cell |
+| Print (shared-rule non-leak) | View root `app/src/views/PrintView.vue:2` <!-- pin: print-view -->, screen wrapper `app/src/App.vue:524` <!-- pin: @media screen -->, print isolation `app/src/views/BookView.vue:1259` <!-- pin: @media print --> and `app/src/views/PrintView.vue:1345` <!-- pin: @media print --> | Print route, templates, page breaks, and printed values unchanged | Screen-only bounded form rules keep the Print stay select and inputs inside their column (no page expansion from the longest option); `@media print` rules and printed output stay byte-identical |
+
+### 44.3 Render-under-heavy-data flow (happy path)
+
+```mermaid
+flowchart TD
+    A[Isolated hotel-lab-* compose lab seeded through the public contract only  script/compose-lab-guard.sh; FR-ROB-1] --> B[Desk route renders inside the unchanged signed-in shell  app/src/App.vue:125 and RouterView app/src/App.vue:245]
+    B --> C[Screen-scoped layout CSS applies from the single @media screen block  app/src/App.vue:524]
+    C --> D[Zero-minimum grid/flex children and long-token wrap keep long text inside its card, cell, or row  FR-ROB-3]
+    D --> E[Row controls stay non-shrinking, visible, and operable at 44px; selects stay bounded to their column  FR-ROB-3]
+    E --> F[Preserved structure and proportions hold: Main 5-lane board and 6-column map, Rooms 6-column grid, Folio 1fr 1fr, Onboarding 560px  FR-ROB-4]
+    F --> G[Screen settles with normal page-level scroll and no horizontal overflow  NFR-ROB-1]
+    G --> H[1200px heavy-data Playwright guard plus evidence record under docs/testing/evidence/831/  FR-ROB-6]
+    H --> I[design-facts and DOM-diff gates stay green with no guard weakened or allowlist widened  FR-ROB-6]
+    I --> J[T2 spec set and spec-reviewer SPEC-GATE PASS before the implementation PR merges  FR-ROB-6]
+```
+
+Edge trace (every edge cites code):
+
+- A–B: the isolated lab guard is `script/compose-lab-guard.sh`; the
+  signed-in shell renders every non-gate route
+  (`app/src/App.vue:125` <!-- pin: v-else -->) and the route view through
+  `RouterView` (`app/src/App.vue:245` <!-- pin: RouterView -->); the
+  sign-in gate stays the only pre-sign-in surface
+  (`app/src/App.vue:30` <!-- pin: !session.isSignedIn -->).
+- B–C: the entire desk stylesheet is the existing `@media screen` block
+  (`app/src/App.vue:524` <!-- pin: @media screen -->); no new
+  stylesheet, view-scoped screen block, or print rule is introduced
+  (print blocks stay at `app/src/views/BookView.vue:1259` <!-- pin: @media print --> and `app/src/views/PrintView.vue:1345` <!-- pin: @media print -->).
+- C–D: card and grid anchors carry the zero-minimum/wrap rules under
+  the shared screen scope: `.desk-cards` (`app/src/App.vue:741` <!-- pin: .desk-cards -->),
+  `.desk-table td` (`app/src/App.vue:783` <!-- pin: .desk-table td -->),
+  the card list item (`app/src/App.vue:806` <!-- pin: .desk-cards li -->),
+  the Rooms grid (`app/src/App.vue:1700` <!-- pin: rooms-grid -->) and
+  `repeat(6, 1fr)` (`app/src/App.vue:1702` <!-- pin: repeat(6, 1fr) -->),
+  the Folio grid (`app/src/App.vue:1182` <!-- pin: .folio-layout --> and
+  `app/src/App.vue:1184` <!-- pin: 1fr 1fr -->), the Admin rows
+  (`app/src/views/AdminView.vue:65` <!-- pin: admin-row -->), the Manage
+  row text (`app/src/App.vue:2275` <!-- pin: .manage-row-main -->) and
+  room row (`app/src/App.vue:2286` <!-- pin: .manage-room-row -->), and
+  the Bookings row (`app/src/App.vue:2617` <!-- pin: .bookings-row -->)
+  and detail value (`app/src/App.vue:2738` <!-- pin: .bookings-detail-line dd -->);
+  the Main board hook (`app/src/views/DeskView.vue:239` <!-- pin: desk-board -->)
+  and room map hook (`app/src/views/DeskView.vue:334` <!-- pin: desk-roommap -->)
+  render the shared five-lane/six-column grids.
+- D–E: controls stay non-shrinking in the existing flex rows (`flex: 0
+  0 auto` on the row action/select/tag) while the text cell takes
+  `flex: 1 1 auto; min-width: 0`; the Bookings row-open wraps at
+  `app/src/App.vue:2655` <!-- pin: .bookings-row-open -->; the Print
+  stay select is bounded inside `PrintView.vue` (`app/src/views/PrintView.vue:2` <!-- pin: print-view -->)
+  by screen-only rules.
+- E–F: preserved grids stay as pinned: Main card grid
+  `repeat(3, minmax(0, 1fr))` (`app/src/App.vue:743` <!-- pin: repeat(3, minmax(0, 1fr)) -->),
+  Book top grid `1.3fr 1fr` (`app/src/App.vue:875` <!-- pin: 1.3fr 1fr -->),
+  Stay panels `1fr 1fr` (`app/src/App.vue:1030` <!-- pin: 1fr 1fr -->),
+  Admin grids `1.2fr 1fr` (`app/src/App.vue:1353` <!-- pin: 1.2fr 1fr -->)
+  and `1fr 1fr` (`app/src/App.vue:1360` <!-- pin: 1fr 1fr -->),
+  Onboarding `560px` (`app/src/App.vue:1851` <!-- pin: width: 560px -->),
+  Manage `1.4fr 1fr` (`app/src/App.vue:2228` <!-- pin: 1.4fr 1fr -->),
+  and the D-29 narrow-band rule at
+  `app/src/App.vue:2765` <!-- pin: max-width: 1279px -->.
+- F–G: the shell keeps its 60px row (`app/src/App.vue:560` <!-- pin: height: 60px -->)
+  and the only recorded clipped text is the brand ellipsis
+  (`app/src/App.vue:576` <!-- pin: overflow: hidden -->); no rule adds
+  a page/card horizontal clip or nested scroll trap, so long lists grow
+  the document vertically and scroll at page level.
+- G–H–I–J: the guard and evidence record implement `FR-ROB-6`; the
+  existing design-facts and DOM-diff suites stay in place and green,
+  with any structural pin update re-pinned to the as-built layout (no
+  assertion deleted or weakened, no allowlist widened), and the
+  `spec-reviewer` gates the spec set with one head-quoting `SPEC-GATE
+  PASS` verdict before the implementation PR merges.
+
+### 44.4 Failure and rollback paths
+
+```mermaid
+flowchart TD
+    F1[Heavy read fails or an action is refused] --> G1[Existing plain-word loading, empty, error, or refusal state renders; retry path unchanged; no write queued  app/src/views/AdminView.vue:217]
+    F2[Long unbroken token or long select option arrives] --> G2[Text wraps inside its own box and selects stay bounded to their column; no page overflow and no ellipsized identifying value  FR-ROB-3]
+    F3[A break needs behaviour, API, backend, data-model, copy, token, or feature change] --> G3[File a follow-up with screenshot and reproduction; do not fix it here  FR-ROB-5]
+    F4[A design-facts or DOM-diff gate would need a deleted or weakened guard] --> G4[Stop: re-pin to as-built only; an allowlist entry is never widened or blanket-exempted  FR-ROB-6]
+    R1[Rollback: revert the single implementation PR] --> R2[Previous screen-scoped CSS returns; heavy-data guard, evidence record, refreshed #563 images, and re-pinned guards revert together  FR-ROB-6]
+    R2 --> R3[No schema, migration, stored data, API, catalogue, token, or deployment surface to undo  FR-ROB-5]
+```
+
+Edge trace (every edge cites code):
+
+- F1–G1: the existing flow states and error regions stay as today (for
+  example the Admin config error hook
+  `app/src/views/AdminView.vue:217` <!-- pin: admin-config-error -->);
+  the change adds no read, write, poll, timeout, or error path, and the
+  sign-in gate remains the shared shell gate
+  (`app/src/App.vue:30` <!-- pin: !session.isSignedIn -->).
+- F2–G2: R2–R5 of 44.1 apply on the same existing hooks — long text
+  wraps inside the cell/row/card and a bounded select stays inside its
+  column (`app/src/App.vue:1184` <!-- pin: 1fr 1fr --> keeps the Folio
+  columns equal even when one side holds a long line; the Print select
+  is bounded on `app/src/views/PrintView.vue:2` <!-- pin: print-view -->).
+- F3–G3: any required change beyond layout/CSS (product behaviour, API,
+  backend, data-model, refusal, copy, token, or feature) is out of
+  scope per D-49 and `FR-ROB-5`; it is recorded as a follow-up with its
+  screenshot and reproduction, never fixed in this change.
+- F4–G4: the design-facts and DOM-diff gates remain as-is
+  (`docs/technical/desk-ui-fact-schema.md` is unchanged at
+  `schemaVersion: 1`); a structural pin is re-pinned to the as-built
+  layout, never deleted or weakened (`FR-ROB-6`).
+- R1–R3: reverting the single implementation PR returns the previous
+  layout CSS and reverts the heavy-data guard, evidence record,
+  refreshed #563 entries/images, and any re-pinned guards together; no
+  schema, migration, stored data, API compatibility surface, catalogue,
+  token, or deployment surface exists to undo (`FR-ROB-5`).
+
+### 44.5 Explicit technical no-change boundary and supersede pointers
+
+This change is layout/CSS robustness only. All of the following are
+confirmed unchanged; the implementation PR must keep them unchanged:
+
+| Surface | Change | Evidence / owner |
+|---|---|---|
+| Operations and reads/writes | None added, removed, renamed, or re-contracted; every desk screen keeps its current calls, payloads, and call order | `contracts/**` and `docs/technical/api-spec.md` untouched |
+| Routes and navigation | None added, removed, or reordered; nine-tab shell, app-only Manage/Bookings tabs, sign-in gate, and Onboarding setup header stay as today | `app/src/router.ts` and `NAV_ITEMS` untouched |
+| Request/response fields, status set, error envelope | None changed; no validation or refusal rule changes | `contracts/**`, `docs/technical/api-spec.md`, `docs/technical/error-handling.md` untouched |
+| Schema, migrations, stored data, lifecycle, events | None; no entity, field, table, column, index, migration, backfill, stored value, state transition, or event moves | `docs/technical/schema.md` and `docs/architecture/state-machine.md` untouched |
+| Services and per-service design notes | None; no file under `services/` or `docs/architecture/services/` changes | integration contract unchanged |
+| Desk UI fact contract (`schemaVersion: 1`) | None; layout geometry and dynamic values remain out of scope for the fact schema; its new layout-robustness boundary note records the split | `docs/technical/desk-ui-fact-schema.md`, section 9 |
+| Design tokens, component families, copy, catalogue | None; zero new tokens, zero token-value changes, no catalogue key or string changes | `app/src/theme/tokens.ts`, `messages/vi.json`, `messages/en.json` untouched |
+| Print | None; screen-scoped fixes stay inside `@media screen`; `@media print` rules, templates, page breaks, and printed values are byte-identical | `app/src/views/BookView.vue:1259` <!-- pin: @media print --> and `app/src/views/PrintView.vue:1345` <!-- pin: @media print --> |
+| Owner design files | Read-only, byte-identical | `docs/design/*` untouched (G-SH-5) |
+
+Supersede pointers:
+
+- `docs/product/desk-ui-heavy-data-robustness.md`, its UI contract delta
+  in section 4, and `AC-ROB-1`..`AC-ROB-6` in
+  `docs/product/acceptance-criteria.md`
+  [section 37](../product/acceptance-criteria.md#37-desk-ui-heavy-data-layout-robustness-refs-831)
+  own the product scope, data profile, UI contract delta, and
+  done-conditions; `docs/requirements/mvp-requirements.md`
+  [section 45](../requirements/mvp-requirements.md) (`FR-ROB-1`..
+  `FR-ROB-6`, `NFR-ROB-1`, no-change statements 45.2, diagram 45.5)
+  owns FR/NFR wording; D-49 in `docs/project/decision-log.md` records
+  the owner directive and decision. The earlier desk sections in this
+  document (sections 12–15, 22, 43) and HLD sections 11–14 and 34 keep
+  their historical records; D-48 board parity and every recorded
+  divergence/extra stand unchanged. LLD section 43.6 and HLD section 34
+  noted the data-load robustness audit as a separate issue; this
+  section 44 (and HLD section 35) is that separate delta.
+- Preserved by the same change: G-ST-1 reviewer role select (#567),
+  G-BK-1 app-localized Book DatePicker (#581), G-SH-4/D-29 narrow nav
+  spacing (#648), G-BM-1/D-28 booking decisions (#648), G-SH-5 with
+  `docs/design/*` read-only and untouched, the sign-in gate and account
+  disclosure, the offline banner, the app-only Manage/Bookings tabs, the
+  DailySheet line, the Move room card (#647/D-27), the app-only
+  five-lane room board and Main room-map section, the unknown-floor
+  group and Rooms housekeeping buttons, wizard steps 2–4, and the
+  recorded flow states.
+- Sibling handoffs before the implementation PR merges: `qa-lead` test
+  traceability, cases, guard registry, evidence rule, traceability
+  matrix, and DOM-diff allowlist note; `release-manager` release and
+  rollback note; `spec-reviewer` one head-quoting `SPEC-GATE PASS`
+  verdict over the full #831 spec set. `docs/README.md` rows for HLD,
+  LLD, and the desk UI fact schema gain the `Refs #831` purpose note
+  without a status flip (all are already `active`).
+
+### 44.6 Verification plan
+
+- **App unit/component/lint/build:**
+  `cd app && npm ci && npm run build && npm run lint && npm test` —
+  existing behaviour and restyle suites stay green with no assertion
+  deleted or weakened (`FR-ROB-5`, `FR-ROB-6`).
+- **Heavy-data guard:** the 1200px heavy-data Playwright guard (planned
+  `app/e2e/heavy-data-layout.spec.ts`) renders the recorded heavy
+  fixture at 1200px and asserts, at minimum on Main, Rooms, Folio,
+  Admin, Manage, Bookings, and Print, with Stay, Book, and the shell
+  where practical: zero document/body horizontal overflow, zero
+  off-viewport or clipped elements (excluding the recorded shell brand
+  ellipsis), zero text/control overlaps, long-token wrapping, preserved
+  grids (Main five-lane board and six-column room map, Rooms
+  `repeat(6, 1fr)`, Folio equal columns, Onboarding `560px`), bounded
+  selects, non-shrinking 44px controls, usable page vertical scroll, and
+  stable load/long-task measurements (`FR-ROB-3`, `FR-ROB-4`,
+  `NFR-ROB-1`); surfaces covered by screenshot evidence alone are named
+  in the evidence record.
+- **Design-facts and DOM-diff gates:**
+  `app/e2e/design-facts.spec.ts` and `app/e2e/dom-diff.spec.ts` (with
+  `node tests/design-facts/extract-design-facts.mjs --out
+  /tmp/design-facts` for the design-side facts) stay in place and green
+  on a fresh isolated lab; structural pin updates are re-pins to the
+  as-built layout only, and no allowlist entry is widened (`FR-ROB-6`).
+- **Catalogue, shell, docs, and tokens gates:**
+  `script/catalogue-coverage-check.sh`, `script/shell-served-check.sh`,
+  `script/markdown-link-check.sh`, `script/doc-pin-check.sh` over the
+  touched docs with content-verified pins (every new pin annotated with
+  its symbol keyword and verified on disk),
+  `script/harness-conventions-check.sh`, and `git diff --check`.
+- **Diff gates:** `docs/design/*` byte-identical; no diff under
+  `services/`, `contracts/`, `app/src/theme/tokens.ts`,
+  `app/src/router.ts`, `app/src/api/client.ts`, `messages/`,
+  `docs/technical/api-spec.md`, `docs/technical/schema.md`,
+  `docs/technical/error-handling.md`, or
+  `docs/technical/desk-ui-fact-schema.md` beyond the section 9 boundary
+  note.
+- **Evidence record:** `docs/testing/evidence/831/` carries the
+  isolated `hotel-lab-*` seed summary with observed counts,
+  `measurements.json`, VI and locale-sensitive EN 1200px screenshots for
+  every audited surface, every break's disposition (fixed here or filed
+  as a follow-up), and the `down -v` teardown note; the affected
+  `docs/testing/evidence/563/` entries/images are refreshed in the same
+  PR (`FR-ROB-6`).
+
+### 44.7 Maintain-with-code and re-tier trigger
+
+The implementation PR refreshes every as-built `file:line` pin in this
+section, HLD section 35, and the matching `docs/README.md` rows to the
+merged tree; `qa-lead` re-pins traceability rows and records the
+DOM-diff allowlist note under its own evidence rule. `dev-peer-review`
+treats these as findings like any drifted spec: a stale pin; any
+operation, route, nav-tab, request/response field, status set, schema
+table, lifecycle state, event, token, catalogue, or print change; any
+service or contract change; editing `docs/design/*`; a guard deleted,
+skipped, weakened, or allowlist widened; a layout fix that masks
+overflow with `overflow: hidden`/`clip` or adds a nested scroll trap; a
+column count/proportion changed or a card/column removed to avoid a
+break; a clipped or length-ellipsized dynamic identifying value in a
+card/cell/row; final-value overflow hidden by cropping; a broken screen
+left unfixed or unrecorded; or an evidence record whose counts do not
+match the seed.
+
+Re-tier trigger: any fix that needs behaviour, API, backend, data-model,
+refusal, copy/catalogue, token, feature, route, or print-output change,
+a new screen or tab, a change to any #830 parity decision or recorded
+divergence/extra, or a new subsystem/contract is a new decision and spec
+delta (and an ADR if architectural), not this layout-robustness change.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1439
