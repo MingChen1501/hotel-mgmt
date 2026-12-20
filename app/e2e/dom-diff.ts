@@ -219,9 +219,10 @@ export const STAY_SCREEN_ALLOWLIST: DomDiffAllowlist = {
     // design path has no v2 counterpart and stays wired until a
     // section-5 retirement is owner-approved — the stale-entry
     // warning (not a silent pass) is the tracking signal.
-    // Only the strong carries the date; the surrounding line
-    // (static prefix, `Làm mới` button on the Main board) stays
-    // pinned by the fact-level decided content (Refs #830/D-48).
+    // Only the strong carries the date; the surrounding Stay
+    // design business-date line (the `Ngày làm việc:` prefix and
+    // `Tải lại` refresh button in the v1 lists card) stays pinned
+    // by the fact-level decided content (Refs #830/D-48).
     '/html[0]/body[0]/x-dc[0]/div[0]/div[2]/div[0]/div[0]/strong[0]',
     // Refs #541: the v2 rebuild drops the lists card, so the
     // app-side date path retires here with it.

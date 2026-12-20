@@ -28,7 +28,7 @@ import { signInThroughGate } from './desk-flow';
 test.use({ viewport: { width: 1200, height: 1000 } });
 
 const LONG_HOTEL =
-  'Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh';
+  'Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh';
 const LONG_GUEST =
   'Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai' +
   'NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai';
@@ -56,6 +56,57 @@ const USERS_COUNT = 25;
 const AUDIT_COUNT = 50;
 const LOCALES = ['vi', 'en'] as const;
 type DeskLocale = (typeof LOCALES)[number];
+type GuardScreen =
+  | 'Shell/nav'
+  | 'Main'
+  | 'Stay'
+  | 'Rooms'
+  | 'Book'
+  | 'Folio'
+  | 'Admin'
+  | 'Manage'
+  | 'Bookings'
+  | 'Print'
+  | 'Onboarding'
+  | 'Onboarding step 2';
+
+// Recorded master baseline max long-task values per screen and locale,
+// copied from `docs/testing/evidence/831/measurements.json`
+// (`locales.<locale>.screens.<screen>.masterBaseline.maxLongTaskMs`).
+// Baseline commit `fc69f5c`: `origin/master` build served against the
+// same isolated `hotel-lab-1445` heavy seed, max of two runs per
+// screen. Spec G-ROB-4 caps the heavy-fixture max long task at 1.2x
+// the same-screen baseline (20% regression budget).
+const MASTER_BASELINE_MAX_LONG_TASK_MS: Record<DeskLocale, Record<GuardScreen, number>> = {
+  vi: {
+    'Shell/nav': 98,
+    Main: 98,
+    Stay: 72,
+    Rooms: 61,
+    Book: 75,
+    Folio: 64,
+    Admin: 88,
+    Manage: 94,
+    Bookings: 77,
+    Print: 113,
+    Onboarding: 108,
+    'Onboarding step 2': 108,
+  },
+  en: {
+    'Shell/nav': 96,
+    Main: 96,
+    Stay: 61,
+    Rooms: 69,
+    Book: 83,
+    Folio: 67,
+    Admin: 73,
+    Manage: 76,
+    Bookings: 115,
+    Print: 104,
+    Onboarding: 80,
+    'Onboarding step 2': 80,
+  },
+};
 
 function id(prefix: string, index: number): string {
   return `${prefix}0000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
@@ -402,6 +453,7 @@ interface LayoutReport {
   cls: number;
   layoutShifts: Array<{ value: number; startTime: number }>;
   longTasks: Array<{ duration: number; startTime: number }>;
+  loadEventEnd: number;
 }
 
 async function collectLayoutReport(page: Page): Promise<LayoutReport> {
@@ -693,6 +745,7 @@ async function collectLayoutReport(page: Page): Promise<LayoutReport> {
     }
 
     const audit = (window as unknown as { __audit?: { cls: number; shifts: Array<{ value: number; startTime: number }>; longTasks: Array<{ duration: number; startTime: number }> } }).__audit;
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
     return {
       viewportWidth: vw,
       documentScrollWidth: doc.scrollWidth,
@@ -713,11 +766,16 @@ async function collectLayoutReport(page: Page): Promise<LayoutReport> {
       cls: Math.round((audit?.cls ?? 0) * 10000) / 10000,
       layoutShifts: (audit?.shifts ?? []).slice(0, 20),
       longTasks: (audit?.longTasks ?? []).slice(0, 20),
+      loadEventEnd: Math.round(navigation?.loadEventEnd ?? 0),
     };
   }, LONG_TEXT_TOKENS);
 }
 
-async function assertLayoutSane(page: Page, screen: string): Promise<void> {
+async function assertLayoutSane(
+  page: Page,
+  screen: GuardScreen,
+  locale: DeskLocale,
+): Promise<void> {
   // Let a just-triggered field/selection/PrimeVue message transition
   // settle before measuring the painted layout.
   await page.waitForTimeout(350);
@@ -743,11 +801,24 @@ async function assertLayoutSane(page: Page, screen: string): Promise<void> {
     expect(report.scrollTest.scrolledY, `${screen}: page must scroll vertically`).toBeGreaterThan(0);
   }
   expect(report.cls, `${screen}: cumulative layout shift must stay below 0.1`).toBeLessThan(0.1);
+  const baselineMax = MASTER_BASELINE_MAX_LONG_TASK_MS[locale][screen];
+  // The G-ROB-4 baseline comparison covers the screen's heavy-data
+  // interaction/render long tasks. The initial document-load script
+  // evaluation is still bounded by the 200 ms ceiling below, but is not
+  // compared to the lab-captured baseline because Playwright's route
+  // interception forces a cold bundle evaluation per navigation that is
+  // host-dependent rather than a heavy-data regression.
+  const heavyTasks = report.longTasks.filter((task) => task.startTime >= report.loadEventEnd);
+  const heavyMax = heavyTasks.reduce((max, task) => Math.max(max, task.duration), 0);
   const over200 = report.longTasks.filter((task) => task.duration > 200);
   expect(
     over200,
     `${screen}: no new long task over 200ms (observed ${JSON.stringify(report.longTasks)})`,
   ).toEqual([]);
+  expect(
+    heavyMax,
+    `${screen} [${locale}]: heavy max long task ${heavyMax}ms must stay within 1.2x the recorded master baseline ${baselineMax}ms (observed ${JSON.stringify(heavyTasks)})`,
+  ).toBeLessThanOrEqual(baselineMax * 1.2);
 }
 
 let guard!: LoopbackGuard;
@@ -844,7 +915,7 @@ for (const locale of LOCALES) {
     expect(shell.brandInside).toBe(true);
     expect(shell.brandWidth).toBeGreaterThan(0);
     expect(shell.brandEllipsis).toBe('ellipsis');
-    await assertLayoutSane(page, 'Shell/nav');
+    await assertLayoutSane(page, 'Shell/nav', locale);
   });
 
   test(`[${locale}] Main and Rooms stay inside 1200px with 50 heavy rooms and long names`, async ({ page }) => {
@@ -853,7 +924,7 @@ for (const locale of LOCALES) {
     await page.goto('/app/');
     await page.getByTestId('desk-roommap').waitFor({ state: 'visible', timeout: 20000 });
     await page.waitForFunction(() => !document.querySelector('[data-testid="desk-loading"]'), undefined, { timeout: 20000 });
-    await assertLayoutSane(page, 'Main');
+    await assertLayoutSane(page, 'Main', locale);
 
     const mainGrids = await page.evaluate((untilText) => {
       const board = document.querySelector('[data-testid="desk-board"]');
@@ -893,7 +964,7 @@ for (const locale of LOCALES) {
       undefined,
       { timeout: 20000 },
     );
-    await assertLayoutSane(page, 'Rooms');
+    await assertLayoutSane(page, 'Rooms', locale);
     const rooms = await page.evaluate(() => {
       const grid = document.querySelector('[data-testid="rooms-view"] .rooms-grid');
       const cards = [...document.querySelectorAll('[data-testid^="rooms-card-"].room-card')];
@@ -947,7 +1018,7 @@ for (const locale of LOCALES) {
     if (checkoutOptions.length > 0) {
       await checkout.selectOption(checkoutOptions[0] as string);
     }
-    await assertLayoutSane(page, 'Stay');
+    await assertLayoutSane(page, 'Stay', locale);
     const stay = await page.evaluate(() => {
       const panels = document.querySelector('[data-testid="stay-panels"]') as HTMLElement;
       const checkin = document.querySelector('[data-testid="stay-checkin-card"]') as HTMLElement;
@@ -992,7 +1063,7 @@ for (const locale of LOCALES) {
     await page.getByTestId('book-room-type-id').selectOption(LONG_ROOM_TYPE_ID);
     await page.getByTestId('book-quote').click();
     await page.getByTestId('book-quote-section').waitFor({ state: 'visible', timeout: 15000 });
-    await assertLayoutSane(page, 'Book');
+    await assertLayoutSane(page, 'Book', locale);
     const book = await page.evaluate(() => {
       const layout = document.querySelector('[data-testid="book-layout"]') as HTMLElement;
       const stayGrid = document.querySelector('.book-stay-grid') as HTMLElement;
@@ -1038,7 +1109,7 @@ for (const locale of LOCALES) {
       undefined,
       { timeout: 20000 },
     );
-    await assertLayoutSane(page, 'Folio');
+    await assertLayoutSane(page, 'Folio', locale);
     const columns = await page.evaluate(() => {
       const charges = document.querySelector('[data-testid="folio-charges-card"]')?.getBoundingClientRect();
       const payments = document.querySelector('[data-testid="folio-payments-card"]')?.getBoundingClientRect();
@@ -1067,7 +1138,7 @@ for (const locale of LOCALES) {
       undefined,
       { timeout: 20000 },
     );
-    await assertLayoutSane(page, 'Admin');
+    await assertLayoutSane(page, 'Admin', locale);
     const admin = await page.evaluate(() => {
       const top = document.querySelector('.admin-grid-top') as HTMLElement;
       const bottom = document.querySelector('.admin-grid-bottom') as HTMLElement;
@@ -1109,7 +1180,7 @@ for (const locale of LOCALES) {
       undefined,
       { timeout: 20000 },
     );
-    await assertLayoutSane(page, 'Manage');
+    await assertLayoutSane(page, 'Manage', locale);
     const manage = await page.evaluate(() => {
       const types = document.querySelector('.manage-grid-types') as HTMLElement;
       const cards = [...document.querySelectorAll('.manage-grid-types > *')].map(
@@ -1150,7 +1221,7 @@ for (const locale of LOCALES) {
     );
     await page.locator('[data-testid="bookings-row-open"]').first().click();
     await page.getByTestId('bookings-detail').waitFor({ state: 'visible', timeout: 15000 });
-    await assertLayoutSane(page, 'Bookings');
+    await assertLayoutSane(page, 'Bookings', locale);
     const bookings = await page.evaluate(() => {
       const row = document.querySelector('[data-testid="bookings-row"]') as HTMLElement;
       const header = document.querySelector('[data-testid="bookings-header"]') as HTMLElement;
@@ -1184,7 +1255,7 @@ for (const locale of LOCALES) {
     await page.getByTestId('print-folio-table').waitFor({ state: 'visible', timeout: 20000 });
     await page.getByTestId('print-invoice').click();
     await page.getByTestId('print-invoice-document').waitFor({ state: 'visible', timeout: 20000 });
-    await assertLayoutSane(page, 'Print');
+    await assertLayoutSane(page, 'Print', locale);
     const print = await page.evaluate(() => {
       const select = document.querySelector('[data-testid="print-stay-select"]') as HTMLElement;
       const parent = select.parentElement as HTMLElement;
@@ -1226,10 +1297,10 @@ for (const locale of LOCALES) {
     expect(configReads, 'onboarding gate must consult GetHotelConfig').toBeGreaterThan(0);
     expect(page.url(), 'unconfigured onboarding must stay on /app/onboarding').toContain('/app/onboarding');
     await page.getByTestId('onboarding-hotel-name').fill(LONG_HOTEL);
-    await assertLayoutSane(page, 'Onboarding');
+    await assertLayoutSane(page, 'Onboarding', locale);
     await page.getByTestId('onboarding-continue').click();
     await page.getByTestId('onboarding-step-2').waitFor({ state: 'visible', timeout: 15000 });
-    await assertLayoutSane(page, 'Onboarding step 2');
+    await assertLayoutSane(page, 'Onboarding step 2', locale);
     const onboarding = await page.evaluate(() => {
       const view = document.querySelector('[data-testid="onboarding-view"]') as HTMLElement;
       const card = document.querySelector('.onboarding-card') as HTMLElement;

@@ -28,9 +28,9 @@ and usable scrolling.
   - 6 room types, the longest a 97-character Vietnamese name
     (`Phòng Deluxe Hướng Sông & Ban Công Riêng Kèm Bữa Sáng Buffet Cho
     Hai Người Lớn Và Trẻ Em`).
-  - 50 rooms across floors 1-8 plus one floorless room, with all five
-    display states populated: 24 occupied, 10 vacant-dirty, 5
-    vacant-clean, 8 vacant-inspected, 3 out-of-order.
+  - 50 rooms total (49 across floors 1-8 plus one floorless room),
+    with all five display states populated: 24 occupied, 10
+    vacant-dirty, 5 vacant-clean, 8 vacant-inspected, 3 out-of-order.
   - 4 rate plans with 40-60 character names
     (`Giá Linh Hoạt Mùa Cao Điểm Cuối Tuần Có Bữa Sáng`,
     `Corporate Negotiated Rate With Breakfast and Airport Shuttle`,
@@ -173,13 +173,13 @@ and product behaviour are unchanged; `docs/design/*` is byte-identical.
 The regression guard is
 [`app/e2e/heavy-data-layout.spec.ts`](../../../../app/e2e/heavy-data-layout.spec.ts).
 It signs in through the real gate, intercepts the desk reads with
-deterministic heavy fixtures (50 rooms across floors plus a floorless
-room, long Vietnamese guest names including the unbroken token, long
-room-type/rate-plan names, 38 charge + 12 payment folio lines, 60
-calendar bookings (50 rendered rows under the app's 50-row register
-cap), 25 accounts, 50 audit rows, long print/stay/book/manage select
-options), and runs at a 1200px viewport in both `vi` and `en` (14
-tests). For every audited surface — shell/nav, Main, Stay, Onboarding
+deterministic heavy fixtures (50 rooms total: 49 across floors 1-8 plus
+one floorless room, long Vietnamese guest names including the unbroken
+token, long room-type/rate-plan names, 38 charge + 12 payment folio
+lines, 60 calendar bookings (50 rendered rows under the app's 50-row
+register cap), 25 accounts, 50 audit rows, long print/stay/book/manage
+select options), and runs at a 1200px viewport in both `vi` and `en`
+(14 tests). For every audited surface — shell/nav, Main, Stay, Onboarding
 (targeted unconfigured `GetHotelConfig` mock with consulted/no-redirect
 assertions), Rooms, Book, Folio, Admin, Manage, Bookings — plus Print,
 it asserts:
@@ -202,7 +202,8 @@ it asserts:
   controls at least 44×44 with 0 adjacent-target overlaps;
 - usable page-level vertical scroll (scroll to bottom works) with no
   nested scroll trap;
-- CLS below 0.1 and no long task over 200 ms.
+- CLS below 0.1, no long task over 200 ms, and max long task within
+  1.2× the recorded per-screen/locale master baseline (`measurements.json`).
 
 The guard is backed by the product spec
 `docs/product/desk-ui-heavy-data-robustness.md` and the test
