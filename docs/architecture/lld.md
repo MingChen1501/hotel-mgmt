@@ -11202,7 +11202,7 @@ Before this change (at the spec head commit `29fd9a0`, pre-change):
   body (`BR-60`, #630).
 - **No desk surface sends `features`.** The manage screen posts only
   the fields the manager filled and never `features`
-  (`app/src/views/ManageView.vue:1092` <!-- pin: features -->; the
+  (`app/src/views/ManageView.vue:1113` <!-- pin: features -->; the
   product spec records the same at
   `docs/product/rooms-rates-management.md:126` <!-- pin: features -->),
   so the new refusal cannot refuse a desk action.
@@ -11596,40 +11596,43 @@ confirmed unchanged; the implementation PR must keep them unchanged:
 
 ### 43.1 Onboarding setup-header route branch (happy path)
 
-As-built at the spec head (pre-change): the signed-in shell renders one
-shared top bar for every route — `<nav data-testid="shell-nav">`
-(decided from `NAV_ITEMS`) with brand, the nine tab links, the locale
-pill, and the account disclosure
-(`app/src/App.vue:127` <!-- pin: shell-nav -->), then the `RouterView`
-content column (`app/src/App.vue:228` <!-- pin: RouterView -->). On
-`/onboarding` that shows the nine-tab bar; the owner board draws the
-slim setup header with the `Thiết lập khách sạn` label and no tabs
+As-built after #830 (the spec-head pre-change baseline is in git
+history): the signed-in shell renders one shared top bar — either the
+nine-tab nav or the route-scoped setup header — with the locale pill and
+account disclosure, then the `RouterView` content column. The route
+branch is on `route.name === 'onboarding'` (`app/src/App.vue:134` <!-- pin: route.name === 'onboarding' -->), the shared `shell-nav`
+component carries `data-testid="shell-nav"` off onboarding
+(`app/src/App.vue:135` <!-- pin: shell-nav -->) and the setup label
+`data-testid="shell-setup-header-label"` with `desk.shell.setup_header`
+on `/onboarding` (`app/src/App.vue:142` <!-- pin: shell-setup-header-label -->), and the `RouterView` content
+column stays at `app/src/App.vue:245` <!-- pin: RouterView -->. On
+`/onboarding` no `shell-nav` or tab row renders; the owner board draws
+the slim setup header with the `Thiết lập khách sạn` label and no tabs
 (`docs/design/Onboarding.dc.html:3`, decoded board body line; the
 extractor reads no tab bar on this board). The wizard launch already
-recognises the route (`app/src/App.vue:348` <!-- pin: onboarding -->).
+recognises the route (`app/src/App.vue:365` <!-- pin: onboarding -->).
 
-The change adds one route-scoped template branch: when
-`route.name === 'onboarding'` the signed-in shell renders the slim setup
-header bar — `60px` teal `#0F4C47`, `padding: 0 24px`, `18px/700` label
-`Thiết lập khách sạn` / `Hotel setup` from the new catalogue key
+The route-scoped template branch renders the slim setup header bar —
+`60px` teal `#0F4C47`, `padding: 0 24px`, `18px/700` label
+`Thiết lập khách sạn` / `Hotel setup` from the catalogue key
 `desk.shell.setup_header` — and no `shell-nav` or tab row; the
 app-required locale pill and account disclosure stay at the right end of
 that bar so the signed-in owner can switch locale and sign out. Every
 other signed-in route keeps the nine-tab bar and the D-29 narrow-band
 spacing rule
-(`app/src/App.vue:2742-2751` <!-- pin: max-width: 1279px -->). The
+(`app/src/App.vue:2765-2774` <!-- pin: max-width: 1279px -->). The
 wizard document title, `560px` centered column, steps 1–4, progress
 formatting, validation, persistence, and step-1 copy are unchanged.
 
 ```mermaid
 flowchart TD
-    A[Signed-in route renders in the shell  app/src/App.vue:125-229] --> B{Route name is onboarding?}
-    B -->|no: every other signed-in route| C[Shared nine-tab bar: brand, tabs, locale pill, account disclosure  app/src/App.vue:127-223]
-    B -->|yes: /onboarding| D[Slim setup header: 60px teal #0F4C47, padding 0 24px, 18px/700 desk.shell.setup_header label  app/src/App.vue:534-546]
+    A[Signed-in route renders in the shell  app/src/App.vue:125-247] --> B{Route name is onboarding?}
+    B -->|no: every other signed-in route| C[Shared nine-tab bar: brand, tabs, locale pill, account disclosure  app/src/App.vue:133-161]
+    B -->|yes: /onboarding| D[Slim setup header: 60px teal #0F4C47, padding 0 24px, 18px/700 desk.shell.setup_header label  app/src/App.vue:551-563]
     D --> E[No shell-nav or tab row renders on /onboarding]
-    C --> F[Locale pill and account disclosure stay available at the right  app/src/App.vue:151-222]
+    C --> F[Locale pill and account disclosure stay available at the right  app/src/App.vue:168-239]
     E --> F
-    F --> G[RouterView renders the route view unchanged  app/src/App.vue:228]
+    F --> G[RouterView renders the route view unchanged  app/src/App.vue:245]
     G --> H[Onboarding wizard: 560px column, steps 1-4, validation, persistence unchanged  app/src/views/OnboardingView.vue:17]
 ```
 
@@ -11638,81 +11641,86 @@ Edge trace (every edge cites code):
 - A–B: the signed-in template branch is the `v-else` block
   (`app/src/App.vue:125` <!-- pin: v-else -->); the route name is the
   existing `useRoute()` value used by the nav and wizard launch
-  (`app/src/App.vue:348` <!-- pin: onboarding -->).
+  (`app/src/App.vue:365` <!-- pin: onboarding -->).
 - B–C: every non-onboarding route keeps the shared nav template
-  (`app/src/App.vue:127` <!-- pin: shell-nav -->) with the unchanged
+  (`app/src/App.vue:135` <!-- pin: shell-nav -->) with the unchanged
   nine-tab `NAV_ITEMS`
-  (`app/src/App.vue:266-276` <!-- pin: NAV_ITEMS -->) and the D-29
+  (`app/src/App.vue:283-293` <!-- pin: NAV_ITEMS -->) and the D-29
   narrow-band spacing rule
-  (`app/src/App.vue:2742-2751` <!-- pin: max-width: 1279px -->).
+  (`app/src/App.vue:2765-2774` <!-- pin: max-width: 1279px -->).
 - B–D/E: the setup header reuses the shared teal bar values
-  (`app/src/App.vue:534-546` <!-- pin: #shell .shell-nav -->), with the
+  (`app/src/App.vue:551-563` <!-- pin: #shell .shell-nav -->), with the
   `#0F4C47` background
-  (`app/src/App.vue:539` <!-- pin: #0F4C47 -->), the `padding: 0 24px`
-  (`app/src/App.vue:542` <!-- pin: padding: 0 24px -->), and the
+  (`app/src/App.vue:556` <!-- pin: #0F4C47 -->), the `padding: 0 24px`
+  (`app/src/App.vue:559` <!-- pin: padding: 0 24px -->), and the
   `height: 60px`
-  (`app/src/App.vue:543` <!-- pin: height: 60px -->). The branch
+  (`app/src/App.vue:560` <!-- pin: height: 60px -->). The branch
   replaces the nav element on `/onboarding` with the setup label from
   `desk.shell.setup_header`; the `shell-nav` element does not render, so
   the design-facts and DOM-diff consumers see the tab-less shape the
   contract already defines for Onboarding. The board's slim setup
   header is `docs/design/Onboarding.dc.html:3`.
 - D–F / C–F: the locale pill `data-testid="locale-switcher"`
-  (`app/src/App.vue:153` <!-- pin: locale-switcher -->) and the account
+  (`app/src/App.vue:170` <!-- pin: locale-switcher -->) and the account
   disclosure (`.shell-session` at
-  `app/src/App.vue:188` <!-- pin: shell-session -->, trigger at
-  `app/src/App.vue:200` <!-- pin: shell-session-trigger -->, sign-out
-  handler at `app/src/App.vue:219` <!-- pin: onSignOut -->) render on
+  `app/src/App.vue:205` <!-- pin: shell-session -->, trigger at
+  `app/src/App.vue:211` <!-- pin: shell-session-trigger -->, sign-out
+  handler at `app/src/App.vue:236` <!-- pin: onSignOut -->) render on
   both header branches; no control, state, or behaviour is added.
 - F–G–H: the content column renders `RouterView`
-  (`app/src/App.vue:228` <!-- pin: RouterView -->); the wizard root is
+  (`app/src/App.vue:245` <!-- pin: RouterView -->); the wizard root is
   the existing `onboarding-view`
   (`app/src/views/OnboardingView.vue:17` <!-- pin: onboarding-view -->),
   with the `560px` column rule at
-  `app/src/App.vue:1836` <!-- pin: onboarding-view -->. Steps 2–4 and
+  `app/src/App.vue:1850` <!-- pin: onboarding-view -->. Steps 2–4 and
   all wizard flows stay as specified in section 13.4.
 
 ### 43.2 Admin curated three-row configuration summary (happy path)
 
-As-built at the spec head (pre-change): the configuration card renders
-the version row, a check-in row only when the entry is found, a
-check-out row only when the entry is found, and then one row per
-remaining live config entry under its raw key
-(`app/src/views/AdminView.vue:234` <!-- pin: admin-config-version -->,
-`app/src/views/AdminView.vue:240` <!-- pin: checkinEntry -->,
-`app/src/views/AdminView.vue:246` <!-- pin: checkoutEntry -->,
-`app/src/views/AdminView.vue:252` <!-- pin: otherConfigEntries -->).
+As-built after #830: the configuration card renders only the board's
+curated three-row summary in board order — Config version, Check-in
+time, and Check-out time — inside `data-testid="admin-config-list"`
+(`app/src/views/AdminView.vue:230` <!-- pin: admin-config-list -->).
 The rows come from the existing `GetHotelConfig` read
-(`app/src/views/AdminView.vue:586` <!-- pin: /v1/admin/GetHotelConfig -->),
+(`app/src/views/AdminView.vue:577` <!-- pin: /v1/admin/GetHotelConfig -->),
 which stores `schemaVersion` and the formatted values map
-(`app/src/views/AdminView.vue:589` <!-- pin: configSchemaVersion -->,
-`app/src/views/AdminView.vue:590` <!-- pin: configEntries -->); the
+(`app/src/views/AdminView.vue:580` <!-- pin: configSchemaVersion -->,
+`app/src/views/AdminView.vue:581` <!-- pin: configEntries -->); the
 check-in/check-out entries are looked up from that map
-(`app/src/views/AdminView.vue:503` <!-- pin: checkinEntry -->,
-`app/src/views/AdminView.vue:506` <!-- pin: checkoutEntry -->) and the
-rest come from `otherConfigEntries`
-(`app/src/views/AdminView.vue:509` <!-- pin: otherConfigEntries -->).
+(`app/src/views/AdminView.vue:497` <!-- pin: checkinEntry -->,
+`app/src/views/AdminView.vue:500` <!-- pin: checkoutEntry -->). The
+version row carries `admin-config-version`
+(`app/src/views/AdminView.vue:234` <!-- pin: admin-config-version -->),
+the check-in row `admin-config-checkin`
+(`app/src/views/AdminView.vue:240` <!-- pin: admin-config-checkin -->),
+and the check-out row `admin-config-checkout`
+(`app/src/views/AdminView.vue:246` <!-- pin: admin-config-checkout -->).
 
-The change restores the board's curated summary and nothing else: the
-three rows render in board order — Config version (`schemaVersion`),
+The three rows render in board order — Config version (`schemaVersion`),
 Check-in time (`standardCheckinTime`), Check-out time
 (`standardCheckoutTime`) — through the existing
 `desk.admin.config_version_label`, `desk.admin.config_checkin_label`,
-and `desk.admin.config_checkout_label` keys, with no new key. A missing
-time value renders the plain missing placeholder `—` (never a raw key or
-an invented time). The raw-key loop and `otherConfigEntries` are
-removed, so no other live config entry and no raw camelCase key or JSON
-value renders in the card. The card heading, users/create/audit cards,
-role gate, loading/error states, and config reads/writes are unchanged.
+and `desk.admin.config_checkout_label` keys, with no new key
+(`app/src/views/AdminView.vue:237` <!-- pin: config_version_label -->,
+`app/src/views/AdminView.vue:243` <!-- pin: config_checkin_label -->,
+`app/src/views/AdminView.vue:249` <!-- pin: config_checkout_label -->).
+A missing time value renders the plain missing placeholder `—` via the
+optional lookup display (never a raw key or an invented time). No other
+live config entry and no raw camelCase key or JSON value renders in the
+card; the former raw-key loop (`otherConfigEntries`) is gone (the
+existing empty-config line stays as the flow state). The card heading
+(`app/src/views/AdminView.vue:210` <!-- pin: config_heading -->), the
+users/create/audit cards, role gate, loading/error states, and config
+reads/writes are unchanged.
 
 ```mermaid
 flowchart TD
-    A[Admin signed in as owner or manager] --> B[refreshConfig posts GetHotelConfig with an empty body  app/src/views/AdminView.vue:583-588]
-    B -->|200 schemaVersion + values| C[Store schemaVersion and format the values map  app/src/views/AdminView.vue:589-593]
-    C --> D[Config card renders only the curated three rows in board order  app/src/views/AdminView.vue:228-264]
-    D --> E1[Config version: schemaVersion via desk.admin.config_version_label  app/src/views/AdminView.vue:234-237]
-    D --> E2[Check-in time: standardCheckinTime via desk.admin.config_checkin_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:240-243]
-    D --> E3[Check-out time: standardCheckoutTime via desk.admin.config_checkout_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:246-249]
+    A[Admin signed in as owner or manager] --> B[refreshConfig posts GetHotelConfig with an empty body  app/src/views/AdminView.vue:574-593]
+    B -->|200 schemaVersion + values| C[Store schemaVersion and format the values map  app/src/views/AdminView.vue:580-584]
+    C --> D[Config card renders only the curated three rows in board order  app/src/views/AdminView.vue:228-259]
+    D --> E1[Config version: schemaVersion via desk.admin.config_version_label  app/src/views/AdminView.vue:234-238]
+    D --> E2[Check-in time: standardCheckinTime via desk.admin.config_checkin_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:240-244]
+    D --> E3[Check-out time: standardCheckoutTime via desk.admin.config_checkout_label, or plain missing placeholder when absent  app/src/views/AdminView.vue:246-250]
     E1 --> F[No other live config entry, raw camelCase key, or JSON value renders; other cards unchanged]
     E2 --> F
     E3 --> F
@@ -11721,39 +11729,37 @@ flowchart TD
 Edge trace (every edge cites code):
 
 - A–B: `refreshConfig`
-  (`app/src/views/AdminView.vue:583` <!-- pin: refreshConfig -->) posts
+  (`app/src/views/AdminView.vue:574` <!-- pin: refreshConfig -->) posts
   the existing `GetHotelConfig` read
-  (`app/src/views/AdminView.vue:586` <!-- pin: /v1/admin/GetHotelConfig -->)
+  (`app/src/views/AdminView.vue:577` <!-- pin: /v1/admin/GetHotelConfig -->)
   with an empty body; the role gate and session path are unchanged.
 - B–C: a successful read stores `schemaVersion`
-  (`app/src/views/AdminView.vue:589` <!-- pin: configSchemaVersion -->)
+  (`app/src/views/AdminView.vue:580` <!-- pin: configSchemaVersion -->)
   and maps the `values` entries
-  (`app/src/views/AdminView.vue:590` <!-- pin: configEntries -->); no new
+  (`app/src/views/AdminView.vue:581` <!-- pin: configEntries -->); no new
   field, call, or write is added.
 - C–D: the config list container is `data-testid="admin-config-list"`
   (`app/src/views/AdminView.vue:230` <!-- pin: admin-config-list -->);
-  the target keeps only the three curated rows inside it.
-- D–E1/E2/E3: the existing version row hook
+  the implementation keeps only the three curated rows inside it.
+- D–E1/E2/E3: the version row hook
   (`app/src/views/AdminView.vue:234` <!-- pin: admin-config-version -->)
   and label call
   (`app/src/views/AdminView.vue:237` <!-- pin: config_version_label -->),
   the check-in lookup
-  (`app/src/views/AdminView.vue:503` <!-- pin: checkinEntry -->) and
+  (`app/src/views/AdminView.vue:497` <!-- pin: checkinEntry -->) and
   label call
   (`app/src/views/AdminView.vue:243` <!-- pin: config_checkin_label -->),
   and the check-out lookup
-  (`app/src/views/AdminView.vue:506` <!-- pin: checkoutEntry -->) and
+  (`app/src/views/AdminView.vue:500` <!-- pin: checkoutEntry -->) and
   label call
   (`app/src/views/AdminView.vue:249` <!-- pin: config_checkout_label -->)
-  carry the three rows. The target renders all three rows in board order
+  carry the three rows. The card renders all three rows in board order
   and substitutes the plain missing placeholder `—` when a time is
   absent rather than omitting the row or rendering a raw key.
-- D–F: the raw-key loop over `otherConfigEntries`
-  (`app/src/views/AdminView.vue:252` <!-- pin: otherConfigEntries -->)
-  and its support computed
-  (`app/src/views/AdminView.vue:509` <!-- pin: otherConfigEntries -->)
-  are removed, so no other config entry, raw camelCase key, or JSON
-  value renders. The card heading
+- D–F: the former raw-key loop over `otherConfigEntries` has been
+  removed, so no other config entry, raw camelCase key, or JSON value
+  renders (the card template shows only the three curated rows and the
+  existing empty-config flow line). The card heading
   (`app/src/views/AdminView.vue:210` <!-- pin: config_heading -->), the
   users/create/audit cards, role gate, and loading/error states stay
   unchanged.
@@ -11764,7 +11770,7 @@ Edge trace (every edge cites code):
 flowchart TD
     F1[Onboarding: signed-out visitor on any route] --> G1[Existing sign-in gate renders unchanged; no setup header or tab row before sign-in  app/src/App.vue:30]
     F2[Any screen: a read fails or an action is refused] --> G2[Existing plain-word loading, empty, error, or refusal state renders; retry path unchanged; no write queued]
-    F3[Admin: GetHotelConfig fails or session expires] --> G3[401 or signed-out session expires to the gate; other failures keep admin-config-error with the existing plain sentence  app/src/views/AdminView.vue:217, :596, :600]
+    F3[Admin: GetHotelConfig fails or session expires] --> G3[401 or signed-out session expires to the gate; other failures keep admin-config-error with the existing plain sentence  app/src/views/AdminView.vue:217, :587, :591]
     F4[Admin: GetHotelConfig returns no check-in or check-out time] --> G4[Curated row stays in board order and shows the plain missing placeholder —; no raw key or JSON value]
     R1[Rollback: revert the single implementation PR] --> R2[Shared nine-tab nav returns on /onboarding; previous Manage, Main, Rooms, Stay, and Admin markup and copy return]
     R2 --> R3[Updated catalogue keys, tests, design-facts/DOM-diff pins, #563 record, and 1200px evidence revert together]
@@ -11790,10 +11796,10 @@ Edge trace (every edge cites code):
   `data-testid="admin-config-error"`
   (`app/src/views/AdminView.vue:217` <!-- pin: admin-config-error -->);
   the signed-out branch tests `isSignedOut`
-  (`app/src/views/AdminView.vue:596` <!-- pin: isSignedOut -->) and
+  (`app/src/views/AdminView.vue:587` <!-- pin: isSignedOut -->) and
   expires to the gate; other failures set `configError` from
   `errorMessage()`
-  (`app/src/views/AdminView.vue:600` <!-- pin: errorMessage -->). The
+  (`app/src/views/AdminView.vue:591` <!-- pin: errorMessage -->). The
   target curated rows never invent a value or render a raw key on
   failure.
 - F4–G4: an absent check-in or check-out time renders the plain missing
