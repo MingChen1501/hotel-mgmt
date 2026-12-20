@@ -1603,3 +1603,76 @@ direction.
 
 <!-- ao-role: architect -->
 Role: architect · AO session hotel-mgmt-1327
+
+## 34. Desk UI 100% board parity (Refs #830) — presentation only
+
+Owner directive D-48 (2026-12-20, issue #830) requires 100% parity
+between the desk UI and the owner-supplied design boards after the
+refreshed #563 audit at master `1195b9b`, closing the eight app-vs-board
+gaps that were not owner-requested or decided: G-MG-1 (Manage numbered
+`h2` section headings), G-MN-1 (Main separate `Chờ kiểm tra` card),
+G-MN-2 (Main headerless two-cell stay rows), G-MN-3 (Main board copy
+`Làm mới` / `Phòng ngừng sử dụng`), G-OB-1 (Onboarding slim setup header
+`Thiết lập khách sạn`), G-RM-1 (Rooms bare chip labels), G-ST-2 (Stay
+conditional check-in status paragraph), and G-AD-2 (Admin curated
+three-row config summary). Tier T2 (reader-visible UI/copy/layout parity
+only; no new subsystem, boundary, contract, schema, lifecycle, token, or
+print change — hence no new ADR). The decision supersedes the #563
+accepted-divergence dispositions recorded for those eight gaps only;
+every other recorded decision and app-required extra stands (G-ST-1
+reviewer role select #567, G-BK-1 DatePicker #581, G-SH-4/D-29 nav
+spacing, G-BM-1/D-28 booking decisions, G-SH-5 read-only designs, the
+sign-in gate and account disclosure, offline banner, app-only
+Manage/Bookings tabs, DailySheet line, Move room card, the app-only
+five-lane room board and Main room-map, unknown-floor group, wizard
+steps 2–4, and the recorded flow states). The owner files under
+`docs/design/*` stay read-only and byte-identical.
+
+No new subsystem, no boundary change, no contract change:
+
+- **Presentation only.** Templates, styles, catalogue strings,
+  component/unit/browser tests, design-facts/DOM-diff assertions and
+  allowlist entries, and the #563 living record/evidence change. Every
+  operation, route, request and response field, status set, refusal
+  condition, state transition, event, audit row, idempotency key,
+  persistence path, and print output stays exactly as today.
+- **One route-scoped presentation branch.** The onboarding setup header
+  is a template branch inside the existing signed-in shell on the
+  existing `/onboarding` route — no route, nav tab, guard, component
+  family, or token is added or removed. Onboarding stays the tab-less
+  screen; other routes keep the nine-tab shell and the D-29
+  narrow-band rule.
+- **Read-only Admin summary.** The configuration card keeps reading the
+  same `GetHotelConfig` answer and writes nothing; it renders only the
+  board's curated three rows (Config version, Check-in time, Check-out
+  time) with `—` for an absent time and drops the raw key/value rows.
+- **No service, schema, or technical-contract change.** No file under
+  `services/` or `contracts/` changes; `docs/technical/api-spec.md`,
+  `docs/technical/schema.md`, and
+  `docs/technical/desk-ui-fact-schema.md` (schemaVersion 1) are
+  untouched; no migration, stored value, lifecycle state, or token
+  moves.
+
+The build-ready decomposition, the two per-flow implementation diagrams
+(Onboarding setup-header route branch and Admin config summary, happy
+path plus failure/rollback path), the explicit no-change boundary, the
+supersede pointers, and the verification plan live in
+`docs/architecture/lld.md`
+[section 43](lld.md#43-desk-ui-100-board-parity-refs-830);
+product scope, UI contract delta, catalogue table, and guard/evidence
+requirements are `docs/product/desk-ui-design-rollout.md` [section 6.23](../product/desk-ui-design-rollout.md);
+done-conditions are `AC-PAR-1`..`AC-PAR-10` in
+`docs/product/acceptance-criteria.md` [section 36](../product/acceptance-criteria.md);
+FR/NFR wording is `FR-PAR-1`..`FR-PAR-10` in
+`docs/requirements/mvp-requirements.md` [section 44](../requirements/mvp-requirements.md);
+the decision is D-48 in `docs/project/decision-log.md`; guard mapping
+and the DOM-diff allowlist are the `qa-lead` handoff.
+
+Rollback: revert the single implementation PR; the previous markup and
+copy return together with the catalogue keys, tests, design-facts/
+DOM-diff pins, audit record, and evidence images. No schema, stored
+data, migration, API compatibility surface, or print output exists to
+undo.
+
+<!-- ao-role: architect -->
+Role: architect · AO session hotel-mgmt-1427
