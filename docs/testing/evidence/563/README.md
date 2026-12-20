@@ -125,30 +125,73 @@ do not drift.
   behind the reference disclosure. The pair also shows the current shell (the
   #564 account disclosure), so the pre-fix image's older shell is superseded
   too.
+- **2026-12-20 refresh against master `1195b9b`.** All seven VI
+  side-by-sides (`side-by-side-*-vi.png`), the shell/nav pair, the sign-in
+  gate, and the two app-only screens (`manage-vi.png`, `bookings-vi.png`)
+  were re-captured from the built `app/dist` of master `1195b9b` at a
+  1200px viewport in the app `vi` locale (Chromium, Playwright 1.64.1).
+  The design halves are the unchanged owner board files rendered at 1200px
+  from `docs/design/*.dc.html` (board sha256 table unchanged); the new
+  `RoomsRates.dc.md` board is an approved markdown board with no `.dc.html`
+  canvas, and Bookings has no owner board, so those two are 1200px app-only
+  captures. Two isolated compose labs, each guard-checked and torn down
+  after: `hotel-lab-1420` (proxy host port 8142) with the deployment set
+  applied from a temporary lab-only copy of `hotel.example.json` (`Lab 1420
+  Hotel`, `LAB1420-001`) and example data seeded through the public contract
+  (room types `Standard Double`, `Deluxe`, `Suite`; rooms `101`/`102`/`201`/
+  `202`/`203`/`301`/`302`; rate plan `Giá chuẩn` priced for `2026-12-18` to
+  `2026-12-28` with one Deluxe gap on `24/12`; guests `Nguyễn Văn An`, `Lê
+  Minh`, `Phạm Quốc Bảo`, `Trần Thu Hà`; `Lê Minh` in house in `P.202` with
+  a `3.600.000 đ` charge and `1.800.000 đ` cash payment; `Phạm Quốc Bảo`
+  checked out today with its room released dirty; one lab manager account),
+  and `hotel-lab-1420-onb` (proxy host port 8143) with only the boot seed
+  so the first-run wizard renders on the placeholder hotel. Reporting is
+  wired to the domain-event outbox on live stacks (#826): the Main capture
+  shows the real DailySheet counts and non-zero `asOf` instead of the old
+  no-report-time sentence. `app-signin-gate-vi.png` was re-captured in the
+  same refresh and is byte-identical to the #571 image. The `side-by-side-
+  Book-en.png` / `side-by-side-Folio-en.png` / `book-datepicker-*.png`
+  files remain the earlier EN locale-pair evidence from #581/#582 (not part
+  of this VI refresh).
 
 ## Images
 
 | Screen | File | Size | Shows |
 |---|---|---|---|
-| Shell/nav | [side-by-side-shell-nav-vi.png](side-by-side-shell-nav-vi.png) | 2420×111 | 60px board header vs the restored 60px single-row app header; nav labels and order; compact `VI \| EN` pill; `G-SH-1`, `G-SH-2` fixed |
-| Sign-in gate | [app-signin-gate-vi.png](app-signin-gate-vi.png) | 1200×1000 | App-only gate state; refreshed for `G-SH-3` (#571) — the locale pill now reads dark ink on the pale gate |
-| Main | [side-by-side-Main-vi.png](side-by-side-Main-vi.png) | 2420×3394 | Desk cards and daily-sheet line; `G-MN-1`…`G-MN-4` |
-| Stay | [side-by-side-Stay-vi.png](side-by-side-Stay-vi.png) | 2420×1016 | Two-panel check-in/check-out; refreshed for `G-ST-1` (#567) — the reviewer field is now a catalogue-labelled role select (`Quản lý` / `Chủ` / `Lễ tân`) instead of free text; the resting render is unchanged by #586 (flow-state change only — the arrival pick now loads the picker, so the #586 before/after pairs live in [`../586/README.md`](../586/README.md)); `G-ST-1`, `G-ST-2` |
-| Onboarding | [side-by-side-Onboarding-vi.png](side-by-side-Onboarding-vi.png) | 2420×1016 | Setup wizard vs the board's setup panel; `G-OB-1` |
-| Rooms | [side-by-side-Rooms-vi.png](side-by-side-Rooms-vi.png) | 2420×1016 | Room map, chips, and unassigned group; `G-RM-1`, `G-RM-2` |
-| Book | [side-by-side-Book-vi.png](side-by-side-Book-vi.png) | 2420×1016 | Booking form and quote rows, VI board vs the live app under an `en-US` browser; refreshed for `G-BK-1` (#581) — the arrival/departure fields are app-localized PrimeVue DatePickers and read the desk `dd/mm/yyyy` form (`08/12/2026` / `10/12/2026`) with the calendar affordance; quote rows keep the `G-BK-2` `dd/mm/yyyy` dates and VND `đ` amounts; `G-BK-1`, `G-BK-2`, `G-BK-3` |
-| Book (EN) | [side-by-side-Book-en.png](side-by-side-Book-en.png) | 2420×1016 | Same pair in the app `EN` locale under a `vi-VN` browser; refreshed for #581 — the pickers read `mm/dd/yyyy` (`12/08/2026` / `12/10/2026`), proving the app locale owns the field format, not the browser |
-| Book picker (VI) | [book-datepicker-vi.png](book-datepicker-vi.png) | 1200×1016 | Opened arrival calendar in the app `VI` locale under an `en-US` browser — `Tháng 12 2026` with `T2`…`CN` weekday heads (#581) |
-| Book picker (EN) | [book-datepicker-en.png](book-datepicker-en.png) | 1200×1016 | Opened arrival calendar in the app `EN` locale under a `vi-VN` browser — `December 2026` with `S`…`S` weekday heads (#581) |
-| Folio | [side-by-side-Folio-vi.png](side-by-side-Folio-vi.png) | 2420×1016 | Folio lines, amounts, balance, and the open folio's guest/room in the charges-card title; refreshed for #582 — the open step leads with the in-house stay select (`Lê Minh · P.201`) and keeps the stay-ID field as the manual fallback; lines and balance keep the `G-FO-2` `đ` shape; `G-FO-1` |
-| Folio (EN) | [side-by-side-Folio-en.png](side-by-side-Folio-en.png) | 2420×1016 | Same pair in the app `EN` locale under the same local-read technique; refreshed for #582 — the select reads `In-house stay` with `Lê Minh · Room 201`, and the `Stay ID` field stays below as the manual fallback |
-| Admin | [side-by-side-Admin-vi.png](side-by-side-Admin-vi.png) | 2420×1491 | User, config, and audit cards; refreshed for `G-AD-1` (#569) — audit rows read catalogue VI summaries and short desk times (`09:12`, `Hôm qua`, `dd/mm/yyyy`) instead of dotted event names and ISO timestamps, with the raw values behind the reference disclosure; `G-AD-1`, `G-AD-2` |
+| Shell/nav | [side-by-side-shell-nav-vi.png](side-by-side-shell-nav-vi.png) | 2420×60 | Design's 60px single row with seven tabs vs the current nine-tab app row (`Quản lý` after `Rooms`, `Sổ đặt phòng` after `Book`), compact `VI \| EN` pill, account disclosure, brand truncated to `Lab 1…` at 1200px under D-29; `G-SH-1`…`G-SH-5` |
+| Sign-in gate | [app-signin-gate-vi.png](app-signin-gate-vi.png) | 1200×1000 | App-only gate state; `G-SH-3` fixed (#571), re-captured 2026-12-20 unchanged |
+| Main | [side-by-side-Main-vi.png](side-by-side-Main-vi.png) | 2420×3787 | Desk cards, room board, room map, and the live DailySheet line (`2 khách đến, 1 khách đang ở, 1 khách đi, 1 số dư chưa thanh toán (tính đến …)`) with reporting wired by #826; `G-MN-1`…`G-MN-4` |
+| Stay | [side-by-side-Stay-vi.png](side-by-side-Stay-vi.png) | 2420×1032 | Two-panel check-in/check-out plus the additive `Chuyển phòng` / `Move room` card (#647, D-27); reviewer role select `G-ST-1`, blank status strip `G-ST-2`; current nine-tab shell |
+| Onboarding | [side-by-side-Onboarding-vi.png](side-by-side-Onboarding-vi.png) | 2420×1032 | Step-1 setup wizard on the unconfigured lab vs the board's setup panel, inside the current nine-tab shell; `G-OB-1` |
+| Rooms | [side-by-side-Rooms-vi.png](side-by-side-Rooms-vi.png) | 2420×1032 | Room map, five status chips, floor groups, floorless group; `G-RM-1`, `G-RM-2` |
+| Book | [side-by-side-Book-vi.png](side-by-side-Book-vi.png) | 2420×1032 | Booking form with guest found and a two-night quote; app-localized PrimeVue DatePickers (`22/12/2026` / `24/12/2026`), VND quote rows, guest status line, current nine-tab shell; `G-BK-1`, `G-BK-2`, `G-BK-3` |
+| Book (EN) | [side-by-side-Book-en.png](side-by-side-Book-en.png) | 2420×1016 | Earlier #581 EN locale-pair evidence (not part of the 2026-12-20 VI refresh): pickers read `mm/dd/yyyy` under a `vi-VN` browser |
+| Book picker (VI) | [book-datepicker-vi.png](book-datepicker-vi.png) | 1200×1016 | Earlier #581 opened arrival calendar in VI under an `en-US` browser — `Tháng 12 2026`, `T2`…`CN` |
+| Book picker (EN) | [book-datepicker-en.png](book-datepicker-en.png) | 1200×1016 | Earlier #581 opened arrival calendar in EN under a `vi-VN` browser — `December 2026`, `S`…`S` |
+| Folio | [side-by-side-Folio-vi.png](side-by-side-Folio-vi.png) | 2420×1032 | Folio opened from the list-backed in-house stay select (`Lê Minh · P.202`), charges title `Khoản phí · Lê Minh · P.202`, `3.600.000 đ` charges / `1.800.000 đ` payment / `1.800.000 đ` balance; `G-FO-1`, `G-FO-2` |
+| Folio (EN) | [side-by-side-Folio-en.png](side-by-side-Folio-en.png) | 2420×1016 | Earlier #582 EN locale-pair evidence (not part of the 2026-12-20 VI refresh): list-backed stay select in EN |
+| Admin | [side-by-side-Admin-vi.png](side-by-side-Admin-vi.png) | 2420×1440 | Users, create form, live config rows, and catalogue-worded audit rows with short desk times from the lab seed; `G-AD-1`, `G-AD-2` |
+| Manage | [manage-vi.png](manage-vi.png) | 1200×2193 | App-only 1200px VI capture of the approved team-owned `RoomsRates.dc.md` screen (`/app/manage`): three stacked card groups, floor grouping with floorless room, nightly grid with stored prices and one `chưa có giá` cell; `G-MG-1` |
+| Bookings | [bookings-vi.png](bookings-vi.png) | 1200×1032 | App-only 1200px VI capture of the read-only booking register (`/app/bookings`, D-28 / #648): range filter, three booking rows, selected row read-back detail; no owner design board exists |
 
 ## Living record
 
 - The audit comment stays the authoritative UI-vs-design record: when a desk
   screen changes, refresh its image here and append a dated line to the
   record's change log in the same change.
+- The current shell carries nine tabs: the seven owner boards' tabs plus
+  the app-only `Quản lý` / `Manage` (`RoomsRates.dc.md`, #590 O-1 / D-23)
+  and `Sổ đặt phòng` / `Bookings` (#648, D-28). At the 1200px band the
+  two extra tabs (nine tabs total, one extra tab row over the board's
+  seven) are paid for by the D-29 narrow-width spacing rule
+  (gap 4px, side padding 12px, brand still the only shrinkable item): that
+  is a recorded divergence, not a new board value.
+- Two screens are app-only and have no owner `.dc.html` canvas: Manage is
+  governed by the owner-approved team-owned markdown board
+  `docs/design/RoomsRates.dc.md` (D-22/D-23), and Bookings has no board
+  (D-28, owner-reviewed against the shared shell/card/row/chip/picker
+  patterns). Their evidence images are 1200px app-only captures; if the
+  owner later supplies a `.dc.html` board, pair them like the seven boards.
 - `docs/design/*.dc.html` is owner-supplied and read-only; deliberate
   divergences are recorded in the audit comment with their decision link.
   #581 is one such divergence: the Book board draws the two date fields as
@@ -165,5 +208,5 @@ relaxation of the "audit issues carry no product code" rule in a
 [comment on #563](https://github.com/MingChen1501/hotel-mgmt/issues/563#issuecomment-6723063195);
 the audit comment's change log carries the matching dated row.
 
-<!-- ao-role: dev-takeover -->
-Role: dev-takeover · AO session hotel-mgmt-843
+<!-- ao-role: dev -->
+Role: dev · AO session hotel-mgmt-1422
