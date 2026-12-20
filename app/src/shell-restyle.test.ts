@@ -325,6 +325,34 @@ describe('R1 shell/nav render contract (Refs #518)', () => {
     }
   });
 
+  it('renders the onboarding setup header instead of the nine-tab nav', async () => {
+    // Refs #830/D-48 (G-OB-1): /onboarding renders the slim setup
+    // header with the catalogue label, no tabs, and the app-required
+    // locale pill plus account disclosure at the right; every other
+    // route keeps the nine-tab shell.
+    vi.stubGlobal('fetch', configuredFetch());
+    try {
+      const pinia = createPinia();
+      setActivePinia(pinia);
+      useSessionStore().signIn('tok-1', 'Ada Owner', 'owner');
+      await router.replace('/onboarding');
+      const wrapper = mount(ShellApp, {
+        global: { plugins: [pinia, router] },
+      });
+      await router.isReady();
+      expect(wrapper.find('[data-testid="shell-nav"]').exists()).toBe(false);
+      expect(wrapper.findAll('[data-testid^="shell-nav-"]')).toHaveLength(0);
+      const header = wrapper.find('[data-testid="shell-setup-header"]');
+      expect(header.exists()).toBe(true);
+      expect(header.find('[data-testid="shell-setup-header-label"]').text()).toBe('Hotel setup');
+      expect(header.find('[data-testid="locale-switcher"]').exists()).toBe(true);
+      expect(header.find('[data-testid="shell-session-trigger"]').exists()).toBe(true);
+      expect(header.attributes('style') ?? '').not.toContain('flex-wrap: wrap');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('keeps the sign-in gate with no nav for signed-out visitors', async () => {
     vi.stubGlobal('fetch', configuredFetch());
     try {

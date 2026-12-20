@@ -336,7 +336,11 @@ describe('shell navigation', () => {
       await vi.waitFor(() => {
         expect(wrapper.find('[data-testid="onboarding-step-1"]').exists()).toBe(true);
       });
-      expect(wrapper.find('[data-testid="shell-brand"]').text()).toContain('Hotel Management');
+      // Refs #830/D-48 (G-OB-1): the wizard route renders the slim
+      // setup header instead of the shell brand/nav.
+      expect(wrapper.find('[data-testid="shell-nav"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="shell-setup-header"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="shell-setup-header-label"]').text()).toBe('Hotel setup');
       expect(wrapper.find('[data-testid="onboarding-progress"]').text()).toBe(
         'Step 1 / 4 · Hotel information',
       );
@@ -409,9 +413,11 @@ describe('shell navigation', () => {
     }
   });
 
-  it('keeps /onboarding reachable as a deep route with no visible nav tab', async () => {
-    // Refs #539: the tab-less wizard renders through the registered
-    // route with no active pill, exactly like unknown paths.
+  it('keeps /onboarding reachable as a deep route with the slim setup header only', async () => {
+    // Refs #539, #830/D-48 (G-OB-1): the tab-less wizard renders
+    // through the registered deep route on the board's slim setup
+    // header with no shell-nav/tab row, locale pill, or account
+    // disclosure loss.
     vi.stubGlobal('fetch', quietFetch());
     try {
       const pinia = createPinia();
@@ -419,7 +425,11 @@ describe('shell navigation', () => {
       useSessionStore().signIn('tok-1', 'Ada Owner', 'owner');
       const wrapper = await mountShellWith(pinia, '/onboarding');
       expect(router.currentRoute.value.path).toBe('/onboarding');
-      expect(wrapper.find('[data-testid="shell-nav"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="shell-nav"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="shell-setup-header"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="shell-setup-header-label"]').text()).toBe('Hotel setup');
+      expect(wrapper.find('[data-testid="locale-switcher"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="shell-session-trigger"]').exists()).toBe(true);
       expect(wrapper.findAll('.shell-nav-active')).toHaveLength(0);
       expect(wrapper.findAll('[aria-current="page"]')).toHaveLength(0);
     } finally {

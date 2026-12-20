@@ -68,6 +68,19 @@ test('manage tab: create a type, add and move a room, and price a range', async 
   await expect(page.getByTestId('manage-rooms')).toBeVisible();
   await expect(page.getByTestId('manage-rates')).toBeVisible();
 
+  // Refs #830/D-48 (G-MG-1): the board's numbered section h2
+  // headings render in setup order above the card groups.
+  for (const [testid, text] of [
+    ['manage-section-types-heading', '1. Room types'],
+    ['manage-section-rooms-heading', '2. Rooms and floors'],
+    ['manage-section-rates-heading', '3. Nightly prices'],
+  ] as const) {
+    const heading = page.getByTestId(testid);
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveText(text);
+    expect(await heading.evaluate((node) => node.tagName)).toBe('H2');
+  }
+
   // The tab sits immediately after Rooms (owner decision O-1); the
   // read-only booking register adds the ninth tab after Book (#648).
   const tabs = page.locator('[data-testid^="shell-nav-"]');

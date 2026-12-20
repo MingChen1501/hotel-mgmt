@@ -116,7 +116,7 @@ export const MAIN_SCREEN_ALLOWLIST: DomDiffAllowlist = {
   skipPaths: [
     // DD-01 business date: design snapshot vs live business clock.
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[1]/div[0]/div[1]',
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/p[0]/strong[0]',
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[0]/div[0]/strong[0]',
     // DD-02 hotel name: design example content vs configured hotel.
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/strong[0]',
     '/html[0]/body[0]/div[0]/div[0]/div[0]/nav[0]/span[0]',
@@ -138,11 +138,15 @@ export const MAIN_SCREEN_ALLOWLIST: DomDiffAllowlist = {
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[3]/div[2]/div[0]/span[0]',
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[3]/div[2]/div[0]/span[1]',
     // DD-07 app room-map lane counts (seed-driven, zero or more).
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[0]/h3[0]',
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[1]/h3[0]',
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[2]/h3[0]',
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[3]/h3[0]',
-    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[4]/h3[0]',
+    // Refs #830/D-48: the app-only five-lane board keeps its own
+    // desk.board.lane_* labels; the shared desk.rooms.chip_* labels
+    // on the Main room-map and card badges are now the bare board
+    // labels, pinned by the updated fact-level decided room map.
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[0]/h3[0]',
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[1]/h3[0]',
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[2]/h3[0]',
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[3]/h3[0]',
+    '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[4]/h3[0]',
   ],
 };
 
@@ -216,8 +220,8 @@ export const STAY_SCREEN_ALLOWLIST: DomDiffAllowlist = {
     // section-5 retirement is owner-approved — the stale-entry
     // warning (not a silent pass) is the tracking signal.
     // Only the strong carries the date; the surrounding line
-    // (static prefix, `Tải lại` button) stays pinned by the
-    // fact-level decided content.
+    // (static prefix, `Làm mới` button on the Main board) stays
+    // pinned by the fact-level decided content (Refs #830/D-48).
     '/html[0]/body[0]/x-dc[0]/div[0]/div[2]/div[0]/div[0]/strong[0]',
     // Refs #541: the v2 rebuild drops the lists card, so the
     // app-side date path retires here with it.
@@ -333,10 +337,11 @@ export const ROOMS_SCREEN_ALLOWLIST: DomDiffAllowlist = {
     // lab: 2 ready, 0 elsewhere). Refs #549: the v2 board dropped
     // one wrapper level, so the chips moved from `div[3]` to
     // `div[2]` with identical nodes. Count-bearing nodes are
-    // exempted wholesale (same note as Main DD-07): the qualified
-    // app chip labels stay pinned by the fact-level decided room map
-    // (`design-facts.ts`, Refs #491), which these path exemptions
-    // do not touch.
+    // exempted wholesale (same note as Main DD-07): the bare app chip
+    // labels (Refs #830/D-48, G-RM-1; shared with the Main room-map
+    // and card badges) stay pinned by the fact-level decided room map
+    // (`design-facts.ts`, Refs #491), which these path exemptions do
+    // not touch.
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/span[0]',
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/span[1]',
     '/html[0]/body[0]/div[0]/div[0]/div[0]/div[2]/span[2]',

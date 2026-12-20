@@ -191,9 +191,10 @@ test.describe('stay-table facts extract from matching table DOM (Refs #490)', ()
     guard.assertClean();
   });
 
+  // Refs #830/D-48 (G-MN-2): the stay cards render headerless
+  // two-cell rows — no thead/column-header row.
   const ARRIVALS_BODY =
     '<table data-testid="desk-arrivals-table">' +
-    '<thead><tr><th>Khách</th><th>Hạng phòng</th></tr></thead>' +
     '<tbody>' +
     '<tr><td>Nguyễn Văn An · ABC123</td><td>Phòng đôi</td></tr>' +
     '<tr><td>Trần Thị Bình · XYZ456</td><td>Phòng đơn</td></tr>' +
@@ -206,9 +207,9 @@ test.describe('stay-table facts extract from matching table DOM (Refs #490)', ()
     return page.evaluate(collectTableFacts, testId);
   }
 
-  test('data rows extract headers plus one cell array per row', async ({ page }) => {
+  test('headerless data rows extract no headers plus one two-cell array per row', async ({ page }) => {
     const facts = await extractTable(page, ARRIVALS_BODY, 'desk-arrivals-table');
-    expect(facts.headers).toEqual(['Khách', 'Hạng phòng']);
+    expect(facts.headers).toEqual([]);
     expect(facts.rows).toEqual([
       ['Nguyễn Văn An · ABC123', 'Phòng đôi'],
       ['Trần Thị Bình · XYZ456', 'Phòng đơn'],
@@ -220,25 +221,35 @@ test.describe('stay-table facts extract from matching table DOM (Refs #490)', ()
     const facts = await extractTable(
       page,
       '<table data-testid="desk-departures-table">' +
-        '<thead><tr><th>Khách</th><th>Hạng phòng</th></tr></thead>' +
         '<tbody><tr><td colspan="2">Hôm nay chưa có khách trả phòng.</td></tr></tbody></table>',
       'desk-departures-table',
     );
-    expect(facts.headers).toEqual(['Khách', 'Hạng phòng']);
+    expect(facts.headers).toEqual([]);
     expect(facts.rows).toEqual([]);
     expect(facts.empty).toBe('Hôm nay chưa có khách trả phòng.');
+  });
+
+  test('a header row is still reported so the live gate catches its return', async ({ page }) => {
+    const facts = await extractTable(
+      page,
+      '<table data-testid="desk-arrivals-table">' +
+        '<thead><tr><th>Khách</th><th>Hạng phòng</th></tr></thead>' +
+        '<tbody><tr><td>Nguyễn Văn An · ABC123</td><td>Phòng đôi</td></tr></tbody></table>',
+      'desk-arrivals-table',
+    );
+    expect(facts.headers).toEqual(['Khách', 'Hạng phòng']);
+    expect(facts.rows).toEqual([['Nguyễn Văn An · ABC123', 'Phòng đôi']]);
   });
 
   test('a ragged row fails loudly instead of passing silently', async ({ page }) => {
     await page.setContent(
       '<!doctype html><html lang="vi"><head><meta charset="utf-8"></head><body>' +
         '<table data-testid="desk-inhouse-table">' +
-        '<thead><tr><th>Khách</th><th>Trả phòng</th></tr></thead>' +
         '<tbody><tr><td>Lê Minh</td><td>P.201</td><td>đến 30/10</td></tr></tbody></table>' +
         '</body></html>',
     );
     await expect(page.evaluate(collectTableFacts, 'desk-inhouse-table')).rejects.toThrow(
-      /3-cell row against 2 headers/,
+      /3-cell row against 2-cell headerless rows/,
     );
   });
 });
@@ -256,28 +267,29 @@ test.describe('room-map facts extract from matching grid DOM (Refs #491)', () =>
 
   // The five catalogue chips in status order, one floor group, and
   // one card per room carrying number, status chip, type line, and
-  // note line — the decided Main room-map shape.
+  // note line — the decided Main room-map shape. Refs #830/D-48
+  // (G-RM-1): the shared chips carry the board's bare labels.
   const GRID_BODY =
     '<main data-testid="desk-roommap">' +
     '<section data-testid="desk-roommap-summary"><h2>Phòng theo trạng thái</h2><ul>' +
-    '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng (đã kiểm tra)</span> (1)</li>' +
-    '<li data-testid="desk-roommap-chip-occupied"><span>Đang có khách</span> (1)</li>' +
-    '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Phòng bẩn</span> (1)</li>' +
-    '<li data-testid="desk-roommap-chip-awaiting-inspection"><span>Sạch, chờ kiểm tra</span> (0)</li>' +
-    '<li data-testid="desk-roommap-chip-out-of-service"><span>Ngưng bán</span> (0)</li>' +
+    '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng</span> (1)</li>' +
+    '<li data-testid="desk-roommap-chip-occupied"><span>Có khách</span> (1)</li>' +
+    '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Cần dọn</span> (1)</li>' +
+    '<li data-testid="desk-roommap-chip-awaiting-inspection"><span>Chờ kiểm tra</span> (0)</li>' +
+    '<li data-testid="desk-roommap-chip-out-of-service"><span>Ngừng sử dụng</span> (0)</li>' +
     '</ul></section>' +
     '<section data-testid="desk-roommap-floor"><h2>Tầng 1</h2>' +
     '<div class="rooms-grid">' +
     '<div data-testid="desk-roommap-room-101"><h3>101</h3>' +
-    '<span data-testid="desk-roommap-card-chip-101">Phòng bẩn</span>' +
+    '<span data-testid="desk-roommap-card-chip-101">Cần dọn</span>' +
     '<span data-testid="desk-roommap-card-type-101">Đơn</span>' +
     '<span data-testid="desk-roommap-card-note-101">Cần dọn phòng.</span></div>' +
     '<div data-testid="desk-roommap-room-201"><h3>201</h3>' +
-    '<span data-testid="desk-roommap-card-chip-201">Đang có khách</span>' +
+    '<span data-testid="desk-roommap-card-chip-201">Có khách</span>' +
     '<span data-testid="desk-roommap-card-type-201">Đôi</span>' +
     '<span data-testid="desk-roommap-card-note-201">Lê Minh · Trả phòng 30/10</span></div>' +
     '<div data-testid="desk-roommap-room-301"><h3>301</h3>' +
-    '<span data-testid="desk-roommap-card-chip-301">Sẵn sàng (đã kiểm tra)</span>' +
+    '<span data-testid="desk-roommap-card-chip-301">Sẵn sàng</span>' +
     '<span data-testid="desk-roommap-card-type-301">Đôi</span>' +
     '<span data-testid="desk-roommap-card-note-301">Trống, sẵn sàng</span></div>' +
     '</div></section></main>';
@@ -298,17 +310,17 @@ test.describe('room-map facts extract from matching grid DOM (Refs #491)', () =>
   test('extracts chips, floors, and cards from a matching grid', async ({ page }) => {
     const facts = await extractMap(page, GRID_BODY);
     expect(facts.chips).toEqual([
-      { label: 'Sẵn sàng (đã kiểm tra)', count: 1 },
-      { label: 'Đang có khách', count: 1 },
-      { label: 'Phòng bẩn', count: 1 },
-      { label: 'Sạch, chờ kiểm tra', count: 0 },
-      { label: 'Ngưng bán', count: 0 },
+      { label: 'Sẵn sàng', count: 1 },
+      { label: 'Có khách', count: 1 },
+      { label: 'Cần dọn', count: 1 },
+      { label: 'Chờ kiểm tra', count: 0 },
+      { label: 'Ngừng sử dụng', count: 0 },
     ]);
     expect(facts.floors).toEqual(['Tầng 1']);
     expect(facts.cards).toEqual([
-      { number: '101', chip: 'Phòng bẩn', type: 'Đơn', note: 'Cần dọn phòng.' },
-      { number: '201', chip: 'Đang có khách', type: 'Đôi', note: 'Lê Minh · Trả phòng 30/10' },
-      { number: '301', chip: 'Sẵn sàng (đã kiểm tra)', type: 'Đôi', note: 'Trống, sẵn sàng' },
+      { number: '101', chip: 'Cần dọn', type: 'Đơn', note: 'Cần dọn phòng.' },
+      { number: '201', chip: 'Có khách', type: 'Đôi', note: 'Lê Minh · Trả phòng 30/10' },
+      { number: '301', chip: 'Sẵn sàng', type: 'Đôi', note: 'Trống, sẵn sàng' },
     ]);
   });
 
@@ -321,8 +333,8 @@ test.describe('room-map facts extract from matching grid DOM (Refs #491)', () =>
     const facts = await extractMap(
       page,
       GRID_BODY.replace(
-        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Phòng bẩn</span> (1)</li>',
-        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Phòng bẩn</span> (2)</li>',
+        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Cần dọn</span> (1)</li>',
+        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Cần dọn</span> (2)</li>',
       ),
     );
     const diffs = diffRoomMapFacts('Main', decidedRoomMap(), facts, '[data-testid="desk-roommap"]');
@@ -353,7 +365,7 @@ test.describe('room-map facts extract from matching grid DOM (Refs #491)', () =>
       '<!doctype html><html lang="vi"><head><meta charset="utf-8"></head><body>' +
         '<main data-testid="desk-roommap">' +
         '<section data-testid="desk-roommap-summary"><h2>Phòng theo trạng thái</h2><ul>' +
-        '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng (đã kiểm tra)</span></li>' +
+        '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng</span></li>' +
         '</ul></section></main></body></html>',
     );
     await expect(page.evaluate(collectRoomMapFacts)).rejects.toThrow(/no trailing count/);
@@ -364,11 +376,11 @@ test.describe('room-map facts extract from matching grid DOM (Refs #491)', () =>
       page,
       '<main data-testid="desk-roommap">' +
         '<section data-testid="desk-roommap-summary"><h2>Phòng theo trạng thái</h2><ul>' +
-        '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng (đã kiểm tra)</span> (0)</li>' +
-        '<li data-testid="desk-roommap-chip-occupied"><span>Đang có khách</span> (0)</li>' +
-        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Phòng bẩn</span> (0)</li>' +
-        '<li data-testid="desk-roommap-chip-awaiting-inspection"><span>Sạch, chờ kiểm tra</span> (0)</li>' +
-        '<li data-testid="desk-roommap-chip-out-of-service"><span>Ngưng bán</span> (0)</li>' +
+        '<li data-testid="desk-roommap-chip-ready"><span>Sẵn sàng</span> (0)</li>' +
+        '<li data-testid="desk-roommap-chip-occupied"><span>Có khách</span> (0)</li>' +
+        '<li data-testid="desk-roommap-chip-needs-cleaning"><span>Cần dọn</span> (0)</li>' +
+        '<li data-testid="desk-roommap-chip-awaiting-inspection"><span>Chờ kiểm tra</span> (0)</li>' +
+        '<li data-testid="desk-roommap-chip-out-of-service"><span>Ngừng sử dụng</span> (0)</li>' +
         '</ul></section></main>',
     );
     expect(facts.floors).toEqual([]);
@@ -572,12 +584,45 @@ test.describe('live shell conformance on the running app DOM', () => {
         ).toContain('/app/onboarding');
       }
       await expect(page.getByTestId(entry.viewHook)).toBeVisible();
+      if (entry.screen === 'Onboarding') {
+        // Refs #830/D-48 (G-OB-1): the onboarding route renders the
+        // slim setup header instead of the nine-tab nav, keeping the
+        // app-required locale pill and account disclosure.
+        await expect(page.getByTestId('shell-setup-header')).toBeVisible();
+        await expect(page.getByTestId('shell-setup-header-label')).toHaveText('Thiết lập khách sạn');
+        await expect(page.getByTestId('shell-nav')).toHaveCount(0);
+        await expect(page.getByTestId('locale-switcher')).toBeVisible();
+        await expect(page.getByTestId('shell-session-trigger')).toBeVisible();
+      }
       if (entry.screen === 'Rooms') {
         // The floor map renders only after its reads complete
         // (loading flag); the summary section is the positive
         // signal the decided content is on screen. A broken map
         // fails here loudly instead of extracting a half-empty DOM.
         await expect(page.getByTestId('rooms-summary')).toBeVisible();
+        // Refs #830/D-48 (G-RM-1): the shared summary chips carry the
+        // board's bare labels.
+        await expect(page.getByTestId('rooms-chip-ready')).toContainText('Sẵn sàng');
+        await expect(page.getByTestId('rooms-chip-occupied')).toContainText('Có khách');
+        await expect(page.getByTestId('rooms-chip-needs-cleaning')).toContainText('Cần dọn');
+        await expect(page.getByTestId('rooms-chip-awaiting-inspection')).toContainText('Chờ kiểm tra');
+        await expect(page.getByTestId('rooms-chip-out-of-service')).toContainText('Ngừng sử dụng');
+      }
+      if (entry.screen === 'Admin') {
+        // Refs #830/D-48 (G-AD-2): the configuration card renders
+        // only the curated three board rows with live values or `—`,
+        // never another live config entry, raw camelCase key, or
+        // JSON value.
+        await expect(page.getByTestId('admin-config-list')).toBeVisible();
+        const configRows = page.locator('[data-testid="admin-config-list"] .admin-row');
+        await expect(configRows).toHaveCount(3);
+        await expect(configRows.nth(0)).toContainText('Phiên bản cấu hình');
+        await expect(configRows.nth(1)).toContainText('Giờ nhận phòng');
+        await expect(configRows.nth(2)).toContainText('Giờ trả phòng');
+        const configText = (await page.getByTestId('admin-config-list').textContent()) ?? '';
+        expect(configText).not.toContain('timezone');
+        expect(configText).not.toContain('requiredGuestFields');
+        expect(configText).not.toContain('retentionFloorDays');
       }
       if (entry.screen === 'Main') {
         // The embedded room map (Refs #479) renders only after the
@@ -618,66 +663,80 @@ test.describe('live shell conformance on the running app DOM', () => {
       // alongside header/page/ink — no computed surface keeps the
       // PrimeVue default `#279086`. The token-color mismatch test
       // above still proves the gate catches drift.
+      const headerSelector = entry.screen === 'Onboarding'
+        ? '[data-testid="shell-setup-header"]'
+        : '[data-testid="shell-nav"]';
       for (const key of ['header', 'primary', 'page', 'ink'] as const) {
-        check(`tokens.${key}`, record.tokens[key], actual.tokens[key], record.designFile, '[data-testid="shell-nav"]');
+        check(`tokens.${key}`, record.tokens[key], actual.tokens[key], record.designFile, headerSelector);
       }
 
-      // Labels of the tabs that exist on both sides. Refs #539:
-      // the visible shell nav is exactly the seven design header
-      // tabs, so every ROUTE_KEY_TO_DESIGN_KEY entry must resolve
-      // on both sides now.
-      for (const [routeKey, designKey] of Object.entries(ROUTE_KEY_TO_DESIGN_KEY)) {
-        const expectedLabel: string | undefined = record.nav.labels[designKey];
-        if (expectedLabel === undefined) continue;
-        const observedLabel = actual.nav.labels[routeKey] ?? '(absent)';
-        check(`nav.labels.${designKey}`, expectedLabel, observedLabel, record.nav.design, record.nav.app);
-      }
+      if (entry.screen === 'Onboarding') {
+        // Refs #830/D-48 (G-OB-1): the setup header carries no tab
+        // row (empty nav shape), so no tabs, labels, or active pill
+        // render on this route.
+        check('nav.order', [], actual.nav.order, record.nav.design, record.nav.app);
+        check('nav.labels', {}, actual.nav.labels, record.nav.design, record.nav.app);
+        check('nav.active.binding', '', actual.nav.active, record.nav.design, `${record.nav.app} .shell-nav-active`);
+      } else {
+        // Labels of the tabs that exist on both sides. Refs #539:
+        // the visible shell nav is exactly the seven design header
+        // tabs, so every ROUTE_KEY_TO_DESIGN_KEY entry must resolve
+        // on both sides now.
+        for (const [routeKey, designKey] of Object.entries(ROUTE_KEY_TO_DESIGN_KEY)) {
+          const expectedLabel: string | undefined = record.nav.labels[designKey];
+          if (expectedLabel === undefined) continue;
+          const observedLabel = actual.nav.labels[routeKey] ?? '(absent)';
+          check(`nav.labels.${designKey}`, expectedLabel, observedLabel, record.nav.design, record.nav.app);
+        }
 
-      // The visible tab set matches the decided set (Refs #472):
-      // the Main design record's tab order mapped back onto shell
-      // route keys. The shell nav is shell-level, identical on
-      // every screen, so the Main record anchors all seven covered screens.
-      const designToRoute = Object.fromEntries(
-        Object.entries(ROUTE_KEY_TO_DESIGN_KEY).map(([routeKey, designKey]) => [designKey, routeKey]),
-      );
-      const mainRecord = recordFor('Main');
-      // The app-only `manage` tab (Refs #590, schema section 8) is
-      // inserted at its declared position; every design tab keeps its
-      // relative order and label.
-      const expectedOrder = withNavTabAllowances(
-        mainRecord.nav.order.map((designKey) => designToRoute[designKey]),
-      );
-      check('nav.order', expectedOrder, actual.nav.order, mainRecord.nav.design, mainRecord.nav.app);
-      // The allowance entry's label must match too: the live spec runs
-      // the VI desk, so an app-only tab whose label drifts fails here
-      // (Refs #590, schema section 8).
-      for (const allowance of NAV_TAB_ALLOWANCES) {
-        const observed = actual.nav.labels[allowance.routeKey] ?? '(absent)';
-        check(
-          `nav.labels.${allowance.routeKey}`,
-          allowance.labels.vi,
-          observed,
-          allowance.designSource,
-          mainRecord.nav.app,
+        // The visible tab set matches the decided set (Refs #472):
+        // the Main design record's tab order mapped back onto shell
+        // route keys. The shell nav is shell-level, identical on
+        // every screen, so the Main record anchors all seven covered screens.
+        const designToRoute = Object.fromEntries(
+          Object.entries(ROUTE_KEY_TO_DESIGN_KEY).map(([routeKey, designKey]) => [designKey, routeKey]),
         );
+        const mainRecord = recordFor('Main');
+        // The app-only `manage` tab (Refs #590, schema section 8) is
+        // inserted at its declared position; every design tab keeps its
+        // relative order and label.
+        const expectedOrder = withNavTabAllowances(
+          mainRecord.nav.order.map((designKey) => designToRoute[designKey]),
+        );
+        check('nav.order', expectedOrder, actual.nav.order, mainRecord.nav.design, mainRecord.nav.app);
+        // The allowance entry's label must match too: the live spec runs
+        // the VI desk, so an app-only tab whose label drifts fails here
+        // (Refs #590, schema section 8).
+        for (const allowance of NAV_TAB_ALLOWANCES) {
+          const observed = actual.nav.labels[allowance.routeKey] ?? '(absent)';
+          check(
+            `nav.labels.${allowance.routeKey}`,
+            allowance.labels.vi,
+            observed,
+            allowance.designSource,
+            mainRecord.nav.app,
+          );
+        }
       }
 
       // The active pill sits on the current screen's tab; where the
       // design names an active tab for this screen, the mapped live
-      // tab matches it. Onboarding has no visible tab (Refs #539):
-      // it renders with no active pill while staying reachable as
-      // a deep route.
+      // tab matches it. Onboarding has no visible tab (Refs #539,
+      // #830/D-48): it renders the setup header with no active pill
+      // while staying reachable as a deep route.
       const TAB_LESS_SCREENS = new Set(['Onboarding']);
       const routeKey = Object.keys(ROUTE_KEY_TO_DESIGN_KEY).find(
         (key) => ROUTE_KEY_TO_DESIGN_KEY[key] === entry.screen || key === entry.screen.toLowerCase(),
       );
-      check(
-        'nav.active.binding',
-        TAB_LESS_SCREENS.has(entry.screen) ? '' : (routeKey ?? entry.screen.toLowerCase()),
-        actual.nav.active,
-        record.nav.design,
-        `${record.nav.app} .shell-nav-active`,
-      );
+      if (!TAB_LESS_SCREENS.has(entry.screen)) {
+        check(
+          'nav.active.binding',
+          routeKey ?? entry.screen.toLowerCase(),
+          actual.nav.active,
+          record.nav.design,
+          `${record.nav.app} .shell-nav-active`,
+        );
+      }
       if (record.nav.active !== '' && ['Main', 'Stay', 'Book', 'Rooms', 'Folio', 'Admin'].includes(entry.screen)) {
         check(
           'nav.active',
@@ -813,11 +872,12 @@ test.describe('live shell conformance on the running app DOM', () => {
             `${contentApp} input`,
           );
         }
-        // Decided table shapes (Refs #490, Main only): exact header
-        // order per table, one cell per header on every data row,
-        // and the exact empty-state wording whenever a table renders
-        // no data rows. Row copy stays out (dynamic data per schema
-        // section 5; the Vitest suite pins the content shapes).
+        // Decided table shapes (Refs #490, #830/D-48 G-MN-2, Main
+        // only): the stay tables are headerless (empty headers) and
+        // every data row carries exactly the decided two cells; the
+        // exact empty-state wording renders when no data rows exist.
+        // Row copy stays out (dynamic data per schema section 5; the
+        // Vitest suite pins the content shapes).
         for (const table of decided.tables ?? []) {
           const tableApp = `[data-testid="${table.testId}"]`;
           const observed = await page.evaluate(collectTableFacts, table.testId);
@@ -831,7 +891,7 @@ test.describe('live shell conformance on the running app DOM', () => {
           for (const [index, row] of observed.rows.entries()) {
             check(
               `tables[${table.testId}].rows[${index}].cells`,
-              table.headers.length,
+              table.cells,
               row.length,
               table.design,
               `${tableApp} tbody tr`,

@@ -265,6 +265,19 @@ describe('desk view', () => {
     expect(departures).toContain('Unknown guest');
     expect(departures).toContain('Not assigned');
     expect(departures).toContain('Room type');
+    // Refs #830/D-48 (G-MN-2): no table-header row renders on any
+    // stay card; every populated row is the board's plain two-cell
+    // row.
+    for (const tableId of ['desk-arrivals-table', 'desk-inhouse-table', 'desk-departures-table']) {
+      const table = wrapper.find(`[data-testid="${tableId}"]`);
+      expect(table.find('thead').exists()).toBe(false);
+      expect(table.find('th').exists()).toBe(false);
+      const rows = table.findAll('tbody tr');
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.findAll('td')).toHaveLength(2);
+      }
+    }
   });
 
   // Refs #503 (FR-DSK-11, AC-DSK-12): the header renders the locale
@@ -285,10 +298,13 @@ describe('desk view', () => {
   });
 
   // D2 (Refs #420, AC-DSK-2, FR-DSK-2): the Main board renders its
-  // five design cards — arrivals, in-house, departures (or its
-  // explicit empty state), need-cleaning with the two housekeeping
-  // buttons, and out-of-service with reason and date.
-  it('renders the five design cards with housekeeping buttons and the out-of-service note', async () => {
+  // six design cards — arrivals, in-house, departures (or its
+  // explicit empty state), the separate need-cleaning and
+  // awaiting-inspection cards with their housekeeping buttons, and
+  // out-of-service with reason and date.
+  // Refs #830/D-48 (G-MN-1): the unified clean-up list is gone;
+  // each housekeeping card owns its own list, action, and empty line.
+  it('renders the six design cards with housekeeping buttons and the out-of-service note', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const wrapper = mountDesk();
@@ -299,24 +315,26 @@ describe('desk view', () => {
       'desk-inhouse-card',
       'desk-departures-card',
       'desk-need-cleaning-card',
+      'desk-awaiting-inspection-card',
       'desk-outofservice-card',
     ]) {
       expect(wrapper.find(`[data-testid="${card}"]`).exists()).toBe(true);
     }
-    // The two housekeeping buttons ride the need-cleaning card.
-    expect(wrapper.find('[data-testid="desk-mark-cleaned-101"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="desk-mark-cleaned-101"]').text()).toContain('Mark cleaned');
-    expect(wrapper.find('[data-testid="desk-mark-inspected-102"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="desk-mark-inspected-102"]').text()).toContain('Mark inspected');
-    // Refs #540: one mixed clean-up list holds both the dirty and
-    // the awaiting-inspection rows with per-row buttons; the old
-    // split h3 subsections and lists are gone.
-    const cleanup = wrapper.find('[data-testid="desk-cleanup-list"]');
-    expect(cleanup.exists()).toBe(true);
-    expect(cleanup.text()).toContain('101');
-    expect(cleanup.text()).toContain('102');
-    expect(wrapper.find('[data-testid="desk-dirty-list"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="desk-uninspected-list"]').exists()).toBe(false);
+    // The clean action rides the dirty card; the inspect action rides
+    // the awaiting-inspection card.
+    const dirtyList = wrapper.find('[data-testid="desk-dirty-list"]');
+    const awaitingList = wrapper.find('[data-testid="desk-uninspected-list"]');
+    expect(dirtyList.exists()).toBe(true);
+    expect(awaitingList.exists()).toBe(true);
+    expect(wrapper.find('[data-testid="desk-cleanup-list"]').exists()).toBe(false);
+    expect(dirtyList.text()).toContain('101');
+    expect(awaitingList.text()).toContain('102');
+    expect(dirtyList.find('[data-testid="desk-mark-cleaned-101"]').exists()).toBe(true);
+    expect(dirtyList.find('[data-testid="desk-mark-cleaned-101"]').text()).toContain('Mark cleaned');
+    expect(awaitingList.find('[data-testid="desk-mark-inspected-102"]').exists()).toBe(true);
+    expect(awaitingList.find('[data-testid="desk-mark-inspected-102"]').text()).toContain('Mark inspected');
+    expect(wrapper.find('[data-testid="desk-need-cleaning-card"] h2').text()).toBe('Rooms to clean');
+    expect(wrapper.find('[data-testid="desk-awaiting-inspection-card"] h2').text()).toBe('Awaiting inspection');
     // Out-of-service room 103 names its covering-block reason plus
     // date (Refs #420), never a bare number.
     const note = wrapper.find('[data-testid="desk-outoforder-note-103"]').text();
@@ -330,6 +348,35 @@ describe('desk view', () => {
       await wrapper.vm.$nextTick();
       expect(wrapper.find('[data-testid="desk-mark-cleaned-101"]').text()).toContain('Đánh dấu đã dọn');
       expect(wrapper.find('[data-testid="desk-mark-inspected-102"]').text()).toContain('Đánh dấu đã kiểm tra');
+    } finally {
+      setLocale('en');
+    }
+  });
+
+  // Refs #830/D-48 (G-MN-3): Main copy aligns to the board — `Làm
+  // mới` and `Phòng ngừng sử dụng` in VI, with EN `Refresh` / `Rooms
+  // out of service`; the empty and instruction copy follow.
+  it('renders the board copy for refresh and the out-of-service card in both locales', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const wrapper = mountDesk();
+    await signIn(wrapper, fetchMock);
+
+    expect(wrapper.find('[data-testid="desk-refresh"]').text()).toBe('Refresh');
+    expect(wrapper.find('[data-testid="desk-outofservice-card"] h2').text()).toBe('Rooms out of service');
+    try {
+      setLocale('vi');
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-testid="desk-refresh"]').text()).toBe('Làm mới');
+      expect(wrapper.find('[data-testid="desk-outofservice-card"] h2').text()).toBe('Phòng ngừng sử dụng');
+      expect(wrapper.find('[data-testid="desk-dashboard"]').text()).toContain('Nhấn Làm mới để cập nhật.');
+      expect(wrapper.find('[data-testid="desk-dashboard"]').text()).not.toContain('Tải lại');
+      expect(wrapper.find('[data-testid="desk-view"]').text()).not.toContain('Tải lại');
+      // The Main cards use `Phòng ngừng sử dụng`; the app-only
+      // five-lane room board keeps its own `desk.board.lane_*` label.
+      expect(wrapper.find('[data-testid="desk-outofservice-card"]').text()).not.toContain('Ngưng bán');
+      expect(wrapper.find('[data-testid="desk-need-cleaning-card"]').text()).not.toContain('Ngưng bán');
+      expect(wrapper.find('[data-testid="desk-awaiting-inspection-card"]').text()).not.toContain('Ngưng bán');
     } finally {
       setLocale('en');
     }
@@ -407,13 +454,14 @@ describe('desk view', () => {
     expect(wrapper.find('[data-testid="desk-board-lane-dirty"]').text()).toContain('(1)');
 
     await wrapper.find('[data-testid="desk-mark-cleaned-101"]').trigger('click');
-    // Success reloads the board: room 101 leaves the dirty rows and
-    // rejoins as awaiting inspection inside the same mixed list, and
-    // the counts match the rendered lanes by construction.
+    // Success reloads the board (Refs #830/D-48, G-MN-1): room 101
+    // leaves the dirty card and joins the awaiting-inspection card,
+    // and the counts match the rendered lanes by construction.
     await vi.waitFor(() => {
-      expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain('101');
+      expect(wrapper.find('[data-testid="desk-uninspected-list"]').text()).toContain('101');
       expect(wrapper.find('[data-testid="desk-mark-cleaned-101"]').exists()).toBe(false);
     });
+    expect(wrapper.find('[data-testid="desk-dirty-list"]').text()).not.toContain('101');
     expect(wrapper.find('[data-testid="desk-mark-inspected-101"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="desk-board-lane-dirty"]').text()).toContain('(0)');
     expect(wrapper.find('[data-testid="desk-board-lane-clean"]').text()).toContain('(2)');
@@ -481,7 +529,7 @@ describe('desk view', () => {
     expect(wrapper.find('[data-testid="desk-housekeeping-error"]').text()).toContain('Could not update room 101');
     expect(wrapper.find('[data-testid="desk-housekeeping-error"]').text()).not.toContain('STATE_ILLEGAL');
     // The refused press changes nothing: room 101 still needs cleaning.
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain('101');
+    expect(wrapper.find('[data-testid="desk-dirty-list"]').text()).toContain('101');
   });
 
   it('renders the attention lists and the DailySheet cross-check line', async () => {
@@ -490,13 +538,19 @@ describe('desk view', () => {
     const wrapper = mountDesk();
     await signIn(wrapper, fetchMock);
 
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain('101');
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain('102');
+    // Refs #830/D-48 (G-MN-1): the dirty and awaiting-inspection
+    // rows live on separate cards.
+    const dirtyList = wrapper.find('[data-testid="desk-dirty-list"]');
+    const awaitingList = wrapper.find('[data-testid="desk-uninspected-list"]');
+    expect(dirtyList.text()).toContain('101');
+    expect(awaitingList.text()).toContain('102');
     expect(wrapper.find('[data-testid="desk-outoforder-list"]').text()).toContain('103');
     // Attention rows name the room number with the resolved type
     // name (issue #372), never the raw type UUID.
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain('Standard');
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).not.toContain('standard');
+    expect(dirtyList.text()).toContain('Standard');
+    expect(dirtyList.text()).not.toContain('standard');
+    expect(awaitingList.text()).toContain('Standard');
+    expect(awaitingList.text()).not.toContain('standard');
     expect(wrapper.find('[data-testid="desk-outoforder-list"]').text()).toContain('Suite');
     expect(wrapper.find('[data-testid="desk-outoforder-list"]').text()).not.toContain('suite');
     const sheet = wrapper.find('[data-testid="desk-sheet-line"]').text();
@@ -659,8 +713,16 @@ describe('desk view', () => {
     expect(wrapper.find('[data-testid="desk-departures-table"]').text()).toContain(
       'No check-outs today.',
     );
-    expect(wrapper.find('[data-testid="desk-cleanup-list"]').text()).toContain(
-      'No dirty rooms right now.',
+    // Refs #830/D-48 (G-MN-1): each housekeeping card owns its own
+    // empty line.
+    expect(wrapper.find('[data-testid="desk-dirty-list"]').text()).toContain(
+      'No dirty rooms right now. Rooms needing cleaning appear here.',
+    );
+    expect(wrapper.find('[data-testid="desk-uninspected-list"]').text()).toContain(
+      'No rooms awaiting inspection right now. Cleaned rooms appear here.',
+    );
+    expect(wrapper.find('[data-testid="desk-outoforder-list"]').text()).toContain(
+      'No rooms out of service right now.',
     );
     // Refs #371: all five board lanes share the same empty wording.
     expect(wrapper.find('[data-testid="desk-board-lane-occupied"]').text()).toContain(
@@ -792,7 +854,9 @@ describe('desk view', () => {
       await wrapper.vm.$nextTick();
       expect(wrapper.find('[data-testid="desk-roommap"] h2').text()).toContain('Sơ đồ phòng');
       expect(wrapper.find('[data-testid="desk-roommap-manage"]').text()).toContain('Quản lý phòng');
-      expect(wrapper.find('[data-testid="desk-roommap-chip-needs-cleaning"]').text()).toContain('Phòng bẩn');
+      // Refs #830/D-48 (G-RM-1): the shared chip labels are the
+      // board's bare labels in VI too.
+      expect(wrapper.find('[data-testid="desk-roommap-chip-needs-cleaning"]').text()).toContain('Cần dọn');
       expect(wrapper.find('[data-testid="desk-roommap-card-note-101"]').text()).toContain('Cần dọn phòng.');
     } finally {
       setLocale('en');

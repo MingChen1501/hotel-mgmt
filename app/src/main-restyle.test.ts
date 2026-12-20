@@ -61,6 +61,7 @@ describe('R2 Main board design values (Refs #519)', () => {
       'data-testid="desk-inhouse-table"',
       'data-testid="desk-departures-table"',
       'data-testid="desk-need-cleaning-card"',
+      'data-testid="desk-awaiting-inspection-card"',
       'data-testid="desk-outofservice-card"',
       'desk-mark-cleaned-',
       'desk-mark-inspected-',
@@ -112,7 +113,9 @@ describe('R2 Main board design values (Refs #519)', () => {
   });
 
   it('renders card rows at 15px with the design top dividers', () => {
-    const cell = ruleBody('#shell .desk-cards .p-datatable td');
+    // Refs #830/D-48 (G-MN-2): the stay cards render headerless
+    // two-cell rows over the plain table markup.
+    const cell = ruleBody('#shell .desk-cards .desk-table td');
     expect(cell).toContain('font-size: 15px');
     expect(cell).toContain('padding: 10px 0');
     expect(cell).toContain('border-top: 1px solid #EEF1F0');
@@ -124,7 +127,7 @@ describe('R2 Main board design values (Refs #519)', () => {
   });
 
   it('renders empty states muted at the design size and padding', () => {
-    const empty = ruleBody('#shell .desk-cards .p-datatable .p-datatable-emptymessage td');
+    const empty = ruleBody('#shell .desk-cards .desk-table .desk-empty-cell');
     expect(empty).toContain('padding: 18px 0');
     expect(empty).toContain('color: #4B5D5B');
     expect(empty).toContain('font-size: 15px');

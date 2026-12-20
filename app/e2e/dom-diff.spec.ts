@@ -367,12 +367,12 @@ test.describe('allowlist exempts owner-approved dynamic data (criterion 3)', () 
     ];
     const actual: DomNode[] = [
       node(
-        '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/p[0]/strong[0]',
+        '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[0]/div[0]/strong[0]',
         '2026-11-06',
       ),
       node('/html[0]/body[0]/div[0]/div[0]/div[0]/nav[0]/span[0]', 'Lab Parity Hotel'),
       node(
-        '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[1]/section[0]/h3[0]',
+        '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/div[2]/section[0]/h3[0]',
         'Đang có khách (0)',
       ),
       node('/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/p[1]', 'changed copy'),
@@ -724,7 +724,7 @@ test.describe('allowlist exempts owner-approved dynamic data (criterion 3)', () 
       roomsNode(
         '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[0]/ul[0]/li[0]/span[0]/span[0]',
         'span',
-        'Sẵn sàng (đã kiểm tra)',
+        'Sẵn sàng',
       ),
       roomsNode(
         '/html[0]/body[0]/div[0]/div[0]/div[0]/div[0]/main[0]/section[1]/div[0]/div[0]/div[0]/div[1]/p[1]',

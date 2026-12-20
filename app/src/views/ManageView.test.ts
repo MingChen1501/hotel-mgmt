@@ -290,12 +290,30 @@ describe('rooms and rates management screen (Refs #590)', () => {
     expect(wrapper.find('[data-testid="manage-rooms"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="manage-rates"]').exists()).toBe(true);
 
+    // Refs #830/D-48 (G-MG-1): the approved board's numbered h2
+    // section headings render in setup order above the card groups,
+    // while the card h3 titles stay unchanged.
+    const sectionHeadings = wrapper.findAll('[data-testid="manage-view"] h2');
+    expect(sectionHeadings.map((node) => node.text())).toEqual([
+      '1. Room types',
+      '2. Rooms and floors',
+      '3. Nightly prices',
+    ]);
+    expect(wrapper.find('[data-testid="manage-section-types-heading"]').element.tagName).toBe('H2');
+    expect(wrapper.find('[data-testid="manage-section-rooms-heading"]').element.tagName).toBe('H2');
+    expect(wrapper.find('[data-testid="manage-section-rates-heading"]').element.tagName).toBe('H2');
+
     setLocale('vi');
     const viWrapper = mountView();
     await vi.waitFor(() => {
       expect(viWrapper.findAll('[data-testid="manage-type-row"]')).toHaveLength(3);
     });
     expect(viWrapper.find('h1').text()).toBe('Quản lý phòng và giá');
+    expect(viWrapper.findAll('[data-testid="manage-view"] h2').map((node) => node.text())).toEqual([
+      '1. Loại phòng',
+      '2. Phòng và tầng',
+      '3. Giá theo ngày',
+    ]);
     // Every state line and card heading tracks the locale, not only the
     // strings rendered through an inline t() call.
     expect(viWrapper.find('[data-testid="manage-type-form-card"] h3').text()).toBe('Loại phòng mới');
