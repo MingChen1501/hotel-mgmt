@@ -607,7 +607,9 @@ export default defineComponent({
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
+    min-width: 44px;
     box-sizing: border-box;
     flex: 0 0 auto;
     white-space: nowrap;
@@ -698,6 +700,7 @@ export default defineComponent({
      screens presents at least a 44px target (Refs #420). */
   #shell .p-button {
     min-height: 44px;
+    min-width: 44px;
   }
 
   #shell .shell-nav .p-button {
@@ -829,6 +832,17 @@ export default defineComponent({
     border-bottom: none;
   }
 
+  /* Heavy-data load stability (#831, R8/G-ROB-4): while the initial
+     read is in flight the dashboard cards and the sections below them
+     keep their layout but stay unpainted, so the loading-to-content
+     insertion paints once at its final height instead of shifting
+     visible cards and the room board off-screen. The existing loading
+     sentence stays visible; no height cap or scroll trap is added. */
+  #shell [data-testid="desk-dashboard"]:has([data-testid="desk-loading"]) .desk-cards,
+  #shell [data-testid="desk-dashboard"]:has([data-testid="desk-loading"]) .desk-cards ~ * {
+    visibility: hidden;
+  }
+
   /* Design action buttons: the refresh button plus the two
      housekeeping buttons (`docs/design/Main.dc.html:2`). */
   #shell [data-testid="desk-view"] .desk-refresh.p-button,
@@ -876,6 +890,15 @@ export default defineComponent({
 
   #shell [data-testid="desk-roommap"] .p-card-body {
     min-width: 0;
+  }
+
+  #shell [data-testid="desk-roommap"] .p-card-title h3 a,
+  #shell [data-testid="desk-roommap-manage"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    box-sizing: border-box;
   }
 
   /* Book screen (Refs #544; v2 board): pixel-faithful to
@@ -1435,6 +1458,15 @@ export default defineComponent({
     grid-template-columns: 1.2fr 1fr;
     gap: 16px;
     align-items: start;
+  }
+
+  /* Heavy-data load stability (#831, R8/G-ROB-4): the Admin view has
+     no loading sentence, so the lower grid stays unpainted until the
+     user list arrives (or an error renders). Its final position is
+     painted once below the populated top grid; existing error and
+     loaded states are untouched. */
+  #shell [data-testid="admin-console"]:not(:has([data-testid="admin-user-row"])):not(:has([data-testid="admin-users-error"])) .admin-grid-bottom {
+    visibility: hidden;
   }
 
   #shell .admin-grid-bottom {
@@ -2035,6 +2067,16 @@ export default defineComponent({
     font: inherit;
   }
 
+  /* The bare step-1 hotel-name field sits under its card heading
+     (no label line per the design), so it keeps the 44px target and
+     column bound without a label relationship. */
+  #shell [data-testid="onboarding-view"] input,
+  #shell [data-testid="onboarding-view"] select {
+    max-width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
   #shell [data-testid="onboarding-view"] .onboarding-helper {
     font-size: 14px;
     color: #4B5D5B;
@@ -2131,6 +2173,7 @@ export default defineComponent({
     padding: 8px 16px;
     cursor: pointer;
     min-height: 44px;
+    min-width: 44px;
   }
 
   #shell button:not([class]):disabled {
@@ -2211,6 +2254,8 @@ export default defineComponent({
      scope re-applies the light ink below. */
   #shell .shell-locale .p-button {
     min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
     background: transparent;
     border-color: transparent;
     border-radius: 8px;
@@ -2327,6 +2372,14 @@ export default defineComponent({
     flex-direction: column;
     gap: 16px;
     margin-top: 24px;
+  }
+
+  /* Heavy-data load stability (#831, R8/G-ROB-4): while the two list
+     reads are in flight the sections stay laid out but unpainted, so
+     the 50-room list paints once at its final height instead of
+     shifting the nightly-prices section below the viewport. */
+  #shell [data-testid="manage-view"]:has([data-testid="manage-loading"]) .manage-section {
+    visibility: hidden;
   }
 
   /* Board numbered section headings (Refs #830, D-48; G-MG-1,

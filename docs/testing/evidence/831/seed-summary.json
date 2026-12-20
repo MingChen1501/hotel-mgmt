@@ -1,6 +1,6 @@
 {
   "hotelNameLength": 94,
-  "hotelName": "Lab 1435 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh",
+  "hotelName": "Lab 1445 Grand Riverside Hotel & Conference Centre - Chi Nhánh Trung Tâm Thành Phố Hồ Chí Minh",
   "users": 25,
   "auditEntries": 39,
   "roomTypes": 6,
@@ -21,25 +21,25 @@
   "defaultRangeBookings": 60,
   "futureRangeBookings": 12,
   "heavyFolio": {
-    "stayId": "e854e768-23a8-47ba-8374-87883e8995c1",
+    "stayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
     "guestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
-    "guestId": "72b1029b-c5b9-4a50-8ddb-575276edbff9",
+    "guestId": "21ed94cc-605e-4ab4-b161-f71f1d6ad05d",
     "roomNumber": "101",
     "roomTypeName": "Standard Double",
-    "folioId": "1eb55541-cee5-4bfc-8d4d-7d51b3618a45",
+    "folioId": "4d3d5ff7-ef55-4ac7-84b0-a297f168e19a",
     "chargeLines": 38,
     "paymentLines": 12,
     "balanceMinor": 7785000
   },
   "today": "2026-12-20",
   "ids": {
-    "heavyStayId": "e854e768-23a8-47ba-8374-87883e8995c1",
+    "heavyStayId": "6ac40637-8e6e-4a16-8d2e-9a59c1f494a4",
     "heavyGuestName": "Khách00NguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMaiNguyễnThịHoàngMinhPhươngQuốcBảoTrầnVănAnLêThùyDươngKhánhLinhPhạmVănĐứcHảiThanhMai",
-    "longestInHouseGuestId": "22d53651-8545-43c7-924c-66679ba20637",
+    "longestInHouseGuestId": "a1baa783-adab-4c05-8241-54794f2b8c47",
     "longestInHouseGuestName": "Khách 01 Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dương Phạm Thanh Thị Phương Trần Lê Khánh Đức Mai Hoàng Quốc Văn Thùy Linh Hải Nguyễn Minh Bảo An Dư",
     "longestInHouseGuestLength": 190,
     "standardRoomTypeId": "00000000-0000-0000-0000-000000000101",
-    "longRoomTypeId": "bc0e6f5a-c0f7-4880-b172-e06975848ad6",
+    "longRoomTypeId": "9d5a7593-b5c1-4095-8bda-79c2ffdbb238",
     "longRoomTypeName": "Phòng Deluxe Hướng Sông & Ban Công Riêng Kèm Bữa Sáng Buffet Cho Hai Người Lớn Và Trẻ Em",
     "longPlanNames": [
       "Giá Linh Hoạt Mùa Cao Điểm Cuối Tuần Có Bữa Sáng",
@@ -47,7 +47,7 @@
       "Corporate Negotiated Rate With Breakfast and Airport Shuttle",
       "Gói Nghỉ Dưỡng Gia Đình Trọn Gói Cuối Tuần"
     ],
-    "longStaffIdentity": "lab1435.staff.01.xxxxxxxxxxxxxxxxxxxxxxxx",
-    "longStaffSecret": "lab1435-staff-secret-01"
+    "longStaffIdentity": "lab1445.staff.01.xxxxxxxxxxxxxxxxxxxxxxxx",
+    "longStaffSecret": "lab1445-staff-secret-01"
   }
 }
