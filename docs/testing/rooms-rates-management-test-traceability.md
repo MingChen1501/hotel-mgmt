@@ -46,6 +46,13 @@ and `M10` (refusal path); the evidence rule is `MR-1`. Each of those
 five guards is on disk and passing at the merged head; section 3 gives
 the location and section 4 the row-by-row status.
 
+Board-parity pointer (Refs #830, D-48): the owner directive of
+2026-12-20 adds the approved `RoomsRates.dc.md` board's three numbered
+`h2` section headings above the Manage card groups (G-MG-1) without
+changing `AC-MANAGE-1..11`, `FR-MGMT-1..12`, the `M1`–`M10` guards, or
+`MR-1`; the add-on obligations are `G-PAR-1` / `PAR-C1` in
+`desk-ui-parity-test-traceability.md`. No guard or MVP row here moves.
+
 ## 1. Scope and no-change statements
 
 - Tier T2 reader-visible surface. The screen adds no MVP capability:

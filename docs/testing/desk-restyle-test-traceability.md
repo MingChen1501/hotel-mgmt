@@ -29,6 +29,18 @@ still asserts design values only, and the check-in guard, auto-select,
 and commit cases moved to the new timing with the #586 change shipped
 in PR #594 (rewritten with a note, never deleted).
 
+Board-parity supersession note (Refs #830, D-48): the 2026-12-20
+owner directive closes the eight app-vs-board gaps recorded in the
+refreshed #563 audit and supersedes the accepted-divergence dispositions
+for those eight surfaces only (G-MG-1, G-MN-1, G-MN-2, G-MN-3, G-OB-1,
+G-RM-1, G-ST-2, G-AD-2). Where a row below says a forked layout/wording
+is unchanged on Manage, Main, Room chips, Stay, Onboarding, or Admin
+config, the board-parity obligations in
+`desk-ui-parity-test-traceability.md` (`G-PAR-1`–`G-PAR-10`,
+`AC-PAR-1`..`AC-PAR-10`) govern the updated layout/copy; every other
+restyle condition, token, D-29 narrow-band rule, and preserved decision
+stands unchanged.
+
 ## 1. Scope and no-change statements
 
 - Presentation only. The slice rebuilds markup and styling to the
