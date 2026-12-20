@@ -182,7 +182,8 @@ do not drift.
 - The current shell carries nine tabs: the seven owner boards' tabs plus
   the app-only `Quản lý` / `Manage` (`RoomsRates.dc.md`, #590 O-1 / D-23)
   and `Sổ đặt phòng` / `Bookings` (#648, D-28). At the 1200px band the
-  four extra tab rows are paid for by the D-29 narrow-width spacing rule
+  two extra tabs (nine tabs total, one extra tab row over the board's
+  seven) are paid for by the D-29 narrow-width spacing rule
   (gap 4px, side padding 12px, brand still the only shrinkable item): that
   is a recorded divergence, not a new board value.
 - Two screens are app-only and have no owner `.dc.html` canvas: Manage is
@@ -208,4 +209,4 @@ relaxation of the "audit issues carry no product code" rule in a
 the audit comment's change log carries the matching dated row.
 
 <!-- ao-role: dev -->
-Role: dev · AO session hotel-mgmt-1420
+Role: dev · AO session hotel-mgmt-1422
